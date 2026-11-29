@@ -2,12 +2,12 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
-  <title>Idle Block Breaker 2.0 (v9.6.1)</title>
+  <title>Idle Block Breaker 2.0 (v9.8)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="stylesheet" href="css/style.css?v=9.6">
+  <link rel="stylesheet" href="css/style.css?v=9.8">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ffee00' stroke='%23000' stroke-width='8'/></svg>">
 </head>
 <body>
@@ -168,15 +168,22 @@
             <div class="ball-slot-tag">SYMB</div>
             <div class="ball-price-box" id="ball-price-symbiot">$250.0M</div>
           </div>
-        </div>
 
-        <!-- Right: Currency HUD ($, BB, Boss Tokens, Gems) and Settings/Sound -->
-        <div class="top-right-section">
-          <div class="gems-hud" id="hud-gems-container" data-currency-tip="gems" title="💎 Drágakő (Felemelkedésből és Képességfához)">
-            <span class="gems-icon">💎</span>
-            <span id="hud-gems-text">0</span>
+          <div class="ball-buy-slot ball-slot-laser" id="ball-slot-laser" title="LASER BALL (MAX 3 db): Ütközéskor teljes arénán átszelő lézersugarat lő ki, felégetve a sort/oszlopot!">
+            <div class="ball-dot ball-icon-laser"></div>
+            <div class="ball-slot-tag">LASR</div>
+            <div class="ball-price-box" id="ball-price-laser">$750.0M</div>
           </div>
 
+          <div class="ball-buy-slot ball-slot-vortex" id="ball-slot-vortex" title="BLACK HOLE BALL (MAX 2 db): Lassú fekete lyuk, gravitációs mezővel folyamatosan szívja a közeli blokkok életerejét!">
+            <div class="ball-dot ball-icon-vortex"></div>
+            <div class="ball-slot-tag">HOLE</div>
+            <div class="ball-price-box" id="ball-price-vortex">$2.5B</div>
+          </div>
+        </div>
+
+        <!-- Right: Currency HUD ($, BB, Boss Tokens) and Settings/Sound -->
+        <div class="top-right-section">
           <div class="boss-token-hud" data-currency-tip="bt">
             <span class="bt-icon">👑</span>
             <span id="hud-boss-tokens-text">0</span>
@@ -231,8 +238,8 @@
 
           <button id="btn-open-upgrades" class="retro-btn">UPGRADES</button>
           <button id="btn-open-powerup-upgrades" class="retro-btn powerup-upg-btn">⚡ POWERUP UPGRADES</button>
+          <button id="btn-open-quests" class="retro-btn quests-btn" title="Napi Küldetések és Heti Kihívások">📋 KÜLDETÉSEK<span id="quests-claim-badge" class="quests-claim-badge" style="display: none;">0</span></button>
           <button id="btn-rebirth-trigger" class="retro-btn rebirth-btn">REBIRTH</button>
-          <button id="btn-open-skilltree" class="retro-btn skilltree-btn" title="Felemelkedés és Képességfa">✨ KÉPESSÉGFA</button>
           <button id="btn-open-auth" class="retro-btn auth-btn" title="Bejelentkezés és Felhőmentés">👤 BELÉPÉS</button>
         </div>
 
@@ -264,6 +271,12 @@
     <div class="sidebar-header">
       <div class="sidebar-title"><span class="sidebar-icon">🎖️</span> BREAKER PASS</div>
       <div class="sidebar-subtitle">50 Stage • Szezon 2 Jutalom</div>
+    </div>
+
+    <!-- 30-Day Breaker Pass Countdown Banner (Desktop Sidebar) -->
+    <div class="bp-season-countdown-banner">
+      <span class="bp-countdown-lbl">⏳ SZEZON VÉGE:</span>
+      <strong class="bp-30d-countdown-text">29 nap 23:59:59</strong>
     </div>
 
     <!-- Dec 24 Event Countdown Banner (Desktop Sidebar) -->
@@ -392,6 +405,10 @@
 
     <div class="mobile-sheet-body mobile-bp-body">
       <div class="mobile-sheet-aside mobile-bp-aside">
+        <div class="bp-season-countdown-banner mobile-bp-30d">
+          <span class="bp-countdown-lbl">⏳ SZEZON VÉGE:</span>
+          <strong class="bp-30d-countdown-text">29 nap 23:59:59</strong>
+        </div>
         <div class="bp-progress-card mobile-bp-progress-card">
           <div class="bp-stage-indicator mobile-bp-stage-indicator">
             <span>Fokozat: <strong id="bp-current-stage-mobile" class="highlight-stage">Stage 1/50</strong></span>
@@ -540,48 +557,37 @@
   </div>
 </div>
 
-<!-- Skill Tree & Ascension Modal (Prestige Layer 2) -->
-<div id="skilltree-modal" class="overlay-backdrop">
-  <div class="retro-modal-window skilltree-modal-window">
+<!-- Daily & Weekly Quests Modal -->
+<div id="quests-modal" class="overlay-backdrop">
+  <div class="retro-modal-window quests-modal-window">
     <div class="modal-header-row">
-      <div class="modal-title-box skilltree-title-box">✨ KÉPESSÉGFA & FELEMELKEDÉS</div>
-      <div class="skilltree-header-right">
-        <div class="gems-balance-pill" data-currency-tip="gems">💎 <span id="st-modal-gems">0</span> Drágakő</div>
-        <div class="ascension-count-pill">✨ Felemelkedés: <strong id="st-modal-asc-count">0</strong></div>
+      <div class="modal-title-box quests-title-box">📋 NAPI &amp; HETI KÜLDETÉSEK</div>
+      <div class="quests-header-right">
+        <div class="token-count-pill" data-currency-tip="bt">👑 <strong id="quests-modal-bt">0</strong> BT</div>
+        <div class="bb-balance-pill" data-currency-tip="bb">⭐ <span id="quests-modal-bb">0</span> BB</div>
       </div>
     </div>
 
-    <!-- Ascension Hero Banner -->
-    <div class="ascension-hero-banner" id="ascension-hero-banner">
-      <div class="ascension-hero-info">
-        <div class="ascension-hero-title">✨ KOZMIKUS FELEMELKEDÉS (ASCENSION)</div>
-        <div class="ascension-hero-desc" id="ascension-hero-desc">
-          Feltétel: <strong>Rebirth 20</strong> elérése. Minden Felemelkedés <strong>+50% végleges globális szorzót</strong> ad, és Drágaköveket szerezhetsz a passzív Képességfához!
-        </div>
-      </div>
-      <div class="ascension-hero-cta">
-        <button id="btn-perform-ascension" class="retro-btn btn-ascension-trigger" disabled>
-          ✨ FELEMELKEDÉS (+<span id="st-gain-gems">0</span> 💎)
-        </button>
-      </div>
+    <div class="bb-modal-tabs quests-tabs-row">
+      <button id="btn-quests-tab-daily" class="bp-tab-btn active" type="button">☀️ NAPI KÜLDETÉSEK (3)</button>
+      <button id="btn-quests-tab-weekly" class="bp-tab-btn" type="button">🏆 HETI KIHÍVÁSOK (3)</button>
     </div>
 
-    <!-- Tabs for Skill Tree Branches -->
-    <div class="bb-modal-tabs">
-      <button id="btn-st-tab-all" class="bp-tab-btn active" type="button" data-branch="all">ÖSSZES KÉPESSÉG</button>
-      <button id="btn-st-tab-offense" class="bp-tab-btn" type="button" data-branch="offense">⚔️ TÁMADÁS</button>
-      <button id="btn-st-tab-economy" class="bp-tab-btn" type="button" data-branch="economy">💰 GAZDASÁG</button>
-      <button id="btn-st-tab-arcane" class="bp-tab-btn" type="button" data-branch="arcane">🔮 KÉPESSÉGEK</button>
+    <div class="quests-timer-strip" id="quests-timer-strip">
+      ⏳ Következő frissítésig: <strong id="quests-reset-timer">--:--:--</strong>
     </div>
 
-    <div class="skilltree-modal-scroll" id="skilltree-modal-scroll">
-      <div class="skilltree-grid" id="skilltree-grid">
-        <!-- Dynamically rendered Skill Tree node cards -->
+    <div class="quests-modal-scroll" id="quests-modal-scroll">
+      <div id="quests-list-container" class="quests-list-grid">
+        <!-- Dynamically rendered Daily / Weekly quest cards -->
+      </div>
+      <div id="quests-bonus-chest-container" class="quests-bonus-chest-wrap">
+        <!-- Dynamically rendered 3/3 completion bonus chest -->
       </div>
     </div>
 
     <div class="modal-footer">
-      <button id="btn-close-skilltree" class="close-btn">BEZÁRÁS</button>
+      <button id="btn-close-quests" class="close-btn">BEZÁRÁS</button>
     </div>
   </div>
 </div>
@@ -602,9 +608,6 @@
       <div id="rebirth-slots-row">🎱 <strong>Max labdaférőhely:</strong> <span id="rebirth-slots-info" style="color: #2563eb; font-weight: bold;">15</span></div>
       <div id="rebirth-chance-row">🍀 <strong>Power-Up esély:</strong> <span id="rebirth-chance-info" style="color: #f59e0b; font-weight: bold;">0.125% ➔ 0.130%</span></div>
       <div id="rebirth-crit-row">⚡ <strong>Kritikus kattintás:</strong> <span id="rebirth-crit-info" style="color: #38bdf8; font-weight: bold;">5% ➔ 6%</span></div>
-      <div id="rebirth-ascension-hint" style="margin-top: 8px; padding: 6px 10px; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 6px; font-size: 11px; color: #d8b4fe;">
-        ✨ <strong>Prestige 2. szint:</strong> Rebirth 20 elérése után megnyílik a <strong>Felemelkedés (Ascension)</strong> és a végleges <strong>Képességfa</strong>!
-      </div>
       <div id="rebirth-milestones-box" class="rebirth-milestones-box"></div>
       <small style="color: #555; display: block; border-top: 1px dashed #888; padding-top: 6px; margin-top: 6px;">
         (Újra az 1. szintről kezdesz 0 labdával, de a BB/BT valutád, a BB/BT fejlesztéseid, a Breaker Pass haladásod, a játékosneved, a pénzszorzód és a labdaférőhelyed megmaradnak!)
@@ -1036,8 +1039,8 @@
 <script src="js/mqtt.min.js"></script>
 <script src="js/firebase-config.js?v=4.5"></script>
 <script src="js/cloud.js?v=7.4"></script>
-<script src="js/audio.js?v=4.8"></script>
-<script src="js/game.js?v=9.7"></script>
+<script src="js/audio.js?v=9.8"></script>
+<script src="js/game.js?v=9.8"></script>
 
 </body>
 </html>

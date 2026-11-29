@@ -5,25 +5,64 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.7';
+const APP_VERSION = '9.8';
 
-// Prestige 2. szint: Passzív Képességfa csomópontok (Drágakőért fejleszthető végleges erők)
-const SKILL_NODES = {
-  overclock: { name: 'Túlpörgés', icon: '⚡', branch: 'offense', max: 10, baseCost: 1, costMult: 1.6, desc: '+5% alap labda sebesség szintenként' },
-  crit_mastery: { name: 'Kritikus Mester', icon: '🎯', branch: 'offense', max: 10, baseCost: 1, costMult: 1.7, desc: '+2% Alap Kritikus Esély és +25% Kritikus Sebzés szintenként' },
-  orbital_impact: { name: 'Orbitális Becsapódás', icon: '☄️', branch: 'offense', max: 10, baseCost: 2, costMult: 1.8, desc: '+12% Globális Labda Sebzés szintenként' },
-  hyper_drive: { name: 'Hiperhajtómű', icon: '🚀', branch: 'offense', max: 5, baseCost: 5, costMult: 2.2, desc: '+1 Alap Labdaférőhely szintenként' },
+// 30 Napos Breaker Pass Szezon Visszaszámláló bázis (automatikusan megújuló 30 napos ciklusok)
+const BP_SEASON_ANCHOR_MS = Date.parse('2026-11-29T18:00:00+01:00');
+const BP_SEASON_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
-  golden_touch: { name: 'Aranyérintés', icon: '🪙', branch: 'economy', max: 10, baseCost: 1, costMult: 1.5, desc: '+15% Globális Pénzbevétel szintenként' },
-  boss_bounty: { name: 'Boss Vérdíj', icon: '👑', branch: 'economy', max: 5, baseCost: 3, costMult: 2.0, desc: '+15% esély, hogy a Boss legyőzése +1 extra BT-t vagy ritka Drágakövet ad' },
-  interest_vault: { name: 'Kamatkamra', icon: '🏦', branch: 'economy', max: 5, baseCost: 2, costMult: 2.0, desc: 'Offline és inaktív termelés hatékonysága +25% szintenként' },
-  astral_rebirth: { name: 'Asztrális Újjászületés', icon: '⭐', branch: 'economy', max: 3, baseCost: 10, costMult: 3.0, desc: 'Minden Rebirth mostantól +1 extra BB-t ad' },
+// 0.0004% esély minden egyes kiütött blokk után (1 a 250 000-hez!): 3 ULTRA-EGZOTIKUS relikvia (Skin / Effekt / Törés animáció)
+const EXOTIC_DROP_CHANCE = 0.000004; // 0.0004%
+const EXOTIC_COLLECTIBLES = [
+  {
+    id: 'skin_exotic_omega',
+    kind: 'skin',
+    saveGroup: 'skins',
+    maxEquip: 3,
+    name: '🌌 Omega Hipernova Skin [EGZOTIKUS]',
+    shortLabel: '🌌 Omega Hipernova (Skin)',
+    desc: '0.0004% esélyű kozmikus prizma hipernova mag • Egyszerre 3 labdatípusra tehető!'
+  },
+  {
+    id: 'fx_exotic_celestial_rift',
+    kind: 'effect',
+    saveGroup: 'effects',
+    maxEquip: 3,
+    name: '🌀 Dimenzióhasadék Aura [EGZOTIKUS]',
+    shortLabel: '🌀 Dimenzióhasadék (Effekt)',
+    desc: '0.0004% esélyű kettős téridő-örvény és plazmaív • Egyszerre 3 labdatípusra tehető!'
+  },
+  {
+    id: 'brk_exotic_reality_shatter',
+    kind: 'break_effect',
+    saveGroup: 'breakEffects',
+    maxEquip: 3,
+    name: '💎 Valóság-Szilánk Robbanás [EGZOTIKUS]',
+    shortLabel: '💎 Valóság-Szilánk (Törés)',
+    desc: '0.0004% esélyű szivárvány-gyémánt térrobbanás • Egyszerre 3 labdatípusra tehető!'
+  }
+];
 
-  catalyst: { name: 'Katalizátor', icon: '🧪', branch: 'arcane', max: 10, baseCost: 1, costMult: 1.6, desc: 'Power-Up drop esély +1% és érvényességi idő +15% szintenként' },
-  nano_clicks: { name: 'Nanokattintás', icon: '👆', branch: 'arcane', max: 10, baseCost: 1, costMult: 1.6, desc: 'Kattintási erő +25% és Auto Clicker frekvencia gyorsítás' },
-  starter_kit: { name: 'Kezdőcsomag', icon: '🎁', branch: 'arcane', max: 5, baseCost: 2, costMult: 2.2, desc: 'Rebirth és Felemelkedés után $10,000 induló tőke szintenként' },
-  transcendence: { name: 'Transzcendencia', icon: '✨', branch: 'arcane', max: 5, baseCost: 15, costMult: 2.5, desc: 'Felemelkedésenként további +25% végleges sebzés és szorzó' }
-};
+// Napi Küldetések (minden éjfélkor 3 változatos feladat) & Heti Kihívások (minden hétfő éjfélkor 3 mega-kihívás)
+const DAILY_QUEST_POOL = [
+  { id: 'd_bricks', icon: '🧱', title: 'Téglaaprító', desc: 'Törj össze 1 200 blokkot a mai napon!', metric: 'bricks', target: 1200, bb: 2, bt: 3 },
+  { id: 'd_bosses', icon: '👑', title: 'Boss Vadász', desc: 'Győzz le 5 Boss blokkot a mai napon!', metric: 'bosses', target: 5, bb: 1, bt: 4 },
+  { id: 'd_clicks', icon: '👆', title: 'Kattintás Mester', desc: 'Kattints a blokkokra 200 alkalommal!', metric: 'clicks', target: 200, bb: 2, bt: 2 },
+  { id: 'd_powerups', icon: '⚡', title: 'Energia Gyűjtő', desc: 'Aktiválj 4 Power-Upot a mai napon!', metric: 'powerups', target: 4, bb: 2, bt: 2 },
+  { id: 'd_levels', icon: '🚩', title: 'Pályahódító', desc: 'Teljesíts 25 pályaszintet a mai napon!', metric: 'levels', target: 25, bb: 2, bt: 3 },
+  { id: 'd_upgrades', icon: '🔧', title: 'Fejlesztő Mérnök', desc: 'Vásárolj 15 labda- vagy kurzorfejlesztést!', metric: 'upgrades', target: 15, bb: 2, bt: 1 },
+  { id: 'd_rebirth', icon: '🔄', title: 'Újjászülető', desc: 'Hajts végre 1 Rebirth-öt a mai napon!', metric: 'rebirths', target: 1, bb: 3, bt: 2 },
+  { id: 'd_balls', icon: '🎱', title: 'Arzenál Építő', desc: 'Vásárolj 10 labdát a mai napon!', metric: 'balls_bought', target: 10, bb: 1, bt: 3 }
+];
+
+const WEEKLY_QUEST_LIST = [
+  { id: 'w_bricks', icon: '💥', title: 'Heti Romboló', desc: 'Törj össze 25 000 blokkot ezen a héten!', metric: 'bricks', target: 25000, bb: 12, bt: 15 },
+  { id: 'w_bosses', icon: '🐉', title: 'Heti Boss Mészáros', desc: 'Győzz le 35 Boss blokkot ezen a héten!', metric: 'bosses', target: 35, bb: 15, bt: 20 },
+  { id: 'w_rebirths', icon: '🌟', title: 'Heti Ciklus Mester', desc: 'Hajts végre 5 Rebirth-öt ezen a héten!', metric: 'rebirths', target: 5, bb: 20, bt: 15 }
+];
+
+const DAILY_BONUS_CHEST = { bb: 5, bt: 5 };
+const WEEKLY_BONUS_CHEST = { bb: 25, bt: 30 };
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
@@ -412,6 +451,28 @@ const BT_ABILITY_CATALOG = [
       'Minden 888. blokk-ütközés után +1 👑 BT és minden 2 500. ütközés után +1 ⭐ BB jár!',
       'Nagyobb esély / gyorsabb bányászat: minden 666. ütközés után +1 👑 BT és minden 1 850. ütközés után +1 ⭐ BB jár!'
     ]
+  },
+  {
+    key: 'laser',
+    icon: '🔴',
+    name: 'Laser Ball – Kereszt-Lézer',
+    baseDesc: 'Alap: ütközéskor felváltva vízszintes vagy függőleges lézersugarat lő ki (65% sebzés a soron/oszlopon).',
+    costs: [25, 60],
+    levels: [
+      'Kereszt-Lézer (+): ütközéskor egyszerre vízszintes ÉS függőleges lézernyalábot is kilő!',
+      'Túltöltött Plazma-Lézer: a lézersugár 100% labdasebzést okoz minden blokkon (Boss-on 1.5x)!'
+    ]
+  },
+  {
+    key: 'vortex',
+    icon: '🕳️',
+    name: 'Black Hole Ball – Eseményhorizont',
+    baseDesc: 'Alap: 115px-es gravitációs szívómező folyamatosan szívja a közeli blokkok életerejét.',
+    costs: [35, 80],
+    levels: [
+      'Táguló Eseményhorizont: a gravitációs szívómező sugara 160px-re nő és +35%-kal erősebben szív!',
+      'Szingularitás Roppantás: 12% HP alatti normál blokkokat azonnal beszippantja, Boss-on 2x szívás!'
+    ]
   }
 ];
 
@@ -445,7 +506,8 @@ const BALL_SKIN_COLORS = {
   skin_s2_amethyst: '#9333ea',
   skin_s2_eclipse: '#1e1b4b',
   skin_s2_chrono: '#eab308',
-  skin_s2_celestial: '#f43f5e'
+  skin_s2_celestial: '#f43f5e',
+  skin_exotic_omega: '#f0abfc'
 };
 
 const DEV_AUTH_SALT = 'IB_DEV_2026_SHX_SALT_v1::';
@@ -589,6 +651,8 @@ class IdleBreakoutGame {
     this.MAX_GHOST_BALLS = 10;
     this.MAX_ROCKET_BALLS = 5;
     this.MAX_SYMBIOT_BALLS = 1;
+    this.MAX_LASER_BALLS = 3;
+    this.MAX_VORTEX_BALLS = 2;
     this.MAX_COIN_BALLS = 20;
     this.rebirthCount = 0;
     this.rebirthMultiplier = 1.0;
@@ -615,29 +679,18 @@ class IdleBreakoutGame {
       ghost: 0,    // 0..3 (3, 20, 50 BT)
       multiply: 0, // 0..3 (3, 20, 50 BT)
       rocket: 0,   // 0..1 (10 BT)
-      coin: 0      // 0..2 (10, 30 BT)
+      coin: 0,     // 0..2 (10, 30 BT)
+      laser: 0,    // 0..2 (25, 60 BT)
+      vortex: 0    // 0..2 (35, 80 BT)
     };
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
 
-    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
-    this.gems = 0;
-    this.ascensionCount = 0;
-    this.currentSkillBranch = 'all';
-    this.skillTree = {
-      overclock: 0,
-      crit_mastery: 0,
-      orbital_impact: 0,
-      hyper_drive: 0,
-      golden_touch: 0,
-      boss_bounty: 0,
-      interest_vault: 0,
-      astral_rebirth: 0,
-      catalyst: 0,
-      nano_clicks: 0,
-      starter_kit: 0,
-      transcendence: 0
-    };
+    // Napi & Heti Küldetések + 30 Napos Breaker Pass Ciklus + 0.0004% Egzotikus Kozmetikumok
+    this.activeQuestTab = 'daily';
+    this.questState = this.createDefaultQuestState ? this.createDefaultQuestState() : null;
+    this.exoticCosmetics = this.exoticCosmetics || { skins: [], effects: [], breakEffects: [] };
+    this.bpSeasonCycleIndex = this.getCurrentBPSeasonCycle ? this.getCurrentBPSeasonCycle() : 0;
 
     // Pierce Ball separate $ speed upgrade (unlocked at bbUpgrades.piercing >= 5)
     this.pierceSpeedUpgradeLevel = 0;
@@ -960,6 +1013,46 @@ class IdleBreakoutGame {
         maxPowerLevel: 50,
         powerBaseCost: 15000000,
         radius: 10.5
+      },
+      laser: {
+        id: 'laser',
+        name: 'LASER BALL',
+        shortDesc: '1.85x sebesség, ütközéskor teljes arénás lézersugarat lő ki (max 3 db)!',
+        color: '#f43f5e',
+        count: 0,
+        baseCost: 750000000,
+        costMult: 1.45,
+        speedFactor: 1.85,
+        displaySpeedStepPct: 8,
+        basePower: 420.0,
+        powerStep: 210.0,
+        speedLevel: 1,
+        maxSpeedLevel: 40,
+        speedBaseCost: 25000000,
+        powerLevel: 1,
+        maxPowerLevel: 50,
+        powerBaseCost: 35000000,
+        radius: 9.0
+      },
+      vortex: {
+        id: 'vortex',
+        name: 'BLACK HOLE BALL',
+        shortDesc: '0.65x sebesség, gravitációs mezővel folyamatosan szívja a blokkok HP-ját (max 2 db)!',
+        color: '#09090b',
+        count: 0,
+        baseCost: 2500000000,
+        costMult: 1.55,
+        speedFactor: 0.65,
+        displaySpeedStepPct: 4,
+        basePower: 800.0,
+        powerStep: 400.0,
+        speedLevel: 1,
+        maxSpeedLevel: 35,
+        speedBaseCost: 80000000,
+        powerLevel: 1,
+        maxPowerLevel: 50,
+        powerBaseCost: 120000000,
+        radius: 11.0
       }
     };
 
@@ -973,6 +1066,7 @@ class IdleBreakoutGame {
     this.debrisParticles = []; // Color-matched brick destruction particle debris
     this.ghostBombs = [];  // Ghostball BT bomb entities
     this.rockets = [];     // Rocket Ball missile projectiles
+    this.laserBeams = [];  // Laser Ball arena-spanning beam flashes
     this.gridCellW = 60;
     this.gridCellH = 34;
 
@@ -1133,6 +1227,10 @@ class IdleBreakoutGame {
     const bbModal = document.getElementById('powerup-upgrades-modal');
     if (bbModal && bbModal.classList.contains('open')) {
       this.renderPowerUpUpgradesModal();
+    }
+    const qModal = document.getElementById('quests-modal');
+    if (qModal && qModal.classList.contains('open')) {
+      this.renderQuestsModal();
     }
   }
 
@@ -1423,12 +1521,6 @@ class IdleBreakoutGame {
     if (this.isPowerUpActive('speed_boost') && this.activePowerUps['speed_boost'].extra?.dmgMult) {
       mult *= this.activePowerUps['speed_boost'].extra.dmgMult;
     }
-    if (this.skillTree?.orbital_impact) {
-      mult *= (1 + this.skillTree.orbital_impact * 0.12);
-    }
-    if (this.skillTree?.transcendence && (this.ascensionCount || 0) > 0) {
-      mult *= (1 + this.skillTree.transcendence * 0.25 * this.ascensionCount);
-    }
     return mult;
   }
 
@@ -1476,6 +1568,8 @@ class IdleBreakoutGame {
   getCosmeticMaxEquip(type, id) {
     if (!id || id === 'default' || id === 'none') return 1;
     const matchType = type === 'break_effect' ? 'break_effect' : type;
+    const exotic = EXOTIC_COLLECTIBLES.find(ex => ex.kind === matchType && ex.id === id);
+    if (exotic) return Math.max(1, Number(exotic.maxEquip) || 3);
     for (const stg of BATTLE_PASS_STAGES) {
       if (stg.free && stg.free.type === matchType && stg.free.id === id) {
         return Math.max(1, Number(stg.free.maxEquip) || 1);
@@ -1522,6 +1616,36 @@ class IdleBreakoutGame {
     if (this.suppressAudioAndVisuals || document.hidden || (this.prefs && !this.prefs.particles)) return;
     if (breakFxId === 'brk_explode') {
       this.spawnBreakingExplosion(cx, cy, color, isBoss);
+      return;
+    }
+    if (breakFxId === 'brk_exotic_reality_shatter') {
+      this.visualRings.push(
+        { x: cx, y: cy, radius: 4, maxRadius: isBoss ? 78 : 50, alpha: 0.96, color: '240, 171, 252', speed: 250 },
+        { x: cx, y: cy, radius: 7, maxRadius: isBoss ? 105 : 72, alpha: 0.88, color: '56, 189, 248', speed: 320 },
+        { x: cx, y: cy, radius: 10, maxRadius: isBoss ? 130 : 90, alpha: 0.80, color: '250, 204, 21', speed: 390 }
+      );
+      const shardColors = ['#f0abfc', '#38bdf8', '#fde047', '#f43f5e', '#4ade80'];
+      const shardCount = isBoss ? 18 : 12;
+      for (let i = 0; i < shardCount; i++) {
+        if (this.debrisParticles.length >= 220) this.debrisParticles.shift();
+        const angle = (Math.PI * 2 * (i / shardCount)) + (Math.random() - 0.5) * 0.35;
+        const speed = 135 + Math.random() * 155;
+        const life = 0.42 + Math.random() * 0.25;
+        this.debrisParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 30,
+          gravity: 160,
+          size: 4.5 + Math.random() * 3,
+          color: shardColors[i % shardColors.length],
+          shape: i % 2 === 0 ? 'square' : 'circle',
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 20,
+          life,
+          maxLife: life
+        });
+      }
       return;
     }
     const palette = breakFxId === 'brk_s2_frost'
@@ -1636,8 +1760,8 @@ class IdleBreakoutGame {
       actualDmg *= this.getDamageMultiplier();
     }
 
-    // Armored brick takes 30% less direct ball/click damage (DoT/Pierce/Explosion bypass armor)
-    if (brick.specialType === 'armored' && source !== 'piercing_special' && source !== 'dot' && source !== 'brick_explosion' && !options.instantKill) {
+    // Armored brick takes 30% less direct ball/click damage (DoT/Pierce/Explosion/LaserBeam/VortexDrain bypass armor)
+    if (brick.specialType === 'armored' && source !== 'piercing_special' && source !== 'dot' && source !== 'brick_explosion' && source !== 'laser_beam' && source !== 'vortex_drain' && !options.instantKill) {
       actualDmg = Math.max(0.01, actualDmg * 0.7);
     }
 
@@ -1698,6 +1822,8 @@ class IdleBreakoutGame {
 
     if (brick.hp <= 0) {
       this.totalBricksDestroyed++;
+      this.recordQuestProgress('bricks', 1);
+      this.rollExoticCosmeticDrop(brick.x + brick.w / 2, brick.y + brick.h / 2);
       this.updateBattlePassHUD();
 
       const breakFxId = (options.ball && this.isCosmeticBallActive(options.ball, 'break_effect'))
@@ -1720,18 +1846,7 @@ class IdleBreakoutGame {
         bossBonus = Math.round(bossBonus);
         this.money += bossBonus;
         this.bossTokens += 1; // Minden Boss megölése után +1 Boss Token!
-
-        if (this.skillTree?.boss_bounty) {
-          const bountyChance = this.skillTree.boss_bounty * 0.15;
-          if (Math.random() < bountyChance) {
-            this.bossTokens += 1;
-            if (!silent) this.addFloatingText('+1 EXTRA 👑 BT!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 35, '#fbbf24');
-          }
-          if (Math.random() < 0.05 * this.skillTree.boss_bounty) {
-            this.gems = (this.gems || 0) + 1;
-            if (!silent) this.addFloatingText('💎 +1 DRÁGAKŐ!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 50, '#c084fc');
-          }
-        }
+        this.recordQuestProgress('bosses', 1);
 
         this.syncWalletChangeNow(false);
         if (!silent) {
@@ -1814,6 +1929,8 @@ class IdleBreakoutGame {
         }
       }
       this.level++;
+      this.laserBeams = [];
+      this.recordQuestProgress('levels', 1);
       this.renderLeaderboard();
       this.broadcastMyStatus(); // Valós idejű szintfrissítés a hálózaton
       if (this.cloud) {
@@ -2025,6 +2142,7 @@ class IdleBreakoutGame {
 
   // --- Trigger Any Power-Up Respecting Exact BB Upgrade Levels ---
   triggerPowerUpById(id) {
+    this.recordQuestProgress('powerups', 1);
     switch (id) {
       case '2x_money': {
         const lvl = this.bbUpgrades.money2x;
@@ -2848,12 +2966,10 @@ class IdleBreakoutGame {
 
   // --- Rebirth Ball Slot Limits (0-3: 15, 4-6: 25, 7-15: 35, 15 után (16+): 50 max!) ---
   getMaxBalls(rebirthCount = this.rebirthCount) {
-    let slots = 15;
-    if (rebirthCount > 15) slots = 50;
-    else if (rebirthCount > 6) slots = 35;
-    else if (rebirthCount > 3) slots = 25;
-    if (this.skillTree?.hyper_drive) slots += this.skillTree.hyper_drive;
-    return slots;
+    if (rebirthCount > 15) return 50;
+    if (rebirthCount > 6) return 35;
+    if (rebirthCount > 3) return 25;
+    return 15;
   }
 
   getMaxBallTypeLimit(typeKey) {
@@ -2868,6 +2984,12 @@ class IdleBreakoutGame {
     }
     if (typeKey === 'symbiot') {
       return this.MAX_SYMBIOT_BALLS;
+    }
+    if (typeKey === 'laser') {
+      return this.MAX_LASER_BALLS;
+    }
+    if (typeKey === 'vortex') {
+      return this.MAX_VORTEX_BALLS;
     }
     if (typeKey === 'coin') {
       return this.MAX_COIN_BALLS;
@@ -2925,6 +3047,7 @@ class IdleBreakoutGame {
     if (this.money >= cost && this.getTotalBalls() < this.getMaxBalls()) {
       this.money -= cost;
       this.ballTypes[typeKey].count++;
+      this.recordQuestProgress('balls_bought', 1);
 
       this.spawnBall(typeKey);
 
@@ -2963,7 +3086,9 @@ class IdleBreakoutGame {
       splitCooldown: 0,
       ghostHitSet: (typeKey === 'ghost' || typeKey === 'symbiot') ? new Set() : null,
       ghostBombTimer: 0,
-      rocketTimer: 0
+      rocketTimer: 0,
+      laserDirToggle: false,
+      vortexTimer: 0
     });
   }
 
@@ -3114,6 +3239,7 @@ class IdleBreakoutGame {
     if (this.money >= cost) {
       this.money -= cost;
       bDef.speedLevel++;
+      this.recordQuestProgress('upgrades', 1);
 
       const newSpeed = this.getBallSpeed(typeKey);
       this.balls.forEach(ball => {
@@ -3143,6 +3269,7 @@ class IdleBreakoutGame {
     if (this.money >= cost) {
       this.money -= cost;
       bDef.powerLevel++;
+      this.recordQuestProgress('upgrades', 1);
 
       const newPower = this.getBallPower(typeKey);
       const multScale = newPower / bDef.basePower;
@@ -3174,6 +3301,7 @@ class IdleBreakoutGame {
       this.money -= cost;
       this.clickUpgradeLevel++;
       this.clickPower = this.clickUpgradeLevel;
+      this.recordQuestProgress('upgrades', 1);
 
       if (window.soundEngine) window.soundEngine.playCoin();
       this.updateHUD();
@@ -3190,6 +3318,7 @@ class IdleBreakoutGame {
     if (this.money >= cost) {
       this.money -= cost;
       this.pierceSpeedUpgradeLevel++;
+      this.recordQuestProgress('upgrades', 1);
 
       // Frissítjük az aktív Pierce Ballok sebességét azonnal
       this.balls.forEach(ball => {
@@ -3306,14 +3435,8 @@ class IdleBreakoutGame {
   // --- Rebirth System ---
   getRebirthMultiplier(rebirthCount = this.rebirthCount) {
     const r = Math.max(0, Number(rebirthCount) || 0);
-    let mult = (r <= 20) ? Math.pow(1.15, r) : (Math.pow(1.15, 20) * Math.pow(1.05, r - 20));
-    if (this.skillTree?.golden_touch) {
-      mult *= (1 + this.skillTree.golden_touch * 0.15);
-    }
-    if ((this.ascensionCount || 0) > 0) {
-      mult *= (1 + this.ascensionCount * 0.50); // +50% végleges globális pénzszorzó Felemelkedésenként!
-    }
-    return mult;
+    if (r <= 20) return Math.pow(1.15, r);
+    return Math.pow(1.15, 20) * Math.pow(1.05, r - 20);
   }
 
   getLateGameHpMultiplier(rebirthCount = this.rebirthCount) {
@@ -3324,11 +3447,7 @@ class IdleBreakoutGame {
 
   getPowerUpDropChancePercent(rebirthCount = this.rebirthCount) {
     const cappedR = Math.min(25, Math.max(0, Number(rebirthCount) || 0));
-    let chance = (100 / 800) + (cappedR * 0.005);
-    if (this.skillTree?.catalyst) {
-      chance += (this.skillTree.catalyst * 0.01);
-    }
-    return chance;
+    return (100 / 800) + (cappedR * 0.005);
   }
 
   getRequiredRebirthLevel(rebirthCount = this.rebirthCount) {
@@ -3346,13 +3465,13 @@ class IdleBreakoutGame {
 
     this.rebirthCount++;
     this.rebirthMultiplier = this.getRebirthMultiplier(); // +15% pénz / rebirth
-    const extraBb = this.skillTree?.astral_rebirth || 0;
-    this.bb += (1 + extraBb);
+    this.bb += 1;
+    this.recordQuestProgress('rebirths', 1);
 
     // Reset run progress completely back to level 1
-    // (BB valuta, Boss Tokenek, Drágakövek, Képességfa, BB/BT fejlesztések és a megnövekedett labdaférőhely MEGMARADNAK!)
+    // (BB valuta, Boss Tokenek, Küldetés-haladás, Egzotikus skinek, BB/BT fejlesztések és a megnövekedett labdaférőhely MEGMARADNAK!)
     this.level = 1;
-    this.money = (this.skillTree?.starter_kit || 0) * 10000;
+    this.money = 0;
     this.balls = [];
     this.activePowerUps = {};
     this.nextBossIsGold = false;
@@ -3364,6 +3483,7 @@ class IdleBreakoutGame {
     this.debrisParticles = []; // Color-matched brick destruction particle debris
     this.ghostBombs = [];
     this.rockets = [];
+    this.laserBeams = [];
     this.floatingTexts = [];
     this.shockwaveTimer = 0;
     this.autoClickerTimer = 0;
@@ -3401,167 +3521,445 @@ class IdleBreakoutGame {
     this.showToast(`🔄 <strong>REBIRTH #${this.rebirthCount} SIKERES!</strong> +1 ⭐ BB | Szorzó: ${this.rebirthMultiplier.toFixed(2)}x | Max labda: ${this.getMaxBalls()}`, 5000);
   }
 
-  // --- Prestige Layer 2: Felemelkedés (Ascension) & Passzív Képességfa ---
-  canAscend() {
-    return (this.rebirthCount || 0) >= 20;
+  // --- 30 Napos Breaker Pass Szezon Visszaszámláló ---
+  getCurrentBPSeasonCycle(nowMs = Date.now()) {
+    if (!Number.isFinite(BP_SEASON_ANCHOR_MS) || nowMs < BP_SEASON_ANCHOR_MS) return 0;
+    return Math.max(0, Math.floor((nowMs - BP_SEASON_ANCHOR_MS) / BP_SEASON_DURATION_MS));
   }
 
-  getAscensionGemsOnReset() {
-    const r = Math.max(0, Number(this.rebirthCount) || 0);
-    if (r < 20) return 0;
-    const rebirthBonus = Math.floor(Math.sqrt(r - 19) * 8);
-    const brickBonus = Math.min(25, Math.floor((this.totalBricksDestroyed || 0) / 15000));
-    return Math.max(10, 10 + rebirthBonus + brickBonus);
+  getBP30DayCountdownInfo() {
+    const now = Date.now();
+    const baseMs = (Number.isFinite(BP_SEASON_ANCHOR_MS) && now >= BP_SEASON_ANCHOR_MS)
+      ? BP_SEASON_ANCHOR_MS
+      : (Math.floor(now / BP_SEASON_DURATION_MS) * BP_SEASON_DURATION_MS);
+    const cycleIdx = Math.max(0, Math.floor((now - baseMs) / BP_SEASON_DURATION_MS));
+    const endMs = baseMs + (cycleIdx + 1) * BP_SEASON_DURATION_MS;
+    const diffSec = Math.max(0, Math.floor((endMs - now) / 1000));
+    const days = Math.floor(diffSec / 86400);
+    const hours = Math.floor((diffSec % 86400) / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+      cycleIdx,
+      endMs,
+      timerStr: `${days} nap ${pad(hours)}:${pad(mins)}:${pad(secs)}`
+    };
   }
 
-  performAscension() {
-    if (!this.canAscend()) {
-      this.showToast('🔒 <strong>A Felemelkedéshez legalább 20 Rebirth szükséges!</strong>', 4000);
+  updateBP30DayCountdownUI() {
+    const info = this.getBP30DayCountdownInfo();
+    document.querySelectorAll('.bp-30d-countdown-text').forEach(el => {
+      el.textContent = info.timerStr;
+    });
+    if (typeof this.bpSeasonCycleIndex === 'number' && info.cycleIdx > this.bpSeasonCycleIndex) {
+      // 30 nap leteltével új Breaker Pass ciklus indul, a megszerzett skinek/effektek megőrzésével!
+      this.collectLegacyCosmeticsFromSave(null);
+      for (const stg of BATTLE_PASS_STAGES) {
+        if (this.battlePassClaimedFree[stg.stage] && stg.free && stg.free.type !== 'currency') {
+          if (stg.free.type === 'skin' && !this.preservedCosmetics.skins.includes(stg.free.id)) this.preservedCosmetics.skins.push(stg.free.id);
+          if (stg.free.type === 'effect' && !this.preservedCosmetics.effects.includes(stg.free.id)) this.preservedCosmetics.effects.push(stg.free.id);
+          if (stg.free.type === 'break_effect' && !this.preservedCosmetics.breakEffects.includes(stg.free.id)) this.preservedCosmetics.breakEffects.push(stg.free.id);
+        }
+      }
+      this.bpSeasonCycleIndex = info.cycleIdx;
+      this.totalBricksDestroyed = 0;
+      this.battlePassClaimedFree = {};
+      this.lastRenderedBPStage = null;
+      this.renderBattlePass();
+      this.save();
+    }
+  }
+
+  // --- 0.0004% Egzotikus Gyűjthető Kozmetikum Drop Rendszer ---
+  rollExoticCosmeticDrop(cx, cy) {
+    if (Math.random() >= EXOTIC_DROP_CHANCE) return;
+
+    if (!this.exoticCosmetics || typeof this.exoticCosmetics !== 'object') {
+      this.exoticCosmetics = { skins: [], effects: [], breakEffects: [] };
+    }
+    const unowned = EXOTIC_COLLECTIBLES.filter(item => {
+      const arr = this.exoticCosmetics[item.saveGroup] || [];
+      return !arr.includes(item.id);
+    });
+
+    if (unowned.length === 0) {
+      // Ha már mind a 3 egzotikus relikvia megvan, hatalmas Jackpot BB + BT jutalom!
+      this.bb += 25;
+      this.bossTokens += 50;
+      if (!this.suppressAudioAndVisuals) {
+        if (window.soundEngine) window.soundEngine.playPrestige();
+        this.showToast('🌌💎 <strong>EGZOTIKUS JACKPOT (0.0004%)!</strong> Már mind a 3 relikviád megvan ➔ +25 ⭐ BB & +50 👑 BT!', 8000);
+      }
+      this.syncWalletChangeNow(true);
+      this.save();
       return;
     }
-    const earnedGems = this.getAscensionGemsOnReset();
-    this.gems = (this.gems || 0) + earnedGems;
-    this.ascensionCount = (this.ascensionCount || 0) + 1;
 
-    // Reset Rebirth and level progression back to level 1
-    this.rebirthCount = 0;
-    this.rebirthMultiplier = this.getRebirthMultiplier();
-    this.level = 1;
-    this.money = (this.skillTree?.starter_kit || 0) * 10000;
-    this.balls = [];
-    this.activePowerUps = {};
-    this.nextBossIsGold = false;
-    this.nextLevelIsGold = false;
-    this.isGoldLevelActive = false;
-    this.bonusOrb = null;
-    this.visualRings = [];
-    this.bossSparks = [];
-    this.debrisParticles = [];
-    this.ghostBombs = [];
-    this.rockets = [];
-    this.floatingTexts = [];
-    this.shockwaveTimer = 0;
-    this.autoClickerTimer = 0;
-    this.autoClickerStrikeCount = 0;
-    this.isPointerDown = false;
-    this.holdDamageTimer = 0;
-    this.pierceSpeedUpgradeLevel = 0;
-
-    for (const key in this.ballTypes) {
-      this.ballTypes[key].count = 0;
-      this.ballTypes[key].speedLevel = 1;
-      this.ballTypes[key].powerLevel = 1;
+    const won = unowned[Math.floor(Math.random() * unowned.length)];
+    if (!Array.isArray(this.exoticCosmetics[won.saveGroup])) {
+      this.exoticCosmetics[won.saveGroup] = [];
     }
-    this.clickUpgradeLevel = 1;
-    this.clickPower = 1 + (this.skillTree?.nano_clicks || 0) * 0.25;
-    this.screenShake = 0;
+    this.exoticCosmetics[won.saveGroup].push(won.id);
 
-    this.syncPermanentPowerUps();
-    this.generateLevel(1);
-    this.renderPowerUpsHUD();
+    if (!this.preservedCosmetics || typeof this.preservedCosmetics !== 'object') {
+      this.preservedCosmetics = { skins: [], effects: [], breakEffects: [] };
+    }
+    if (!this.preservedCosmetics[won.saveGroup].includes(won.id)) {
+      this.preservedCosmetics[won.saveGroup].push(won.id);
+    }
+
+    if (!this.suppressAudioAndVisuals) {
+      if (window.soundEngine) window.soundEngine.playPrestige();
+      this.visualRings.push(
+        { x: cx, y: cy, radius: 10, maxRadius: 190, alpha: 0.98, color: '240, 171, 252', speed: 260 },
+        { x: cx, y: cy, radius: 16, maxRadius: 250, alpha: 0.92, color: '250, 204, 21', speed: 320 }
+      );
+      this.addFloatingText(`🌟 EGZOTIKUS DROP: ${won.shortLabel}!`, cx, cy - 30, '#f0abfc');
+      this.showToast(`🌌💎 <strong>HIHETETLEN (0.0004% ESÉLY)!</strong> Megszerezted: <span style="color:#fde047;">${won.name}</span>! Felveheted a 🎨 Labda Skinek menüben!`, 9000);
+    }
+
+    this.renderBattlePass();
+    this.save();
+    if (this.cloud) this.cloud.saveToCloud(true);
+  }
+
+  // --- Napi Küldetések & Heti Kihívások Rendszer ---
+  getQuestDayKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  getQuestWeekKey(d = new Date()) {
+    const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const dow = (copy.getDay() + 6) % 7; // 0 = Hétfő .. 6 = Vasárnap
+    copy.setDate(copy.getDate() - dow);
+    return this.getQuestDayKey(copy);
+  }
+
+  pickDailyQuestIdsForKey(dayKey) {
+    let hash = 2166136261;
+    for (let i = 0; i < dayKey.length; i++) {
+      hash ^= dayKey.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const indices = DAILY_QUEST_POOL.map((_, idx) => idx);
+    let seed = Math.abs(hash) || 12345;
+    for (let i = indices.length - 1; i > 0; i--) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      const tmp = indices[i];
+      indices[i] = indices[j];
+      indices[j] = tmp;
+    }
+    return indices.slice(0, 3).map(idx => DAILY_QUEST_POOL[idx].id);
+  }
+
+  createDefaultQuestState(now = new Date()) {
+    const dayKey = this.getQuestDayKey(now);
+    const weekKey = this.getQuestWeekKey(now);
+    return {
+      dayKey,
+      dailyIds: this.pickDailyQuestIdsForKey(dayKey),
+      dailyProgress: {},
+      dailyClaimed: {},
+      dailyNotified: {},
+      dailyBonusClaimed: false,
+      weekKey,
+      weeklyProgress: {},
+      weeklyClaimed: {},
+      weeklyNotified: {},
+      weeklyBonusClaimed: false
+    };
+  }
+
+  ensureQuestPeriodsCurrent() {
+    const now = new Date();
+    const curDay = this.getQuestDayKey(now);
+    const curWeek = this.getQuestWeekKey(now);
+    if (!this.questState || typeof this.questState !== 'object') {
+      this.questState = this.createDefaultQuestState(now);
+      return true;
+    }
+    let changed = false;
+    if (this.questState.dayKey !== curDay || !Array.isArray(this.questState.dailyIds) || this.questState.dailyIds.length !== 3) {
+      this.questState.dayKey = curDay;
+      this.questState.dailyIds = this.pickDailyQuestIdsForKey(curDay);
+      this.questState.dailyProgress = {};
+      this.questState.dailyClaimed = {};
+      this.questState.dailyNotified = {};
+      this.questState.dailyBonusClaimed = false;
+      changed = true;
+    }
+    if (this.questState.weekKey !== curWeek) {
+      this.questState.weekKey = curWeek;
+      this.questState.weeklyProgress = {};
+      this.questState.weeklyClaimed = {};
+      this.questState.weeklyNotified = {};
+      this.questState.weeklyBonusClaimed = false;
+      changed = true;
+    }
+    return changed;
+  }
+
+  getActiveDailyQuests() {
+    this.ensureQuestPeriodsCurrent();
+    return (this.questState.dailyIds || [])
+      .map(id => DAILY_QUEST_POOL.find(q => q.id === id))
+      .filter(Boolean);
+  }
+
+  recordQuestProgress(metric, amount = 1) {
+    if (!metric || amount <= 0) return;
+    this.ensureQuestPeriodsCurrent();
+    let newlyReadyTitle = null;
+
+    for (const q of this.getActiveDailyQuests()) {
+      if (q.metric === metric && !this.questState.dailyClaimed[q.id]) {
+        const prev = Number(this.questState.dailyProgress[q.id]) || 0;
+        const next = Math.min(q.target, prev + amount);
+        this.questState.dailyProgress[q.id] = next;
+        if (next >= q.target && !this.questState.dailyNotified[q.id]) {
+          this.questState.dailyNotified[q.id] = true;
+          newlyReadyTitle = `${q.icon} ${q.title} (Napi)`;
+        }
+      }
+    }
+
+    for (const wq of WEEKLY_QUEST_LIST) {
+      if (wq.metric === metric && !this.questState.weeklyClaimed[wq.id]) {
+        const prev = Number(this.questState.weeklyProgress[wq.id]) || 0;
+        const next = Math.min(wq.target, prev + amount);
+        this.questState.weeklyProgress[wq.id] = next;
+        if (next >= wq.target && !this.questState.weeklyNotified[wq.id]) {
+          this.questState.weeklyNotified[wq.id] = true;
+          newlyReadyTitle = `${wq.icon} ${wq.title} (Heti)`;
+        }
+      }
+    }
+
+    if (newlyReadyTitle && !this.suppressAudioAndVisuals) {
+      this.showToast(`📋 <strong>Küldetés teljesítve:</strong> ${newlyReadyTitle}! Vedd át a jutalmat a 📋 KÜLDETÉSEK menüben!`, 4200);
+      if (window.soundEngine) window.soundEngine.playLevelUp();
+      this.updateQuestsBadgeUI();
+      const qModal = document.getElementById('quests-modal');
+      if (qModal && qModal.classList.contains('open')) {
+        this.renderQuestsModal();
+      }
+    }
+  }
+
+  getClaimableQuestsCount() {
+    this.ensureQuestPeriodsCurrent();
+    let count = 0;
+    const dailies = this.getActiveDailyQuests();
+    let allDailyClaimed = dailies.length === 3;
+    for (const q of dailies) {
+      const prog = Number(this.questState.dailyProgress[q.id]) || 0;
+      const claimed = !!this.questState.dailyClaimed[q.id];
+      if (!claimed) allDailyClaimed = false;
+      if (!claimed && prog >= q.target) count++;
+    }
+    if (allDailyClaimed && !this.questState.dailyBonusClaimed) count++;
+
+    let allWeeklyClaimed = WEEKLY_QUEST_LIST.length === 3;
+    for (const wq of WEEKLY_QUEST_LIST) {
+      const prog = Number(this.questState.weeklyProgress[wq.id]) || 0;
+      const claimed = !!this.questState.weeklyClaimed[wq.id];
+      if (!claimed) allWeeklyClaimed = false;
+      if (!claimed && prog >= wq.target) count++;
+    }
+    if (allWeeklyClaimed && !this.questState.weeklyBonusClaimed) count++;
+    return count;
+  }
+
+  updateQuestsBadgeUI() {
+    const cnt = this.getClaimableQuestsCount();
+    const badge = document.getElementById('quests-claim-badge');
+    const btn = document.getElementById('btn-open-quests');
+    if (badge) {
+      badge.textContent = cnt.toString();
+      badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    }
+    if (btn) {
+      btn.classList.toggle('has-claim', cnt > 0);
+    }
+  }
+
+  updateQuestsTimerUI() {
+    if (this.ensureQuestPeriodsCurrent()) {
+      this.updateQuestsBadgeUI();
+      const qModal = document.getElementById('quests-modal');
+      if (qModal && qModal.classList.contains('open')) this.renderQuestsModal();
+    }
+    const timerEl = document.getElementById('quests-reset-timer');
+    if (!timerEl) return;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    if (this.activeQuestTab === 'weekly') {
+      const nextMon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dow = (nextMon.getDay() + 6) % 7;
+      nextMon.setDate(nextMon.getDate() + (7 - dow));
+      nextMon.setHours(0, 0, 0, 0);
+      const sec = Math.max(0, Math.floor((nextMon.getTime() - now.getTime()) / 1000));
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      timerEl.textContent = `${d} nap ${pad(h)}:${pad(m)}:${pad(s)} (Hétfő 00:00)`;
+    } else {
+      const nextMid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      const sec = Math.max(0, Math.floor((nextMid.getTime() - now.getTime()) / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)} (Éjfélkor új küldetések)`;
+    }
+  }
+
+  claimQuestReward(scope, questId) {
+    this.ensureQuestPeriodsCurrent();
+    const isWeekly = scope === 'weekly';
+    const list = isWeekly ? WEEKLY_QUEST_LIST : this.getActiveDailyQuests();
+    const q = list.find(item => item.id === questId);
+    if (!q) return;
+
+    const progMap = isWeekly ? this.questState.weeklyProgress : this.questState.dailyProgress;
+    const claimMap = isWeekly ? this.questState.weeklyClaimed : this.questState.dailyClaimed;
+    if (claimMap[q.id] || (Number(progMap[q.id]) || 0) < q.target) return;
+
+    claimMap[q.id] = true;
+    this.bb += (q.bb || 0);
+    this.bossTokens += (q.bt || 0);
+
+    if (window.soundEngine) window.soundEngine.playCoin();
+    const parts = [];
+    if (q.bb) parts.push(`+${q.bb} ⭐ BB`);
+    if (q.bt) parts.push(`+${q.bt} 👑 BT`);
+    this.showToast(`🎁 <strong>${q.icon} ${q.title} jutalom átvéve:</strong> ${parts.join(' & ')}!`, 3500);
+
+    this.updateHUD();
+    this.renderQuestsModal();
+    this.save();
+    this.syncWalletChangeNow(true);
+    if (this.cloud) this.cloud.saveToCloud(false);
+  }
+
+  claimQuestBonusChest(scope) {
+    this.ensureQuestPeriodsCurrent();
+    const isWeekly = scope === 'weekly';
+    const list = isWeekly ? WEEKLY_QUEST_LIST : this.getActiveDailyQuests();
+    const claimMap = isWeekly ? this.questState.weeklyClaimed : this.questState.dailyClaimed;
+    const allClaimed = list.length === 3 && list.every(q => !!claimMap[q.id]);
+    if (!allClaimed) return;
+
+    if (isWeekly) {
+      if (this.questState.weeklyBonusClaimed) return;
+      this.questState.weeklyBonusClaimed = true;
+      this.bb += WEEKLY_BONUS_CHEST.bb;
+      this.bossTokens += WEEKLY_BONUS_CHEST.bt;
+      this.showToast(`🏆 <strong>HETI MEGA LÁDA KINYITVA!</strong> +${WEEKLY_BONUS_CHEST.bb} ⭐ BB & +${WEEKLY_BONUS_CHEST.bt} 👑 BT!`, 5000);
+    } else {
+      if (this.questState.dailyBonusClaimed) return;
+      this.questState.dailyBonusClaimed = true;
+      this.bb += DAILY_BONUS_CHEST.bb;
+      this.bossTokens += DAILY_BONUS_CHEST.bt;
+      this.showToast(`🎁 <strong>NAPI BÓNUSZ LÁDA KINYITVA!</strong> +${DAILY_BONUS_CHEST.bb} ⭐ BB & +${DAILY_BONUS_CHEST.bt} 👑 BT!`, 4500);
+    }
 
     if (window.soundEngine) window.soundEngine.playPrestige();
-    this.save();
     this.updateHUD();
-    this.renderSkillTreeModal(this.currentSkillBranch || 'all');
-    this.renderLeaderboard();
-    this.renderBattlePass();
-    this.broadcastMyStatus();
-    if (this.cloud) {
-      this.cloud.syncLeaderboardToCloud(true);
-      this.cloud.saveToCloud(true);
-    }
-    this.showToast(`✨ <strong>FELEMELKEDÉS #${this.ascensionCount} SIKERES!</strong><br>Jutalom: +<strong>${earnedGems} 💎 Drágakő</strong> | +${this.ascensionCount * 50}% kozmikus bónusz!`, 6500);
+    this.renderQuestsModal();
+    this.save();
+    this.syncWalletChangeNow(true);
+    if (this.cloud) this.cloud.saveToCloud(true);
   }
 
-  upgradeSkillNode(key) {
-    const node = SKILL_NODES[key];
-    if (!node) return;
-    if (!this.skillTree) this.skillTree = {};
-    const curLvl = this.skillTree[key] || 0;
-    if (curLvl >= node.max) {
-      this.showToast('✨ <strong>Ez a képesség már elért a maximális szintre!</strong>', 3000);
-      return;
-    }
-    const cost = Math.max(1, Math.round(node.baseCost * Math.pow(node.costMult, curLvl)));
-    if ((this.gems || 0) < cost) {
-      this.showToast(`💎 <strong>Nincs elég Drágaköved!</strong> Szükséges: ${cost} 💎 (Jelenleg: ${this.gems || 0} 💎)`, 3500);
-      return;
-    }
-    this.gems -= cost;
-    this.skillTree[key] = curLvl + 1;
-    if (window.soundEngine) window.soundEngine.playClickHit();
-    this.updateHUD();
-    this.renderSkillTreeModal(this.currentSkillBranch || 'all');
-    this.save();
-    this.showToast(`✨ <strong>${node.icon} ${node.name} fejlesztve: ${this.skillTree[key]}/${node.max}!</strong>`, 3000);
-  }
+  renderQuestsModal(tab = this.activeQuestTab || 'daily') {
+    this.activeQuestTab = tab === 'weekly' ? 'weekly' : 'daily';
+    this.ensureQuestPeriodsCurrent();
 
-  renderSkillTreeModal(branch = 'all') {
-    this.currentSkillBranch = branch;
-    const modalGems = document.getElementById('st-modal-gems');
-    if (modalGems) modalGems.textContent = (this.gems || 0).toLocaleString();
+    const btEl = document.getElementById('quests-modal-bt');
+    const bbEl = document.getElementById('quests-modal-bb');
+    if (btEl) btEl.textContent = this.bossTokens.toLocaleString();
+    if (bbEl) bbEl.textContent = this.bb.toLocaleString();
 
-    const modalAscCount = document.getElementById('st-modal-asc-count');
-    if (modalAscCount) modalAscCount.textContent = (this.ascensionCount || 0).toString();
+    const dailyTabBtn = document.getElementById('btn-quests-tab-daily');
+    const weeklyTabBtn = document.getElementById('btn-quests-tab-weekly');
+    if (dailyTabBtn) dailyTabBtn.classList.toggle('active', this.activeQuestTab === 'daily');
+    if (weeklyTabBtn) weeklyTabBtn.classList.toggle('active', this.activeQuestTab === 'weekly');
 
-    const gainGemsEl = document.getElementById('st-gain-gems');
-    const potentialGems = this.getAscensionGemsOnReset();
-    if (gainGemsEl) gainGemsEl.textContent = potentialGems.toString();
+    this.updateQuestsTimerUI();
 
-    const ascBtn = document.getElementById('btn-perform-ascension');
-    const canDoAsc = this.canAscend();
-    if (ascBtn) {
-      ascBtn.disabled = !canDoAsc;
-      if (canDoAsc) {
-        ascBtn.classList.add('glow');
-        ascBtn.title = 'Felemelkedés végrehajtása és Drágakövek bezsebelése!';
-      } else {
-        ascBtn.classList.remove('glow');
-        ascBtn.title = `Feltétel: Rebirth 20 (Jelenleg: ${this.rebirthCount || 0}/20 Rebirth)`;
-      }
-    }
+    const listEl = document.getElementById('quests-list-container');
+    const chestEl = document.getElementById('quests-bonus-chest-container');
+    if (!listEl) return;
 
-    const grid = document.getElementById('skilltree-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
+    const isWeekly = this.activeQuestTab === 'weekly';
+    const quests = isWeekly ? WEEKLY_QUEST_LIST : this.getActiveDailyQuests();
+    const progMap = isWeekly ? this.questState.weeklyProgress : this.questState.dailyProgress;
+    const claimMap = isWeekly ? this.questState.weeklyClaimed : this.questState.dailyClaimed;
 
-    for (const [key, node] of Object.entries(SKILL_NODES)) {
-      if (branch !== 'all' && node.branch !== branch) continue;
-      const curLvl = (this.skillTree && this.skillTree[key]) || 0;
-      const isMaxed = curLvl >= node.max;
-      const cost = isMaxed ? 0 : Math.max(1, Math.round(node.baseCost * Math.pow(node.costMult, curLvl)));
-      const canAfford = !isMaxed && (this.gems || 0) >= cost;
+    listEl.innerHTML = quests.map(q => {
+      const prog = Math.min(q.target, Number(progMap[q.id]) || 0);
+      const pct = Math.min(100, Math.round((prog / Math.max(1, q.target)) * 100));
+      const isClaimed = !!claimMap[q.id];
+      const isReady = !isClaimed && prog >= q.target;
+      const rewParts = [];
+      if (q.bb) rewParts.push(`+${q.bb} ⭐ BB`);
+      if (q.bt) rewParts.push(`+${q.bt} 👑 BT`);
+      const cardCls = `quest-card${isReady ? ' is-ready' : ''}${isClaimed ? ' is-claimed' : ''}`;
 
-      const card = document.createElement('div');
-      card.className = `skill-card branch-${node.branch}${isMaxed ? ' maxed' : ''}`;
-
-      card.innerHTML = `
-        <div class="skill-card-top">
-          <div class="skill-card-title-group">
-            <span class="skill-card-icon">${node.icon}</span>
-            <span class="skill-card-name">${node.name}</span>
+      return `
+        <div class="${cardCls}">
+          <div class="quest-card-main">
+            <div class="quest-card-title">${q.icon} ${q.title}</div>
+            <div class="quest-card-desc">${q.desc}</div>
+            <div class="quest-progress-wrap">
+              <div class="quest-progress-fill" style="width: ${pct}%;"></div>
+              <span class="quest-progress-text">${prog.toLocaleString('hu-HU')} / ${q.target.toLocaleString('hu-HU')} (${pct}%)</span>
+            </div>
           </div>
-          <span class="skill-card-level">${isMaxed ? 'MAX' : `${curLvl} / ${node.max}`}</span>
-        </div>
-        <div class="skill-card-desc">${node.desc}</div>
-        <div class="skill-card-bottom">
-          <span class="skill-card-cost">${isMaxed ? 'KIMAXOLVA' : `💎 ${cost} Gem`}</span>
-          <button class="skill-upgrade-btn" data-skill-key="${key}" ${(!canAfford || isMaxed) ? 'disabled' : ''}>
-            ${isMaxed ? '✓ KÉSZ' : 'FEJLESZTÉS'}
-          </button>
+          <div class="quest-card-side">
+            <span class="quest-reward-tag">${rewParts.join(' • ')}</span>
+            ${isClaimed
+              ? '<span class="quest-claimed-pill">✓ ÁTVÉVE</span>'
+              : `<button class="quest-claim-btn" data-quest-scope="${this.activeQuestTab}" data-quest-id="${q.id}" ${!isReady ? 'disabled' : ''}>${isReady ? '🎁 ÁTVÉTEL' : 'FOLYAMATBAN'}</button>`}
+          </div>
         </div>
       `;
+    }).join('');
 
-      const btn = card.querySelector('.skill-upgrade-btn');
-      if (btn && !isMaxed) {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.upgradeSkillNode(key);
-        });
+    listEl.querySelectorAll('.quest-claim-btn[data-quest-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.claimQuestReward(btn.getAttribute('data-quest-scope'), btn.getAttribute('data-quest-id'));
+      });
+    });
+
+    if (chestEl) {
+      const claimedCount = quests.filter(q => !!claimMap[q.id]).length;
+      const bonusDone = isWeekly ? !!this.questState.weeklyBonusClaimed : !!this.questState.dailyBonusClaimed;
+      const bonusReady = claimedCount >= 3 && !bonusDone;
+      const chestCfg = isWeekly ? WEEKLY_BONUS_CHEST : DAILY_BONUS_CHEST;
+      const chestTitle = isWeekly ? '🏆 HETI MEGA LÁDA (3/3 Kihívás)' : '🎁 NAPI BÓNUSZ LÁDA (3/3 Küldetés)';
+
+      chestEl.innerHTML = `
+        <div class="quests-bonus-chest">
+          <div>
+            <div class="quests-bonus-title">${chestTitle}</div>
+            <div class="quests-bonus-sub">Teljesítsd és vedd át mind a 3 feladatot az extra <strong>+${chestCfg.bb} ⭐ BB &amp; +${chestCfg.bt} 👑 BT</strong> jutalomért! (${claimedCount}/3 kész)</div>
+          </div>
+          ${bonusDone
+            ? '<span class="badge-claimed">✓ KINYITVA</span>'
+            : `<button id="btn-claim-quest-chest" class="quest-claim-btn" ${!bonusReady ? 'disabled' : ''}>${bonusReady ? '🎁 LÁDA NYITÁSA' : `${claimedCount}/3 KÉSZ`}</button>`}
+        </div>
+      `;
+      const chestBtn = chestEl.querySelector('#btn-claim-quest-chest');
+      if (chestBtn && bonusReady) {
+        chestBtn.addEventListener('click', () => this.claimQuestBonusChest(this.activeQuestTab));
       }
-
-      grid.appendChild(card);
     }
   }
 
@@ -3600,6 +3998,9 @@ class IdleBreakoutGame {
     // 1. Check Bonus Coin Orb first (only on real click, not hold)
     if (!isHoldTick && this.clickBonusOrb(clickX, clickY)) {
       return;
+    }
+    if (!isHoldTick) {
+      this.recordQuestProgress('clicks', 1);
     }
 
     const clickUpgLvl = this.bbUpgrades.click;
@@ -3856,6 +4257,11 @@ class IdleBreakoutGame {
         p.life -= dt;
         if (p.life <= 0) this.debrisParticles.splice(i, 1);
       }
+
+      for (let i = this.laserBeams.length - 1; i >= 0; i--) {
+        this.laserBeams[i].life -= dt;
+        if (this.laserBeams[i].life <= 0) this.laserBeams.splice(i, 1);
+      }
     }
 
     // Multiplayer Leaderboard Heartbeat (minden 6 mp-ben frissíti a pontszámot a többi játékos felé)
@@ -3945,6 +4351,8 @@ class IdleBreakoutGame {
       if (key === 'ghost') hitRate = speed * 0.45;
       if (key === 'multiply') hitRate = speed * 0.35;
       if (key === 'symbiot') hitRate = speed * 1.8;
+      if (key === 'laser') hitRate = speed * 1.45;
+      if (key === 'vortex') hitRate = speed * 2.2;
       if (key === 'coin') {
         hitRate = speed * 0.25;
         const hits = b.count * hitRate * effectiveSec;
@@ -4025,12 +4433,10 @@ class IdleBreakoutGame {
 
     if (offlineBricks > 0) {
       this.totalBricksDestroyed += offlineBricks;
+      this.recordQuestProgress('bricks', offlineBricks);
       this.updateBattlePassHUD();
     }
 
-    if (this.skillTree?.interest_vault) {
-      earned *= (1 + this.skillTree.interest_vault * 0.25);
-    }
     this.money += earned;
     this.generateLevel(this.level);
 
@@ -4177,6 +4583,28 @@ class IdleBreakoutGame {
           ball.rocketTimer -= symRocketCooldown;
           this.spawnRocketFromBall(ball, true);
           this.spawnRocketFromBall(ball, true);
+        }
+      }
+
+      // Black Hole Ball (Fekete Lyuk): folyamatos gravitációs szívómező a közeli téglákon!
+      if (ball.type === 'vortex') {
+        ball.vortexTimer = (ball.vortexTimer || 0) + dt;
+        if (ball.vortexTimer >= 0.25) {
+          ball.vortexTimer -= 0.25;
+          const vLvl = this.btUpgrades.vortex || 0;
+          const pullRadius = vLvl >= 1 ? 160 : 115;
+          const drainMult = vLvl >= 1 ? 0.61 : 0.45;
+          const baseDrain = Math.max(1, ball.power * drainMult);
+          const targets = this.bricks.filter(nb => nb.hp > 0 && Math.hypot((nb.x + nb.w / 2) - ball.x, (nb.y + nb.h / 2) - ball.y) <= pullRadius);
+          for (const nb of targets) {
+            if (nb.hp <= 0) continue;
+            if (vLvl >= 2 && !nb.isBoss && nb.hp <= nb.maxHp * 0.12) {
+              this.damageBrick(nb, nb.hp, 'vortex_drain', { ball, instantKill: true });
+            } else {
+              const drainDmg = (vLvl >= 2 && nb.isBoss) ? baseDrain * 2 : baseDrain;
+              this.damageBrick(nb, drainDmg, 'vortex_drain', { ball });
+            }
+          }
         }
       }
 
@@ -4452,6 +4880,69 @@ class IdleBreakoutGame {
       }
       if (!this.suppressAudioAndVisuals) {
         this.updateHUD();
+      }
+    } else if (ball.type === 'laser') {
+      // LASER BALL: közvetlen ütés + az egész arénán átszelő lézernyaláb (BT Lvl 1: keresztlézer +, BT Lvl 2: 100% / 1.5x Boss)!
+      this.damageBrick(brick, ball.power, 'laser', { ball });
+      this.triggerScreenShake(2.0, 4.5);
+
+      const lLvl = this.btUpgrades.laser || 0;
+      const cx = brick.x + brick.w / 2;
+      const cy = brick.y + brick.h / 2;
+      let dirs;
+      if (lLvl >= 1) {
+        dirs = ['h', 'v'];
+      } else {
+        ball.laserDirToggle = !ball.laserDirToggle;
+        dirs = [ball.laserDirToggle ? 'h' : 'v'];
+      }
+
+      const halfThick = 11;
+      const beamBaseDmg = lLvl >= 2 ? ball.power : Math.max(1, Math.round(ball.power * 0.65));
+
+      if (!this.suppressAudioAndVisuals && !document.hidden) {
+        for (const dir of dirs) {
+          if (this.laserBeams.length >= 24) this.laserBeams.shift();
+          this.laserBeams.push({
+            dir,
+            x: cx,
+            y: cy,
+            life: 0.18,
+            maxLife: 0.18,
+            overcharged: lLvl >= 2
+          });
+        }
+      }
+
+      const hitBricks = new Set([brick]);
+      for (const dir of dirs) {
+        for (const nb of this.bricks) {
+          if (nb.hp <= 0 || hitBricks.has(nb)) continue;
+          const hitsLine = dir === 'h'
+            ? (cy >= nb.y - halfThick && cy <= nb.y + nb.h + halfThick)
+            : (cx >= nb.x - halfThick && cx <= nb.x + nb.w + halfThick);
+          if (hitsLine) {
+            hitBricks.add(nb);
+            const finalBeamDmg = (lLvl >= 2 && nb.isBoss) ? beamBaseDmg * 1.5 : beamBaseDmg;
+            this.damageBrick(nb, finalBeamDmg, 'laser_beam', { ball });
+          }
+        }
+      }
+    } else if (ball.type === 'vortex') {
+      // BLACK HOLE BALL: súlyos ütközési sebzés + gravitációs lökésgyűrű
+      const directDmg = brick.isBoss ? ball.power * 1.5 : ball.power;
+      this.damageBrick(brick, directDmg, 'vortex', { ball });
+      this.triggerScreenShake(2.6, 5.0);
+      if (!this.suppressAudioAndVisuals) {
+        this.visualRings.push({
+          x: brick.x + brick.w / 2,
+          y: brick.y + brick.h / 2,
+          radius: 8,
+          maxRadius: 72,
+          alpha: 0.88,
+          color: '168, 85, 247',
+          speed: 190
+        });
       }
     } else {
       this.damageBrick(brick, ball.power, ball.type, { ball });
@@ -4873,6 +5364,41 @@ class IdleBreakoutGame {
       this.ctx.restore();
     }
 
+    // 3.65 Laser Ball Arena Beams
+    if (this.laserBeams && this.laserBeams.length > 0) {
+      const bPad = 18;
+      for (const bm of this.laserBeams) {
+        const ratio = Math.max(0, bm.life / Math.max(0.01, bm.maxLife));
+        this.ctx.save();
+        this.ctx.globalAlpha = Math.min(1, ratio * 1.15);
+        const outerClr = bm.overcharged ? '#38bdf8' : '#f43f5e';
+        this.ctx.strokeStyle = outerClr;
+        this.ctx.lineWidth = (bm.overcharged ? 16 : 12) * ratio;
+        this.ctx.beginPath();
+        if (bm.dir === 'h') {
+          this.ctx.moveTo(bPad, bm.y);
+          this.ctx.lineTo(this.width - bPad, bm.y);
+        } else {
+          this.ctx.moveTo(bm.x, bPad);
+          this.ctx.lineTo(bm.x, this.height - bPad);
+        }
+        this.ctx.stroke();
+
+        this.ctx.strokeStyle = '#ffffff';
+        this.ctx.lineWidth = Math.max(2, 5 * ratio);
+        this.ctx.beginPath();
+        if (bm.dir === 'h') {
+          this.ctx.moveTo(bPad, bm.y);
+          this.ctx.lineTo(this.width - bPad, bm.y);
+        } else {
+          this.ctx.moveTo(bm.x, bPad);
+          this.ctx.lineTo(bm.x, this.height - bPad);
+        }
+        this.ctx.stroke();
+        this.ctx.restore();
+      }
+    }
+
     // 3.5 Draw Animated Ball Trails & Visual Accents
     this.drawBallTrails();
 
@@ -4913,15 +5439,42 @@ class IdleBreakoutGame {
         }
       }
 
+      // Black Hole Ball gravitációs eseményhorizont mező (mindig látható szívási zóna)
+      if (ball.type === 'vortex') {
+        const vLvl = this.btUpgrades.vortex || 0;
+        const pullR = vLvl >= 1 ? 160 : 115;
+        this.ctx.save();
+        const swirlRot = -this.animTime * 2.4;
+        const grad = this.ctx.createRadialGradient(ball.x, ball.y, ball.radius, ball.x, ball.y, pullR);
+        grad.addColorStop(0, 'rgba(88, 28, 135, 0.28)');
+        grad.addColorStop(0.65, 'rgba(126, 34, 206, 0.09)');
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        this.ctx.fillStyle = grad;
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, pullR, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.strokeStyle = vLvl >= 2 ? 'rgba(250, 204, 21, 0.36)' : 'rgba(168, 85, 247, 0.32)';
+        this.ctx.lineWidth = 1.4;
+        this.ctx.setLineDash([8, 6]);
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, pullR, swirlRot, swirlRot + Math.PI * 2);
+        this.ctx.stroke();
+        this.ctx.setLineDash([]);
+        this.ctx.restore();
+      }
+
       if (activeEquip && activeEquip.effectId && activeEquip.effectId !== 'none') {
         this.drawCosmeticEffectLayer(this.ctx, ball, activeEquip.effectId);
       }
       if (activeEquip && activeEquip.breakEffectId && activeEquip.breakEffectId !== 'none') {
-        const ringClr = activeEquip.breakEffectId === 'brk_s2_frost'
-          ? 'rgba(56, 189, 248, 0.78)'
-          : (activeEquip.breakEffectId === 'brk_s2_nova'
-              ? 'rgba(250, 204, 21, 0.78)'
-              : (activeEquip.breakEffectId === 'brk_s2_glitch' ? 'rgba(6, 182, 212, 0.8)' : 'rgba(249, 115, 22, 0.72)'));
+        const ringClr = activeEquip.breakEffectId === 'brk_exotic_reality_shatter'
+          ? 'rgba(240, 171, 252, 0.92)'
+          : (activeEquip.breakEffectId === 'brk_s2_frost'
+              ? 'rgba(56, 189, 248, 0.78)'
+              : (activeEquip.breakEffectId === 'brk_s2_nova'
+                  ? 'rgba(250, 204, 21, 0.78)'
+                  : (activeEquip.breakEffectId === 'brk_s2_glitch' ? 'rgba(6, 182, 212, 0.8)' : 'rgba(249, 115, 22, 0.72)')));
         this.ctx.save();
         this.ctx.beginPath();
         this.ctx.arc(ball.x, ball.y, ball.radius + 3.5 + Math.sin(this.animTime * 11) * 1.2, 0, Math.PI * 2);
@@ -5085,6 +5638,46 @@ class IdleBreakoutGame {
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('$', ball.x, ball.y + 0.5);
+      } else if (ball.type === 'laser') {
+        // LASER BALL: Neon bíbor-cián prizmamag + forgó célkereszt
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, ball.radius + 3, 0, Math.PI * 2);
+        this.ctx.strokeStyle = 'rgba(6, 182, 212, 0.85)';
+        this.ctx.lineWidth = 1.8;
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        this.ctx.fillStyle = '#f43f5e';
+        this.ctx.fill();
+        this.ctx.lineWidth = 2;
+        this.ctx.strokeStyle = '#000000';
+        this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, ball.radius * 0.45, 0, Math.PI * 2);
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.fill();
+      } else if (ball.type === 'vortex') {
+        // BLACK HOLE BALL: Koromfekete szingularitás mag + arany-lila akkréciós korong
+        const rot = -this.animTime * 5;
+        this.ctx.save();
+        this.ctx.translate(ball.x, ball.y);
+        this.ctx.rotate(rot);
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, 0, ball.radius + 4.5, ball.radius * 0.58, 0, 0, Math.PI * 2);
+        this.ctx.strokeStyle = '#fde047';
+        this.ctx.lineWidth = 2.2;
+        this.ctx.stroke();
+        this.ctx.restore();
+
+        this.ctx.beginPath();
+        this.ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        this.ctx.fillStyle = '#05050a';
+        this.ctx.fill();
+        this.ctx.lineWidth = 2.2;
+        this.ctx.strokeStyle = '#a855f7';
+        this.ctx.stroke();
       } else {
         this.ctx.beginPath();
         this.ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
@@ -5165,16 +5758,7 @@ class IdleBreakoutGame {
     const btDisplay = document.getElementById('hud-boss-tokens-text');
     if (btDisplay) btDisplay.textContent = this.bossTokens.toLocaleString();
 
-    const gemsDisplay = document.getElementById('hud-gems-text');
-    if (gemsDisplay) gemsDisplay.textContent = (this.gems || 0).toLocaleString();
-
-    const skillTreeBtn = document.getElementById('btn-open-skilltree');
-    if (skillTreeBtn) {
-      const canAsc = this.canAscend();
-      skillTreeBtn.classList.toggle('glow', canAsc);
-      skillTreeBtn.title = canAsc ? '✨ FELEMELKEDÉS ELÉRHETŐ! Kattints a Drágakövek és szorzók átvételéhez!' : '✨ KÉPESSÉGFA & FELEMELKEDÉS (Prestige 2)';
-    }
-
+    this.updateQuestsBadgeUI();
     this.updateBossTokenExchangeUI();
 
     const levelDisplay = document.getElementById('hud-level-text');
@@ -5313,6 +5897,10 @@ class IdleBreakoutGame {
     const bbModal = document.getElementById('powerup-upgrades-modal');
     if (bbModal && bbModal.classList.contains('open')) {
       this.renderPowerUpUpgradesModal();
+    }
+    const qModal = document.getElementById('quests-modal');
+    if (qModal && qModal.classList.contains('open')) {
+      this.renderQuestsModal();
     }
   }
 
@@ -5712,16 +6300,8 @@ class IdleBreakoutGame {
         title: '👑 Boss Token (BT)',
         body: `
           <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Különleges Boss valuta, amely <strong>Rebirth után is megmarad</strong>!</div>
-          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Minden Boss blokk legyőzése után automatikusan kapsz <strong>+1 BT</strong>-t.</div>
-          <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
-        `
-      },
-      gems: {
-        title: '💎 Drágakő (Gems)',
-        body: `
-          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Kozmikus valuta a Prestige 2. szintjéhez (Felemelkedés).</div>
-          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> <strong>Rebirth 20</strong> elérése után Felemelkedéssel (Ascension), vagy Boss Vérdíj zsákmányként.</div>
-          <div class="bb-phase-row"><strong>Mire jó?</strong> A végleges <strong>✨ KÉPESSÉGFA</strong> ágainak (Támadás, Gazdaság, Képességek) feloldására és maxolására!</div>
+          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Minden Boss blokk legyőzése után automatikusan kapsz <strong>+1 BT</strong>-t, illetve Napi/Heti küldetésekből!</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket, Coin, Laser, Black Hole) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
         `
       }
     };
@@ -5774,6 +6354,8 @@ class IdleBreakoutGame {
     document.querySelectorAll('.dec24-countdown-text').forEach((el) => {
       el.textContent = info.timerStr;
     });
+    this.updateBP30DayCountdownUI();
+    this.updateQuestsTimerUI();
     this.updateGuestRetentionUI();
     const now = Date.now();
     if (now - (this._lastGuestExpiryCheck || 0) >= 30000) {
@@ -6341,62 +6923,41 @@ class IdleBreakoutGame {
       });
     }
 
-    // Skill Tree & Ascension Modal
-    const skillTreeBtn = document.getElementById('btn-open-skilltree');
-    const skillTreeModal = document.getElementById('skilltree-modal');
-    const closeSkillTreeBtn = document.getElementById('btn-close-skilltree');
-    const performAscensionBtn = document.getElementById('btn-perform-ascension');
-    const hudGemsContainer = document.getElementById('hud-gems-container');
+    // Daily & Weekly Quests Modal
+    const questsBtn = document.getElementById('btn-open-quests');
+    const questsModal = document.getElementById('quests-modal');
+    const closeQuestsBtn = document.getElementById('btn-close-quests');
+    const qTabDaily = document.getElementById('btn-quests-tab-daily');
+    const qTabWeekly = document.getElementById('btn-quests-tab-weekly');
 
-    if (skillTreeBtn && skillTreeModal) {
-      skillTreeBtn.addEventListener('click', () => {
-        this.renderSkillTreeModal(this.currentSkillBranch || 'all');
-        this.openModal('skilltree-modal');
+    if (questsBtn && questsModal) {
+      questsBtn.addEventListener('click', () => {
+        this.renderQuestsModal(this.activeQuestTab || 'daily');
+        this.openModal('quests-modal');
         if (window.soundEngine) window.soundEngine.playClickHit();
       });
     }
 
-    if (hudGemsContainer && skillTreeModal) {
-      hudGemsContainer.addEventListener('click', () => {
-        this.renderSkillTreeModal(this.currentSkillBranch || 'all');
-        this.openModal('skilltree-modal');
+    if (closeQuestsBtn && questsModal) {
+      closeQuestsBtn.addEventListener('click', () => {
+        this.closeModal('quests-modal');
         if (window.soundEngine) window.soundEngine.playClickHit();
       });
     }
 
-    if (closeSkillTreeBtn && skillTreeModal) {
-      closeSkillTreeBtn.addEventListener('click', () => {
-        this.closeModal('skilltree-modal');
+    if (qTabDaily) {
+      qTabDaily.addEventListener('click', () => {
+        this.renderQuestsModal('daily');
         if (window.soundEngine) window.soundEngine.playClickHit();
       });
     }
 
-    if (performAscensionBtn) {
-      performAscensionBtn.addEventListener('click', () => {
-        if (!this.canAscend()) {
-          this.showToast('🔒 <strong>A Felemelkedéshez legalább 20 Rebirth szükséges!</strong>', 4000);
-          return;
-        }
-        const potentialGems = this.getAscensionGemsOnReset();
-        if (confirm(`✨ Biztosan végrehajtod a Felemelkedést?\n\nKapsz: +${potentialGems} 💎 Drágakövet és +50% végleges globális szorzót!\n(A Rebirth számláló és a labdák visszaállnak, de a Képességfa, BB, BT és Pass megmarad!)`)) {
-          this.performAscension();
-        }
+    if (qTabWeekly) {
+      qTabWeekly.addEventListener('click', () => {
+        this.renderQuestsModal('weekly');
+        if (window.soundEngine) window.soundEngine.playClickHit();
       });
     }
-
-    ['all', 'offense', 'economy', 'arcane'].forEach(b => {
-      const tabBtn = document.getElementById(`btn-st-tab-${b}`);
-      if (tabBtn) {
-        tabBtn.addEventListener('click', () => {
-          ['all', 'offense', 'economy', 'arcane'].forEach(x => {
-            const el = document.getElementById(`btn-st-tab-${x}`);
-            if (el) el.classList.remove('active');
-          });
-          tabBtn.classList.add('active');
-          this.renderSkillTreeModal(b);
-        });
-      }
-    });
 
     // Sound Toggle
     const soundBtn = document.getElementById('btn-toggle-sound');
@@ -6614,6 +7175,7 @@ class IdleBreakoutGame {
       'auth-modal',
       'upgrades-modal',
       'powerup-upgrades-modal',
+      'quests-modal',
       'rebirth-modal',
       'premium-checkout-modal',
       'leaderboard-modal',
@@ -6743,9 +7305,6 @@ class IdleBreakoutGame {
       level: this.level,
       bb: this.bb,
       bossTokens: this.bossTokens,
-      gems: this.gems || 0,
-      ascensionCount: this.ascensionCount || 0,
-      skillTree: { ...(this.skillTree || {}) },
       rebirthCount: this.rebirthCount,
       clickUpgradeLevel: this.clickUpgradeLevel,
       bbUpgrades: { ...this.bbUpgrades },
@@ -6773,6 +7332,9 @@ class IdleBreakoutGame {
       appliedSeasonResetId: this.appliedSeasonResetId || null,
       appliedSeasonResetToken: this.appliedSeasonResetToken || null,
       preservedCosmetics: this.preservedCosmetics || { skins: [], effects: [], breakEffects: [] },
+      exoticCosmetics: this.exoticCosmetics || { skins: [], effects: [], breakEffects: [] },
+      questState: this.questState || this.createDefaultQuestState(),
+      bpSeasonCycleIndex: typeof this.bpSeasonCycleIndex === 'number' ? this.bpSeasonCycleIndex : this.getCurrentBPSeasonCycle(),
       pirateShopCooldownUntil: this.pirateShopCooldownUntil || 0,
       goldLevelCooldownUntil: this.goldLevelCooldownUntil || 0,
       freeUpgradeMaxCooldownUntil: this.freeUpgradeMaxCooldownUntil || 0,
@@ -6899,24 +7461,11 @@ class IdleBreakoutGame {
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
 
-    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
-    this.gems = 0;
-    this.ascensionCount = 0;
-    this.currentSkillBranch = 'all';
-    this.skillTree = {
-      overclock: 0,
-      crit_mastery: 0,
-      orbital_impact: 0,
-      hyper_drive: 0,
-      golden_touch: 0,
-      boss_bounty: 0,
-      interest_vault: 0,
-      astral_rebirth: 0,
-      catalyst: 0,
-      nano_clicks: 0,
-      starter_kit: 0,
-      transcendence: 0
-    };
+    // Napi & Heti Küldetések + 30 Napos Breaker Pass Ciklus + 0.0004% Egzotikus Kozmetikumok
+    this.activeQuestTab = 'daily';
+    this.questState = this.createDefaultQuestState ? this.createDefaultQuestState() : null;
+    this.exoticCosmetics = this.exoticCosmetics || { skins: [], effects: [], breakEffects: [] };
+    this.bpSeasonCycleIndex = this.getCurrentBPSeasonCycle ? this.getCurrentBPSeasonCycle() : 0;
     this.nextBossIsGold = false;
     this.nextLevelIsGold = false;
     this.isGoldLevelActive = false;
@@ -7148,6 +7697,7 @@ class IdleBreakoutGame {
         this.debrisParticles = [];
         this.ghostBombs = [];
         this.rockets = [];
+        this.laserBeams = [];
         this.floatingTexts = [];
         this.battlePassClaimedFree = {};
         this.battlePassClaimedPaid = {};
@@ -7177,12 +7727,21 @@ class IdleBreakoutGame {
       this.guestExtendedByManual = !!data.guestExtendedByManual;
       this.bb = data.bb ?? 0;
       this.bossTokens = data.bossTokens ?? 0;
-      this.gems = Math.max(0, Number(data.gems) || 0);
-      this.ascensionCount = Math.max(0, Number(data.ascensionCount) || 0);
-      if (data.skillTree && typeof data.skillTree === 'object') {
-        this.skillTree = { ...this.skillTree, ...data.skillTree };
-      }
       this.rebirthCount = data.rebirthCount ?? 0;
+      this.bpSeasonCycleIndex = typeof data.bpSeasonCycleIndex === 'number' ? data.bpSeasonCycleIndex : this.getCurrentBPSeasonCycle();
+      if (data.exoticCosmetics && typeof data.exoticCosmetics === 'object') {
+        this.exoticCosmetics = {
+          skins: Array.isArray(data.exoticCosmetics.skins) ? [...new Set(data.exoticCosmetics.skins)] : [],
+          effects: Array.isArray(data.exoticCosmetics.effects) ? [...new Set(data.exoticCosmetics.effects)] : [],
+          breakEffects: Array.isArray(data.exoticCosmetics.breakEffects) ? [...new Set(data.exoticCosmetics.breakEffects)] : []
+        };
+      }
+      if (data.questState && typeof data.questState === 'object') {
+        this.questState = { ...this.createDefaultQuestState(), ...data.questState };
+        this.ensureQuestPeriodsCurrent();
+      } else {
+        this.ensureQuestPeriodsCurrent();
+      }
       this.rebirthMultiplier = this.getRebirthMultiplier();
       this.lastAdminEditAt = Math.max(0, Number(data.lastAdminEditAt) || 0);
       this.clickUpgradeLevel = Math.min(this.MAX_CLICK_LEVEL, data.clickUpgradeLevel ?? 1);
@@ -7383,24 +7942,11 @@ class IdleBreakoutGame {
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
 
-    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
-    this.gems = 0;
-    this.ascensionCount = 0;
-    this.currentSkillBranch = 'all';
-    this.skillTree = {
-      overclock: 0,
-      crit_mastery: 0,
-      orbital_impact: 0,
-      hyper_drive: 0,
-      golden_touch: 0,
-      boss_bounty: 0,
-      interest_vault: 0,
-      astral_rebirth: 0,
-      catalyst: 0,
-      nano_clicks: 0,
-      starter_kit: 0,
-      transcendence: 0
-    };
+    // Napi & Heti Küldetések + 30 Napos Breaker Pass Ciklus + 0.0004% Egzotikus Kozmetikumok
+    this.activeQuestTab = 'daily';
+    this.questState = this.createDefaultQuestState ? this.createDefaultQuestState() : null;
+    this.exoticCosmetics = this.exoticCosmetics || { skins: [], effects: [], breakEffects: [] };
+    this.bpSeasonCycleIndex = this.getCurrentBPSeasonCycle ? this.getCurrentBPSeasonCycle() : 0;
     this.lastRenderedBPStage = null;
     this.pendingOfflineSeconds = 0;
     this.offlineProgressAppliedAt = 0;
@@ -7435,6 +7981,8 @@ class IdleBreakoutGame {
     this.battlePassClaimedPaid = {};
     this.normalBallEquips = {};
     this.ballTypeEquips = {};
+    this.exoticCosmetics = { skins: [], effects: [], breakEffects: [] };
+    this.questState = this.createDefaultQuestState();
     this.balls = [];
     this.activePowerUps = {};
     this.bonusOrb = null;
@@ -7443,6 +7991,7 @@ class IdleBreakoutGame {
     this.debrisParticles = [];
     this.ghostBombs = [];
     this.rockets = [];
+    this.laserBeams = [];
     this.floatingTexts = [];
     for (const k in this.ballTypes) {
       this.ballTypes[k].count = 0;
@@ -7529,6 +8078,14 @@ class IdleBreakoutGame {
           this.ctx.strokeStyle = `rgba(168, 85, 247, ${alpha * 1.4})`;
           this.ctx.lineWidth = ball.radius * 1.05;
           this.ctx.stroke();
+        } else if (ball.type === 'laser') {
+          this.ctx.strokeStyle = `rgba(244, 63, 94, ${alpha * 1.55})`;
+          this.ctx.lineWidth = ball.radius * 0.85;
+          this.ctx.stroke();
+        } else if (ball.type === 'vortex') {
+          this.ctx.strokeStyle = `rgba(126, 34, 206, ${alpha * 1.5})`;
+          this.ctx.lineWidth = ball.radius * 1.15;
+          this.ctx.stroke();
         } else if (ball.type === 'coin') {
           this.ctx.strokeStyle = `rgba(250, 204, 21, ${alpha * 1.35})`;
           this.ctx.lineWidth = ball.radius * 0.75;
@@ -7551,7 +8108,33 @@ class IdleBreakoutGame {
     const r = ball.radius;
 
     // 1. Draw Custom Effect (Background / Aura / Particle Layers)
-    if (effectId === 'fx_cosmic_rare') {
+    if (effectId === 'fx_exotic_celestial_rift') {
+      // EGZOTIKUS (0.0004%): Dimenzióhasadék Aura - Kettős ellenirányú téridő-portál + plazmaív
+      ctx.save();
+      const rot = this.animTime * 4.2;
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r + 8.5, r * 0.55 + 2, rot, 0, Math.PI * 2);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r + 8.5, r * 0.55 + 2, -rot, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const a = rot * 1.5 + i * (Math.PI / 2);
+        const dist = r + 6.5;
+        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#f0abfc';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (effectId === 'fx_cosmic_rare') {
       // RITKA: Kozmikus Szingularitás - Fekete lyuk örvény & csillagpor
       ctx.save();
       const rot = this.animTime * 3;
@@ -7987,6 +8570,29 @@ class IdleBreakoutGame {
       for (let i = 0; i < 3; i++) {
         const ang = this.animTime * 4.5 + i * (Math.PI * 2 / 3);
         ctx.fillRect(x + Math.cos(ang) * (r + 4.5) - 1.5, y + Math.sin(ang) * (r + 4.5) - 1.5, 3, 3);
+      }
+    } else if (skinId === 'skin_exotic_omega') {
+      // EGZOTIKUS (0.0004%): Omega Hipernova Skin — Változó kozmikus prizma mag + 6-ágú arany hipernova csillag
+      const hue = (this.animTime * 190) % 360;
+      const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.55, `hsl(${hue}, 95%, 65%)`);
+      grad.addColorStop(1, `hsl(${(hue + 140) % 360}, 90%, 45%)`);
+      ctx.beginPath();
+      ctx.arc(x, y, r - 1, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, r + 3.5 + Math.sin(this.animTime * 9) * 1.4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        const ang = -this.animTime * 3.6 + i * (Math.PI / 3);
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#38bdf8';
+        ctx.fillRect(x + Math.cos(ang) * (r + 5) - 1.5, y + Math.sin(ang) * (r + 5) - 1.5, 3, 3);
       }
     }
   }
@@ -11560,6 +12166,12 @@ class IdleBreakoutGame {
       (this.preservedCosmetics.breakEffects || []).forEach(id => unlocked.breakEffects.add(id));
     }
 
+    if (this.exoticCosmetics) {
+      (this.exoticCosmetics.skins || []).forEach(id => unlocked.skins.add(id));
+      (this.exoticCosmetics.effects || []).forEach(id => unlocked.effects.add(id));
+      (this.exoticCosmetics.breakEffects || []).forEach(id => unlocked.breakEffects.add(id));
+    }
+
     for (const stage of BATTLE_PASS_STAGES) {
       if (this.battlePassClaimedFree[stage.stage] && stage.free && stage.free.type !== 'currency') {
         if (stage.free.type === 'skin') unlocked.skins.add(stage.free.id);
@@ -11697,6 +12309,22 @@ class IdleBreakoutGame {
       }
     }
 
+    // 0.0004% Egzotikus Gyűjthető Relikviák hozzáadása (3× multi-equip támogatással!)
+    for (const ex of EXOTIC_COLLECTIBLES) {
+      if (ex.kind === 'skin' && unlocked.skins.has(ex.id) && !addedSkins.has(ex.id)) {
+        addedSkins.add(ex.id);
+        allSkins.push({ id: ex.id, name: ex.name, maxEquip: ex.maxEquip || 3 });
+      }
+      if (ex.kind === 'effect' && unlocked.effects.has(ex.id) && !addedEffects.has(ex.id)) {
+        addedEffects.add(ex.id);
+        allEffects.push({ id: ex.id, name: ex.name, maxEquip: ex.maxEquip || 3 });
+      }
+      if (ex.kind === 'break_effect' && unlocked.breakEffects.has(ex.id) && !addedBreakEffects.has(ex.id)) {
+        addedBreakEffects.add(ex.id);
+        allBreakEffects.push({ id: ex.id, name: ex.name, maxEquip: ex.maxEquip || 3 });
+      }
+    }
+
     // Régi Szezon 1 skinek & effektek hozzáadása (megőrzés újrakezdés után!)
     for (const sId of unlocked.skins) {
       if (!addedSkins.has(sId)) {
@@ -11727,20 +12355,47 @@ class IdleBreakoutGame {
       rocket: { one: 'Rocket labda', many: 'Rocket labdák' },
       ghost: { one: 'Ghost labda', many: 'Ghost labdák' },
       multiply: { one: 'Multiply labda', many: 'Multiply labdák' },
-      symbiot: { one: 'Symbiot labda', many: 'Symbiot labdák' }
+      symbiot: { one: 'Symbiot labda', many: 'Symbiot labdák' },
+      laser: { one: 'Laser labda', many: 'Laser labdák' },
+      vortex: { one: 'Black Hole labda', many: 'Black Hole labdák' }
     };
 
+    const exoticOwnedCount = EXOTIC_COLLECTIBLES.filter(ex => {
+      if (ex.kind === 'skin') return unlocked.skins.has(ex.id);
+      if (ex.kind === 'effect') return unlocked.effects.has(ex.id);
+      return unlocked.breakEffects.has(ex.id);
+    }).length;
+    const exoticShowcaseHtml = `
+      <div class="exotic-relics-box">
+        <div class="exotic-relics-header">
+          <span>🌌 EGZOTIKUS RELIKVIÁK (${exoticOwnedCount}/3)</span>
+          <span class="exotic-relics-chance">🎲 0.0004% / blokk</span>
+        </div>
+        ${EXOTIC_COLLECTIBLES.map(ex => {
+          const isOwned = ex.kind === 'skin'
+            ? unlocked.skins.has(ex.id)
+            : (ex.kind === 'effect' ? unlocked.effects.has(ex.id) : unlocked.breakEffects.has(ex.id));
+          return `
+            <div class="exotic-relic-row ${isOwned ? 'is-owned' : ''}" title="${ex.desc}">
+              <span class="exotic-relic-name">${ex.shortLabel}</span>
+              <span class="exotic-relic-status">${isOwned ? '✨ MEGSZEREZVE (🔗 3×)' : '🔒 0.0004% esély'}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
     const ownedBallTypes = Object.keys(this.ballTypes).filter(k => this.ballTypes[k].count > 0);
-    let armoryHtml = '';
+    let armoryHtml = exoticShowcaseHtml;
     if (ownedBallTypes.length === 0) {
-      armoryHtml = `
+      armoryHtml += `
         <div style="padding: 16px; text-align: center; color: #555; line-height: 1.4;">
           🎱 <strong>Még nincs egyetlen labdád sem!</strong><br><br>
-          Vásárolj legalább 1 labdát a fenti menüből ($25-tól), hogy felruházhasd a Breaker Pass-ből feloldott egyedi skinekkel és vizuális effektekkel!
+          Vásárolj legalább 1 labdát a fenti menüből ($25-tól), hogy felruházhasd a Breaker Pass-ből vagy blokktörésből (0.0004% eséllyel!) feloldott egyedi skinekkel és effektekkel!
         </div>
       `;
     } else {
-      armoryHtml = `<div style="font-size:12px; color:#555; margin-bottom:4px; line-height:1.25;">
+      armoryHtml += `<div style="font-size:12px; color:#555; margin-bottom:4px; line-height:1.25;">
         ℹ️ Alap kozmetikák <strong>1 labdára</strong> tehetők, de a <strong>🔗 2× / 3×</strong> jelű Szezon 2 skinek és effektek egyszerre akár <strong>2–3 labdatípuson és több labdán</strong> is aktívak lehetnek!
       </div>`;
 
@@ -11842,7 +12497,9 @@ class IdleBreakoutGame {
       rocket: 'Rocket labda',
       ghost: 'Ghost labda',
       multiply: 'Multiply labda',
-      symbiot: 'Symbiot labda'
+      symbiot: 'Symbiot labda',
+      laser: 'Laser labda',
+      vortex: 'Black Hole labda'
     };
     const friendly = labelMap[typeKey] || typeKey;
 

@@ -132,12 +132,24 @@ class SoundEngine {
 
   // 1. Ball Hit Sound (special balls get distinct layered synthesis; normal/speedy stay light)
   playHit(ballType = 'normal') {
-    if (ballType === 'smasher_splash') return; // Splash hits accompany primary Smasher thud cleanly
+    if (ballType === 'smasher_splash' || ballType === 'laser_beam' || ballType === 'vortex_drain') return; // Secondary beam/drain ticks stay silent to prevent audio clipping
     if (!this.canPlay('hit_' + ballType, ballType === 'smasher' || ballType === 'heavy' ? 65 : 50)) return;
     this.ensureContext();
     if (!this.ctx) return;
 
     switch (ballType) {
+      case 'laser':
+        // High-energy sci-fi laser beam zap
+        this._playTone({ type: 'sawtooth', freqStart: 1420, freqEnd: 320, duration: 0.08, vol: 0.24, filterType: 'bandpass', filterFreqStart: 2400, filterFreqEnd: 700, q: 2.2 });
+        this._playTone({ type: 'sine', freqStart: 1850, freqEnd: 620, duration: 0.06, vol: 0.18 });
+        return;
+
+      case 'vortex':
+        // Deep gravitational black hole pulse
+        this._playTone({ type: 'sine', freqStart: 115, freqEnd: 36, duration: 0.14, vol: 0.45 });
+        this._playTone({ type: 'triangle', freqStart: 240, freqEnd: 72, duration: 0.11, vol: 0.22 });
+        return;
+
       case 'smasher':
         // Seismic crunch slam: sub-bass punch + lowpass gritty transient
         this._playTone({ type: 'triangle', freqStart: 145, freqEnd: 40, duration: 0.13, vol: 0.56 });
