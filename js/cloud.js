@@ -38,13 +38,13 @@ class CloudAuthManager {
     const warnBanner = document.getElementById('auth-config-warning');
     if (warnBanner) {
       warnBanner.style.display = this.isConfigured ? 'none' : 'block';
+      if (!this.isConfigured) {
+        warnBanner.innerHTML = '💾 <strong>Helyi / Offline mód aktív:</strong> A Firebase nincs beállítva a <code>js/firebase-config.js</code> fájlban, ezért a felhő-bejelentkezés és törlés le van tiltva. A haladásod helyben (<code>localStorage</code>) + jobb oldalt <strong>JSON / mentési kóddal</strong> biztonságosan menthető!';
+      }
     }
 
     if (!this.isConfigured) {
-      for (const btnId of ['btn-auth-submit-login', 'btn-auth-submit-register']) {
-        const b = document.getElementById(btnId);
-        if (b) { b.disabled = true; b.title = 'Előbb állítsd be a js/firebase-config.js fájlt!'; }
-      }
+      this.setBusy(false);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
         this.game.updateLeaderboardConnUI(this.game.mqttConnected);
@@ -54,7 +54,13 @@ class CloudAuthManager {
 
     if (typeof firebase === 'undefined' || !firebase.initializeApp) {
       console.warn('Firebase SDK nem töltődött be (offline mód vagy blokkolt script).');
+      this.isReady = false;
+      if (warnBanner) {
+        warnBanner.style.display = 'block';
+        warnBanner.innerHTML = '💾 <strong>Offline mód:</strong> A Firebase SDK jelenleg nem érhető el. A felhőfunkciók szünetelnek; használd a helyi mentést vagy a JSON / mentési kód exportot.';
+      }
       this.showError('A Firebase felhőszolgáltatás jelenleg nem érhető el (helyi mentés + JSON/kód export aktív).');
+      this.setBusy(false);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
         this.game.updateLeaderboardConnUI(this.game.mqttConnected);
@@ -68,6 +74,7 @@ class CloudAuthManager {
       this.auth = firebase.auth();
       this.db = firebase.firestore();
       this.isReady = true;
+      this.setBusy(false);
 
       // Maradjon bejelentkezve az oldalon az újratöltések között is
       this.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
@@ -77,10 +84,19 @@ class CloudAuthManager {
       // Globális Firestore ranglista figyelése (tartós mentés offline játékosokkal együtt)
       this.listenCloudLeaderboard();
       this.syncLeaderboardToCloud(true);
+      this.updateAuthUI();
+      if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
+        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+      }
     } catch (err) {
       console.error('Firebase init hiba:', err);
+      this.isReady = false;
       this.showError('Firebase inicializálási hiba: ' + (err.message || err));
+      this.setBusy(false);
       this.updateAuthUI();
+      if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
+        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+      }
     }
   }
 
@@ -121,6 +137,20 @@ class CloudAuthManager {
     const modal = document.getElementById('auth-modal');
     this.hideDeleteConfirm();
     if (modal) modal.classList.remove('open');
+  }
+
+  dismissAuthAndWelcomeModals() {
+    this.closeAuthModal();
+    if (this.game && typeof this.game.closeModal === 'function') {
+      this.game.closeModal('auth-modal');
+    }
+    if (this.game && typeof this.game.closeWelcomeMenu === 'function') {
+      this.game.closeWelcomeMenu();
+    }
+    const authEl = document.getElementById('auth-modal');
+    const welEl = document.getElementById('welcome-menu-modal');
+    if (authEl) authEl.classList.remove('open');
+    if (welEl) welEl.classList.remove('open');
   }
 
   bindModalEvents() {
@@ -222,6 +252,7 @@ class CloudAuthManager {
   setBusy(busy) {
     this._authOpInFlight = !!busy;
     this._busyStartedAt = busy ? Date.now() : 0;
+    const cloudUnavailable = !this.isConfigured || !this.isReady;
     for (const id of [
       'btn-auth-submit-login',
       'btn-auth-submit-register',
@@ -232,7 +263,12 @@ class CloudAuthManager {
       'btn-auth-delete-confirm'
     ]) {
       const el = document.getElementById(id);
-      if (el) el.disabled = !!busy;
+      if (el) {
+        el.disabled = !!busy || cloudUnavailable;
+        if (cloudUnavailable) {
+          el.title = 'Helyi/Offline módban nem elérhető (a Firebase nincs konfigurálva).';
+        }
+      }
     }
   }
 
@@ -313,32 +349,31 @@ class CloudAuthManager {
     if (regNameWarn) regNameWarn.style.display = rawName.length > 12 ? 'block' : 'none';
     if (regPassWarn) regPassWarn.style.display = password.length > 20 ? 'block' : 'none';
 
-    if (!rawName || rawName.toLowerCase() === 'játékos') {
-      this.showError('Kérlek adj meg egy egyedi játékosnevet (ne maradjon üres)!');
+    const nameCheck = (this.game && typeof this.game.validatePlayerName === 'function')
+      ? this.game.validatePlayerName(rawName, { allowDefault: false })
+      : { ok: !!(rawName && rawName.toLowerCase() !== 'játékos' && rawName.length <= 12), value: rawName.slice(0, 12), error: 'Kérlek adj meg egy egyedi játékosnevet (1–12 karakter)!' };
+    if (!nameCheck.ok) {
+      this.showError(nameCheck.error.replace(/^⚠️\s*/, ''));
       return;
     }
-    if (rawName.length > 12) {
-      this.showError('A játékosnév legfeljebb 12 karakter lehet!');
+    const playerName = nameCheck.value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      this.showError('Kérlek adj meg egy érvényes e-mail címet (pl. nev@domain.hu)!');
       return;
     }
-    const playerName = rawName.slice(0, 12);
-    if (!email || !email.includes('@')) {
-      this.showError('Kérlek adj meg egy érvényes e-mail címet!');
-      return;
-    }
-    if (password.length > 20) {
-      this.showError('A jelszó legfeljebb 20 karakter lehet!');
-      return;
-    }
-    if (password.length < 6) {
-      this.showError('A jelszó legalább 6 karakter hosszú legyen!');
+    if (password.length < 6 || password.length > 20) {
+      this.showError('A jelszónak 6 és 20 karakter között kell lennie!');
       return;
     }
 
     this.setBusy(true);
     this.suppressNextAuthLoad = true;
     try {
-      const cred = await this.auth.createUserWithEmailAndPassword(email, password);
+      const cred = await this.withTimeout(
+        this.auth.createUserWithEmailAndPassword(email, password),
+        8000,
+        'A regisztráció túllépte az időkorlátot. Próbáld újra!'
+      );
       const user = cred.user;
       if (user) {
         try {
@@ -355,14 +390,14 @@ class CloudAuthManager {
         this.currentUser = user;
         this.game.saveOwnerUid = user.uid;
         this.initialCloudSyncDone = true;
+        this.dismissAuthAndWelcomeModals();
         await this.saveToCloud(true, { allowBeforeInitialSync: true });
         this.listenOwnCloudSave(user.uid);
         this.game.broadcastMyStatus();
         this.syncLeaderboardToCloud(true);
         this.updateAuthUI();
+        this.dismissAuthAndWelcomeModals();
         this.game.showToast(`🎉 <strong>Sikeres regisztráció!</strong> Üdvözlünk, ${playerName}! A haladásod mostantól a felhőbe mentődik.`, 4500);
-        const modal = document.getElementById('auth-modal');
-        if (modal) modal.classList.remove('open');
       }
     } catch (err) {
       this.suppressNextAuthLoad = false;
@@ -407,6 +442,7 @@ class CloudAuthManager {
       if (cred && cred.user) {
         this.currentUser = cred.user;
         this.initialCloudSyncDone = false;
+        this.dismissAuthAndWelcomeModals();
         const resolved = this.getResolvedAccountName(cred.user);
         if (resolved !== 'Játékos' && (!this.game.playerName || this.game.playerName.trim().toLowerCase() === 'játékos')) {
           this.game.setPlayerNameDirect(resolved);
@@ -420,8 +456,7 @@ class CloudAuthManager {
         this.game.broadcastMyStatus();
         this.syncLeaderboardToCloud(true);
         this.updateAuthUI();
-        const modal = document.getElementById('auth-modal');
-        if (modal) modal.classList.remove('open');
+        this.dismissAuthAndWelcomeModals();
       }
     } catch (err) {
       this.suppressNextAuthLoad = false;
@@ -610,6 +645,7 @@ class CloudAuthManager {
       if (resolved !== 'Játékos' && (!this.game.playerName || this.game.playerName.trim().toLowerCase() === 'játékos')) {
         this.game.setPlayerNameDirect(resolved);
       }
+      this.dismissAuthAndWelcomeModals();
       if (this.suppressNextAuthLoad) {
         this.suppressNextAuthLoad = false;
         this.updateAuthUI();
@@ -617,10 +653,6 @@ class CloudAuthManager {
       }
       this.game.saveOwnerUid = user.uid;
       this.initialCloudSyncDone = false;
-      if (typeof this.game.closeWelcomeMenu === 'function') {
-        this.game.closeWelcomeMenu();
-      }
-      this.closeAuthModal();
       if (this.db && this.game.myPlayerId && this.game.myPlayerId !== user.uid) {
         this.db.collection('leaderboard').doc(this.game.myPlayerId).delete().catch(() => {});
       }
@@ -696,7 +728,7 @@ class CloudAuthManager {
           effectiveCloudSave.playerName = cloudDoc.playerName || this.currentUser.displayName;
         }
         this.game.applySaveData(effectiveCloudSave, { isLiveReload: true, ownerUid: uid });
-        this.lastCloudSaveMs = incomingTs;
+        this.lastCloudSaveMs = Math.max(this.lastCloudSaveMs || 0, incomingTs);
         this.updateAuthUI();
         const now = Date.now();
         if (now - (this._lastRemoteSyncToastAt || 0) > 10000) {
@@ -1165,7 +1197,8 @@ class CloudAuthManager {
   }
 
   updateAuthUI() {
-    const loggedIn = !!this.currentUser;
+    const cloudAvailable = !!(this.isConfigured && this.isReady);
+    const loggedIn = cloudAvailable && !!this.currentUser;
     const resolvedName = loggedIn
       ? this.getResolvedAccountName(this.currentUser)
       : (this.game.playerName || 'Játékos');
@@ -1178,6 +1211,9 @@ class CloudAuthManager {
       if (loggedIn) {
         openBtn.textContent = `☁️ ${displayName}`;
         openBtn.title = `Bejelentkezve: ${this.currentUser.email || displayName} (Kattints a fiókhoz)`;
+      } else if (!cloudAvailable) {
+        openBtn.textContent = '💾 MENTÉS';
+        openBtn.title = 'Helyi mentés és JSON / mentési kód kezelése';
       } else {
         openBtn.textContent = '👤 BELÉPÉS';
         openBtn.title = 'Bejelentkezés és Felhőmentés másik gépre';
@@ -1200,9 +1236,13 @@ class CloudAuthManager {
       const el = document.getElementById(id);
       if (el) {
         el.classList.toggle('logged-in', loggedIn);
-        el.innerHTML = loggedIn
-          ? `☁️ <strong>${displayName}</strong> (Felhő OK)`
-          : `👤 Vendég mód ➔ <u>Belépés / Mentés</u>`;
+        if (loggedIn) {
+          el.innerHTML = `☁️ <strong>${displayName}</strong> (Felhő OK)`;
+        } else if (!cloudAvailable) {
+          el.innerHTML = `💾 Helyi mód ➔ <u>JSON / Kód mentés</u>`;
+        } else {
+          el.innerHTML = `👤 Vendég mód ➔ <u>Belépés / Mentés</u>`;
+        }
       }
     }
 

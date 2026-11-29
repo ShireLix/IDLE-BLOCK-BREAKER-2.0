@@ -5,7 +5,7 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.4.6';
+const APP_VERSION = '9.5';
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
@@ -3776,7 +3776,7 @@ class IdleBreakoutGame {
     const gainedBB = Math.max(0, this.bb - startBB);
     const gainedBT = Math.max(0, this.bossTokens - startBT);
 
-    if (gainedMoney > 0 || gainedLevels > 0 || gainedBricks > 0 || gainedBB > 0 || gainedBT > 0) {
+    if (cappedSec >= 5 && (gainedMoney > 0 || gainedLevels > 0 || gainedBricks > 0 || gainedBB > 0 || gainedBT > 0)) {
       const summary = {
         seconds: cappedSec,
         money: gainedMoney,
@@ -3788,9 +3788,15 @@ class IdleBreakoutGame {
       this._lastOfflineSummary = summary;
       if (showToast) {
         setTimeout(() => {
-          const welcomeEl = document.getElementById('welcome-menu-modal');
-          const welcomeOpen = !!(welcomeEl && welcomeEl.classList.contains('open'));
-          if (!welcomeOpen && typeof this.showOfflineSummaryModal === 'function') {
+          const blockingModalOpen = ['welcome-menu-modal', 'auth-modal', 'dev-leaderboard-modal'].some((id) => {
+            const el = document.getElementById(id);
+            return !!(el && el.classList.contains('open'));
+          });
+          const anyModalOpen = blockingModalOpen || this.getManagedModalIds().some((id) => {
+            const el = document.getElementById(id);
+            return !!(el && el.classList.contains('open'));
+          });
+          if (!anyModalOpen && typeof this.showOfflineSummaryModal === 'function') {
             this.showOfflineSummaryModal(summary);
           } else {
             const lvlText = gainedLevels > 0 ? ` | +${gainedLevels} szint` : '';
@@ -5422,7 +5428,7 @@ class IdleBreakoutGame {
         body: `
           <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Különleges Boss valuta, amely <strong>Rebirth után is megmarad</strong>!</div>
           <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Minden Boss blokk legyőzése után automatikusan kapsz <strong>+1 BT</strong>-t.</div>
-          <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltóható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
         `
       }
     };
@@ -5436,17 +5442,24 @@ class IdleBreakoutGame {
   getDec24CountdownInfo() {
     const now = new Date();
     let year = now.getFullYear();
+    const targetStart = new Date(year, 11, 24, 0, 0, 0);
     const targetEnd = new Date(year, 11, 24, 23, 59, 59);
+    if (now >= targetStart && now <= targetEnd) {
+      return {
+        finished: true,
+        timerStr: '🎄 DEC. 24. — MA VAN A SORSOLÁS!'
+      };
+    }
     if (now > targetEnd) {
       year += 1;
     }
 
     const dec24 = new Date(year, 11, 24, 0, 0, 0);
     const diffMs = dec24.getTime() - now.getTime();
-    if (diffMs <= 0) {
+    if (!Number.isFinite(diffMs) || diffMs <= 0) {
       return {
         finished: true,
-        timerStr: '🎄 DEC. 24. — MA VAN A SORSOLÁS!'
+        timerStr: '🎄 DEC. 24. — ESEMÉNY LEJÁRT (KÖVETKEZŐ SZEZON HAMAROSAN)'
       };
     }
 
@@ -5943,21 +5956,43 @@ class IdleBreakoutGame {
       rebirthTrigger.addEventListener('click', () => {
         const reqLvl = this.getRequiredRebirthLevel();
         const canDo = this.canRebirth();
+        const curMult = this.getRebirthMultiplier(this.rebirthCount);
+        const nextMult = this.getRebirthMultiplier(this.rebirthCount + 1);
+        const stepPct = curMult > 0 ? Math.max(1, Math.round(((nextMult / curMult) - 1) * 100)) : 15;
 
         document.getElementById('rebirth-current-lvl').textContent = this.level;
         document.getElementById('rebirth-required-lvl').textContent = reqLvl;
-        document.getElementById('rebirth-current-mult').textContent = this.rebirthMultiplier.toFixed(2) + 'x';
-        document.getElementById('rebirth-next-mult').textContent = this.getRebirthMultiplier(this.rebirthCount + 1).toFixed(2) + 'x';
+        document.getElementById('rebirth-current-mult').textContent = curMult.toFixed(2) + 'x';
+        document.getElementById('rebirth-next-mult').textContent = nextMult.toFixed(2) + 'x';
+        const multStepEl = document.getElementById('rebirth-mult-step');
+        if (multStepEl) multStepEl.textContent = `(+${stepPct}% pénz!)`;
 
         const curSlots = this.getMaxBalls(this.rebirthCount);
         const nextSlots = this.getMaxBalls(this.rebirthCount + 1);
         const slotsEl = document.getElementById('rebirth-slots-info');
-        if (slotsEl) slotsEl.textContent = `${curSlots} ➔ ${nextSlots}`;
+        if (slotsEl) {
+          slotsEl.textContent = nextSlots > curSlots
+            ? `${curSlots} ➔ ${nextSlots} (+${nextSlots - curSlots} hely)`
+            : `${curSlots} db (változatlan)`;
+        }
 
-        const curChance = this.getPowerUpDropChancePercent(this.rebirthCount).toFixed(3);
-        const nextChance = this.getPowerUpDropChancePercent(this.rebirthCount + 1).toFixed(3);
-        document.getElementById('rebirth-chance-info').textContent = `${curChance}% ➔ ${nextChance}%`;
-        document.getElementById('rebirth-crit-info').textContent = `${5 + this.rebirthCount}% ➔ ${5 + this.rebirthCount + 1}%`;
+        const curChanceNum = this.getPowerUpDropChancePercent(this.rebirthCount);
+        const nextChanceNum = this.getPowerUpDropChancePercent(this.rebirthCount + 1);
+        const chanceEl = document.getElementById('rebirth-chance-info');
+        if (chanceEl) {
+          chanceEl.textContent = nextChanceNum > curChanceNum + 0.0001
+            ? `${curChanceNum.toFixed(3)}% ➔ ${nextChanceNum.toFixed(3)}%`
+            : `${curChanceNum.toFixed(3)}% (max elérve)`;
+        }
+
+        const curCrit = Math.min(100, 5 + this.rebirthCount);
+        const nextCrit = Math.min(100, 5 + this.rebirthCount + 1);
+        const critEl = document.getElementById('rebirth-crit-info');
+        if (critEl) {
+          critEl.textContent = nextCrit > curCrit
+            ? `${curCrit}% ➔ ${nextCrit}%`
+            : `${curCrit}% (max elérve)`;
+        }
 
         const bannerEl = document.getElementById('rebirth-status-banner');
         if (bannerEl) {
@@ -6230,6 +6265,7 @@ class IdleBreakoutGame {
       'upgrades-modal',
       'powerup-upgrades-modal',
       'rebirth-modal',
+      'premium-checkout-modal',
       'leaderboard-modal',
       'battlepass-modal'
     ];
@@ -6299,6 +6335,9 @@ class IdleBreakoutGame {
 
   showOfflineSummaryModal(summary) {
     if (!summary) return;
+    const hasReward = (summary.money || 0) > 0 || (summary.levels || 0) > 0 || (summary.bricks || 0) > 0 || (summary.bb || 0) > 0 || (summary.bt || 0) > 0;
+    if (!hasReward || (summary.seconds || 0) < 5) return;
+
     const tEl = document.getElementById('offline-sum-time');
     const mEl = document.getElementById('offline-sum-money');
     const lEl = document.getElementById('offline-sum-levels');
@@ -6591,11 +6630,11 @@ class IdleBreakoutGame {
     const hours = Math.floor((totalMin % 1440) / 60);
     const mins = totalMin % 60;
     const longStr = days > 0
-      ? `${days} nap ${hours} óra`
+      ? (hours > 0 ? `${days} nap ${hours} óra` : `${days} nap`)
       : (hours > 0 ? `${hours} óra ${mins} perc` : `${mins} perc`);
     const shortStr = days > 0
-      ? `${days}n ${hours}ó`
-      : (hours > 0 ? `${hours}ó ${mins}p` : `${mins}p`);
+      ? (hours > 0 ? `${days} nap ${hours} óra` : `${days} nap`)
+      : (hours > 0 ? `${hours} óra ${mins} perc` : `${mins} perc`);
     return { remMs, longStr, shortStr };
   }
 
@@ -7478,6 +7517,20 @@ class IdleBreakoutGame {
     }
   }
 
+  validatePlayerName(rawName, { allowDefault = false } = {}) {
+    const trimmed = String(rawName || '').trim().replace(/\s+/g, ' ');
+    if (!trimmed) {
+      return { ok: false, reason: 'empty', error: '⚠️ Kötelező játékosnevet megadni (1–12 karakter)!' };
+    }
+    if (!allowDefault && trimmed.toLowerCase() === 'játékos') {
+      return { ok: false, reason: 'default', error: '⚠️ Kérlek adj meg egy egyedi játékosnevet (ne maradjon „Játékos”)!' };
+    }
+    if (trimmed.length > 12) {
+      return { ok: false, reason: 'too_long', error: '⚠️ A játékosnév legfeljebb 12 karakter lehet!' };
+    }
+    return { ok: true, value: trimmed };
+  }
+
   needsWelcomeName() {
     if (this.cloud && this.cloud.currentUser) return false;
     let storedName = '';
@@ -7547,17 +7600,13 @@ class IdleBreakoutGame {
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const val = (nameInput ? nameInput.value : '').trim();
-        if (!val || val.toLowerCase() === 'játékos') {
-          showNameWarn('⚠️ Kötelező egyedi játékosnevet megadni!');
+        const check = this.validatePlayerName(nameInput ? nameInput.value : '', { allowDefault: false });
+        if (!check.ok) {
+          showNameWarn(check.error);
           if (nameInput) nameInput.focus();
           return;
         }
-        if (val.length > 12) {
-          showNameWarn('⚠️ A név legfeljebb 12 karakter lehet!');
-          if (nameInput) nameInput.focus();
-          return;
-        }
+        const val = check.value;
 
         clearNameWarn();
         this.playerName = val;
@@ -7622,15 +7671,18 @@ class IdleBreakoutGame {
 
     const saveName = (inputEl, warnId) => {
       if (this.cloud && this.cloud.currentUser) return;
-      const val = (inputEl.value || '').trim();
       const warn = document.getElementById(warnId);
-      if (!val) return;
-      if (val.length > 12) {
-        if (warn) warn.style.display = 'block';
-        inputEl.classList.add('input-over-limit');
-        this.showToast('⚠️ A játékosnév legfeljebb 12 karakter lehet!', 2600);
+      const check = this.validatePlayerName(inputEl ? inputEl.value : '', { allowDefault: false });
+      if (!check.ok) {
+        if (warn) {
+          warn.textContent = check.error;
+          warn.style.display = 'block';
+        }
+        if (inputEl) inputEl.classList.add('input-over-limit');
+        this.showToast(check.error, 2600);
         return;
       }
+      const val = check.value;
       if (warn) warn.style.display = 'none';
       inputEl.classList.remove('input-over-limit');
       this.playerName = val;
@@ -7906,6 +7958,30 @@ class IdleBreakoutGame {
     connectToBroker();
   }
 
+  hasLiveServerTransport() {
+    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
+    return fbReady || !!this.mqttConnected;
+  }
+
+  updateDevCloudControlsState() {
+    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
+    const mqttOk = !!this.mqttConnected;
+    const liveOk = fbReady || mqttOk;
+
+    document.querySelectorAll('[data-dev-cloud-action="1"]').forEach((btn) => {
+      btn.disabled = !liveOk;
+      if (!liveOk) {
+        btn.title = 'Helyi / Offline módban nem küldhető ki (nincs aktív Firestore/MQTT kapcsolat).';
+      } else if (btn.id === 'btn-dev-sync-now') {
+        btn.title = fbReady && mqttOk
+          ? '[MQTT + Firestore] Szabályok azonnali kiküldése minden online kliensnek'
+          : (fbReady ? '[Firestore] Szabályok mentése felhőbe' : '[MQTT] Szabályok kiküldése élő klienseknek');
+      } else if (btn.id === 'btn-dev-force-reload') {
+        btn.title = 'Távoli online játékosok frissítése (aktív szerverkapcsolattal)';
+      }
+    });
+  }
+
   updateLeaderboardConnUI(isConnected) {
     const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
     const mqttOk = typeof isConnected === 'boolean' ? isConnected : !!this.mqttConnected;
@@ -7920,13 +7996,55 @@ class IdleBreakoutGame {
           el.innerHTML = '<span class="conn-dot"></span> MQTT ÉLŐ (FELHŐ NÉLKÜL)';
         } else if (fbReady) {
           el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> CSATLAKOZÁS...';
+          el.innerHTML = '<span class="conn-dot"></span> FELHŐ OK (MQTT VÁR...)';
         } else {
           el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> 💾 HELYI MÓD (OFFLINE)';
+          el.innerHTML = '<span class="conn-dot"></span> 💾 HELYI / OFFLINE MÓD';
         }
       }
     }
+
+    const mobFooterHint = document.getElementById('lb-mobile-footer-hint');
+    if (mobFooterHint) {
+      mobFooterHint.textContent = (mqttOk && fbReady)
+        ? '🌐 MQTT + Firestore élő szinkron aktív • Duplikációmentes toplista'
+        : (fbReady
+          ? '☁️ Firestore felhőszinkron aktív • Duplikációmentes toplista'
+          : (mqttOk
+            ? '📡 MQTT élő ranglista (Firebase nincs beállítva)'
+            : '💾 Helyi / Offline mód aktív • Felhőszinkron nincs beállítva'));
+    }
+
+    const devBadge = document.getElementById('dev-sync-badge');
+    if (devBadge) {
+      devBadge.textContent = (mqttOk && fbReady)
+        ? `🌍 GLOBÁLIS KEZELŐ • v${APP_VERSION}`
+        : (fbReady
+          ? `☁️ FIRESTORE KEZELŐ • v${APP_VERSION}`
+          : (mqttOk
+            ? `📡 MQTT KEZELŐ • v${APP_VERSION}`
+            : `💾 HELYI MÓD • v${APP_VERSION}`));
+    }
+
+    const devFooterHint = document.getElementById('dev-modal-footer-hint');
+    if (devFooterHint) {
+      devFooterHint.textContent = (mqttOk && fbReady)
+        ? '🌍 A tiltások, nevek és szűrők MQTT + Firestore útján szinkronizálódnak'
+        : (fbReady
+          ? '☁️ A szabályok Firestore-ba mentődnek (MQTT offline)'
+          : (mqttOk
+            ? '📡 A szabályok MQTT-n szinkronizálódnak (Firestore nincs beállítva)'
+            : '💾 Helyi teszt mód: a műveletek csak helyben futnak, távoli újratöltés letiltva'));
+    }
+
+    const maintPill = document.getElementById('maintenance-live-pill');
+    if (maintPill) {
+      maintPill.innerHTML = (mqttOk || fbReady)
+        ? '<span class="maint-pulse-dot"></span> Élő kapcsolat aktív • Amint elkészültünk, visszatölt!'
+        : '<span class="maint-pulse-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span> Helyi / Offline karbantartás aktív';
+    }
+
+    this.updateDevCloudControlsState();
   }
 
   clearRetainedMqttPlayer(topicPlayerId) {
@@ -8917,15 +9035,18 @@ class IdleBreakoutGame {
     const roster = this.getRawLeaderboardRoster();
     const entries = roster.filter(e => !e._filterReason);
 
-    // Rangsorolás: Rebirth csökkenő, azon belül Szint csökkenő, azon belül Kiütött blokkok csökkenő
+    // Rangsorolás: Rebirth csökkenő, azon belül Szint csökkenő, azon belül Kiütött blokkok csökkenő, majd determinisztikus név/ID
     entries.sort((a, b) => {
       if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
       if (b.level !== a.level) return b.level - a.level;
-      return (b.bricks || 0) - (a.bricks || 0);
+      if ((b.bricks || 0) !== (a.bricks || 0)) return (b.bricks || 0) - (a.bricks || 0);
+      return (a.name || '').localeCompare(b.name || '', 'hu') || String(a.id || '').localeCompare(String(b.id || ''));
     });
 
+    const selfEntry = roster.find(e => e.isPlayer);
+    const selfFilterReason = (selfEntry && selfEntry._filterReason) ? selfEntry._filterReason : null;
     const playerIdx = entries.findIndex(e => e.isPlayer);
-    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : '#--';
+    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : (selfFilterReason ? '#-- (szűrve)' : '#--');
 
     for (const prefix of ['', '-mobile']) {
       const rebEl = document.getElementById(`lb-player-rebirths${prefix}`);
@@ -9016,13 +9137,29 @@ class IdleBreakoutGame {
       `;
     }).join('');
 
-    if (entries.length <= 1) {
-      rowsHtml += `
-        <div class="leaderboard-empty-hint">
-          🌐 <strong>Valós idejű multiplayer aktív!</strong><br>
-          Küldd el a játék linkjét barátaidnak: amint megnyitják, automatikusan megjelennek itt és élőben frissül a pontszámuk!
+    if (selfFilterReason) {
+      rowsHtml = `
+        <div class="leaderboard-self-filtered-notice">
+          🪞 Saját sorod (<strong>TE</strong>) jelenleg szűrve / elrejtve van: <u>${this.escapeHtml(selfFilterReason)}</u>
         </div>
-      `;
+      ` + rowsHtml;
+    }
+
+    if (entries.length <= 1) {
+      const hasLiveNet = this.hasLiveServerTransport();
+      rowsHtml += hasLiveNet
+        ? `
+          <div class="leaderboard-empty-hint">
+            🌐 <strong>Valós idejű ranglista aktív!</strong><br>
+            Küldd el a játék linkjét barátaidnak: amint megnyitják, automatikusan megjelennek itt és élőben frissül a pontszámuk!
+          </div>
+        `
+        : `
+          <div class="leaderboard-empty-hint">
+            💾 <strong>Helyi / Offline mód aktív</strong><br>
+            Jelenleg nincs aktív felhő- vagy szerverkapcsolat; a haladásod helyben és JSON / mentési kóddal menthető.
+          </div>
+        `;
     }
 
     const pcList = document.getElementById('leaderboard-list-pc');
@@ -9110,6 +9247,10 @@ class IdleBreakoutGame {
   }
 
   async devToggleMaintenanceMode() {
+    if (!this.hasLiveServerTransport()) {
+      this.showToast('💾 Helyi/Offline módban nincs távoli kapcsolat — a globális karbantartás nem küldhető ki.', 3500);
+      return;
+    }
     if (!this.lbAdminRules) this.lbAdminRules = this.getDefaultAdminRules();
     const currentlyActive = !!this.lbAdminRules.maintenanceMode;
     if (!currentlyActive) {
@@ -9139,6 +9280,7 @@ class IdleBreakoutGame {
     if (body) body.style.display = unlocked ? 'flex' : 'none';
     if (lockBtn) lockBtn.style.display = unlocked ? 'inline-flex' : 'none';
     this.updateMaintenanceOverlay(false);
+    this.updateDevCloudControlsState();
     if (unlocked) {
       this.requestLivePeersSync();
       this.renderDevLeaderboardPanel();
@@ -9239,12 +9381,20 @@ class IdleBreakoutGame {
     if (pruneBtn) pruneBtn.addEventListener('click', () => this.devPruneStaleEntries());
     if (syncBtn) {
       syncBtn.addEventListener('click', () => {
+        if (!this.hasLiveServerTransport()) {
+          this.showToast('💾 Helyi/Offline módban nincs aktív szerverkapcsolat a szinkronhoz.', 3200);
+          return;
+        }
         this.requestLivePeersSync();
         this.syncAdminRulesGlobally(true);
       });
     }
     if (forceReloadBtn) {
       forceReloadBtn.addEventListener('click', async () => {
+        if (!this.hasLiveServerTransport()) {
+          this.showToast('💾 Helyi/Offline módban a távoli újratöltés nem küldhető ki.', 3200);
+          return;
+        }
         this.lbAdminRules.minClientVersion = APP_VERSION;
         this.lbAdminRules.forceReloadToken = Date.now();
         await this.syncAdminRulesGlobally(false);
@@ -10766,8 +10916,7 @@ class IdleBreakoutGame {
         window.location.href = PAYPAL_CHECKOUT_URL;
       }
 
-      const checkoutModal = document.getElementById('premium-checkout-modal');
-      if (checkoutModal) checkoutModal.classList.remove('open');
+      this.closeModal('premium-checkout-modal');
 
       this.showToast('💳 PayPal megnyitva új ablakban! (A Prémium Breaker Pass manuálisan nem aktiválható.)', 4000);
     };
@@ -10779,12 +10928,11 @@ class IdleBreakoutGame {
 
     const confirmPay = document.getElementById('btn-confirm-premium-pay');
     const cancelPay = document.getElementById('btn-cancel-premium-pay');
-    const checkoutModal = document.getElementById('premium-checkout-modal');
 
     if (confirmPay) confirmPay.addEventListener('click', triggerPayPalCheckout);
     if (cancelPay) {
       cancelPay.addEventListener('click', () => {
-        if (checkoutModal) checkoutModal.classList.remove('open');
+        this.closeModal('premium-checkout-modal');
       });
     }
   }

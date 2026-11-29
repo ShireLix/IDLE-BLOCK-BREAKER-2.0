@@ -2,12 +2,12 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
-  <title>Idle Block Breaker 2.0 (v9.4)</title>
+  <title>Idle Block Breaker 2.0 (v9.5)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="stylesheet" href="css/style.css?v=8.2">
+  <link rel="stylesheet" href="css/style.css?v=8.3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ffee00' stroke='%23000' stroke-width='8'/></svg>">
 </head>
 <body>
@@ -31,8 +31,8 @@
     <p id="maintenance-message-text" class="maintenance-desc">
       Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!
     </p>
-    <div class="maintenance-live-pill">
-      <span class="maint-pulse-dot"></span> Élő kapcsolat aktív • Nem kell frissítened!
+    <div id="maintenance-live-pill" class="maintenance-live-pill">
+      <span class="maint-pulse-dot"></span> Élő kapcsolat figyelése...
     </div>
   </div>
 </div>
@@ -242,7 +242,7 @@
       <div id="offline-toast" class="offline-toast"></div>
       <div id="guest-retention-float" class="guest-retention-float" style="display: none;">
         <span class="guest-float-text">
-          ⚠️ <strong>Vendég mód:</strong> haladásod <strong class="guest-rem-short">3n</strong> múlva törlődik (kivéve regisztráció vagy kód másolás)!
+          ⚠️ <strong>Vendég mód:</strong> haladásod <strong class="guest-rem-short">3 nap</strong> múlva törlődik (kivéve regisztráció vagy kód másolás)!
         </span>
         <div class="guest-float-actions">
           <button id="btn-guest-float-auth" class="guest-float-btn" type="button">🔑 Regisztráció / Kód</button>
@@ -310,7 +310,7 @@
     <div class="mobile-sheet-header mobile-lb-header">
       <div class="mobile-sheet-title-wrap">
         <div class="mobile-sheet-title">🏆 RANGLISTA</div>
-        <div id="lb-conn-status-mobile" class="lb-conn-status" title="Valós idejű multiplayer kapcsolat"><span class="conn-dot"></span> ÉLŐ SZINKRON</div>
+        <div id="lb-conn-status-mobile" class="lb-conn-status" title="Valós idejű multiplayer és mentési státusz"><span class="conn-dot"></span> CSATLAKOZÁS...</div>
       </div>
       <div class="modal-header-actions mobile-sheet-actions">
         <button id="btn-open-dev-mobile" class="dev-trigger-btn mobile-dev-btn" type="button" title="Fejlesztői Ranglista Kezelő">🛠️</button>
@@ -363,7 +363,7 @@
     </div>
 
     <div class="modal-footer mobile-sheet-footer">
-      <span class="mobile-footer-hint">🌐 Élő szinkron aktív • Duplikációmentes toplista</span>
+      <span id="lb-mobile-footer-hint" class="mobile-footer-hint">💾 Helyi / Offline állapot • Duplikációmentes toplista</span>
       <button id="btn-close-leaderboard-footer" class="close-btn mobile-close-btn">BEZÁRÁS</button>
     </div>
   </div>
@@ -481,7 +481,7 @@
     </div>
 
     <div class="modal-footer">
-      <button id="btn-close-upgrades" class="close-btn">CLOSE</button>
+      <button id="btn-close-upgrades" class="close-btn">BEZÁRÁS</button>
     </div>
   </div>
 </div>
@@ -529,7 +529,7 @@
     </div>
 
     <div class="modal-footer">
-      <button id="btn-close-powerup-upgrades" class="close-btn">CLOSE</button>
+      <button id="btn-close-powerup-upgrades" class="close-btn">BEZÁRÁS</button>
     </div>
   </div>
 </div>
@@ -543,13 +543,13 @@
     <div class="rebirth-dialog-title">REBIRTH (ÚJJÁSZÜLETÉS)</div>
     <div id="rebirth-status-banner" class="rebirth-status-banner"></div>
     <div class="rebirth-desc-text">
-      Elért szinted: <span id="rebirth-current-lvl" class="rebirth-highlight">25</span> (Szükséges minimum: <span id="rebirth-required-lvl" style="font-weight: bold;">25</span>)<br><br>
+      Elért szinted: <span id="rebirth-current-lvl" class="rebirth-highlight">1</span> (Szükséges minimum: <span id="rebirth-required-lvl" style="font-weight: bold;">25</span>)<br><br>
       Jutalmak az újjászületésért:<br>
       ⭐ <strong style="color: #d97706;">+1 BB (Breakout Badge)</strong><br>
-      💰 <strong>Jövedelem szorzó:</strong> <span id="rebirth-current-mult">1.00x</span> ➔ <span id="rebirth-next-mult" class="rebirth-highlight" style="color: #22c55e;">1.15x</span> (+15% pénz!)<br>
-      🎱 <strong>Max labdaférőhely:</strong> <span id="rebirth-slots-info" style="color: #2563eb; font-weight: bold;">15 ➔ 15</span><br>
-      🍀 <strong>Power-Up esély:</strong> <span id="rebirth-chance-info" style="color: #f59e0b; font-weight: bold;">0.125% ➔ 0.130%</span><br>
-      ⚡ <strong>Kritikus kattintás:</strong> <span id="rebirth-crit-info" style="color: #38bdf8; font-weight: bold;">5% ➔ 6%</span>
+      <div id="rebirth-mult-row">💰 <strong>Jövedelem szorzó:</strong> <span id="rebirth-current-mult">1.00x</span> ➔ <span id="rebirth-next-mult" class="rebirth-highlight" style="color: #22c55e;">1.15x</span> <span id="rebirth-mult-step">(+15% pénz!)</span></div>
+      <div id="rebirth-slots-row">🎱 <strong>Max labdaférőhely:</strong> <span id="rebirth-slots-info" style="color: #2563eb; font-weight: bold;">15</span></div>
+      <div id="rebirth-chance-row">🍀 <strong>Power-Up esély:</strong> <span id="rebirth-chance-info" style="color: #f59e0b; font-weight: bold;">0.125% ➔ 0.130%</span></div>
+      <div id="rebirth-crit-row">⚡ <strong>Kritikus kattintás:</strong> <span id="rebirth-crit-info" style="color: #38bdf8; font-weight: bold;">5% ➔ 6%</span></div>
       <div id="rebirth-milestones-box" class="rebirth-milestones-box"></div>
       <small style="color: #555; display: block; border-top: 1px dashed #888; padding-top: 6px;">
         (Újra az 1. szintről kezdesz 0 labdával, de a BB/BT valutád, a BB/BT fejlesztéseid, a Breaker Pass haladásod, a játékosneved, a pénzszorzód és a labdaférőhelyed megmaradnak!)
@@ -806,7 +806,7 @@
     <div class="mobile-sheet-header dev-modal-header">
       <div class="mobile-sheet-title-wrap">
         <div class="mobile-sheet-title">🛠️ FEJLESZTŐI FELÜLET</div>
-        <span id="dev-sync-badge" class="dev-sync-pill">🌍 GLOBÁLIS KEZELŐ • v9.4</span>
+        <span id="dev-sync-badge" class="dev-sync-pill">💾 HELYI KEZELŐ • v9.5</span>
       </div>
       <div class="modal-header-actions">
         <button id="btn-dev-lock" class="mobile-switch-pill dev-lock-pill" type="button" title="Fejlesztői felület zárolása" style="display: none;">🔒 Zárolás</button>
@@ -838,11 +838,12 @@
           <button id="btn-dev-tab-mail" class="bp-tab-btn" type="button">✉️ LEVELEK (<span id="dev-mail-count">0</span>)</button>
         </div>
         <div class="dev-quick-actions">
-          <button id="btn-dev-prune-cache" class="retro-btn dev-tool-btn" type="button" title="Offline és duplikált cache/MQTT maradványok takarítása">🧹 TISZTÍTÁS</button>
-          <button id="btn-dev-sync-now" class="retro-btn dev-tool-btn sync-accent" type="button" title="Szabályok azonnali kiküldése minden kliensnek">📡 SZINKRON</button>
-          <button id="btn-dev-force-reload" class="retro-btn dev-tool-btn" type="button" title="Minden online játékos böngészőjének azonnali frissítése">🔄 FRISSÍTÉS</button>
+          <button id="btn-dev-prune-cache" class="retro-btn dev-tool-btn dev-local-btn" type="button" title="[Helyi] Saját gyorsítótár és offline duplikátumok takarítása">🧹 HELYI TISZTÍTÁS</button>
+          <span class="dev-actions-divider" aria-hidden="true">|</span>
+          <button id="btn-dev-sync-now" class="retro-btn dev-tool-btn sync-accent" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Szabályok azonnali kiküldése minden online kliensnek">📡 SZINKRON</button>
+          <button id="btn-dev-force-reload" class="retro-btn dev-tool-btn" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Távoli online játékosok újratöltése (szerverkapcsolattal)">🔄 FRISSÍTÉS</button>
           <button id="btn-dev-season-wipe" class="retro-btn dev-tool-btn" type="button" title="Mindenki statjának nullázása (Szezon 2 + 5 BT & 1 BB kárpótlás + globális levél)" style="background:#dc2626;color:#fff;">🧹 SZEZON RESET</button>
-          <button id="btn-dev-maintenance-toggle" class="retro-btn dev-tool-btn dev-maint-btn" type="button" title="Azonnali technikai karbantartás be-/kikapcsolása minden más játékosnál">🛠️ KARBANTARTÁS</button>
+          <button id="btn-dev-maintenance-toggle" class="retro-btn dev-tool-btn dev-maint-btn" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Azonnali technikai karbantartás be-/kikapcsolása más játékosoknál">🛠️ KARBANTARTÁS</button>
         </div>
       </div>
 
@@ -967,7 +968,7 @@
     </div>
 
     <div class="modal-footer dev-modal-footer">
-      <span class="mobile-footer-hint">🌍 A tiltások, nevek és szűrők MQTT + Firestore útján szinkronizálódnak</span>
+      <span id="dev-modal-footer-hint" class="mobile-footer-hint">💾 Helyi mód aktív • Felhőszinkron csatlakozás után érhető el</span>
       <button id="btn-close-dev-footer" class="close-btn mobile-close-btn" type="button">BEZÁRÁS</button>
     </div>
   </div>
@@ -979,9 +980,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="js/mqtt.min.js"></script>
 <script src="js/firebase-config.js?v=4.5"></script>
-<script src="js/cloud.js?v=7.2"></script>
+<script src="js/cloud.js?v=7.3"></script>
 <script src="js/audio.js?v=4.8"></script>
-<script src="js/game.js?v=9.4.6"></script>
+<script src="js/game.js?v=9.5.0"></script>
 
 </body>
 </html>
