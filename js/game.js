@@ -5,7 +5,7 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.5.1';
+const APP_VERSION = '9.6';
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
@@ -661,17 +661,40 @@ class IdleBreakoutGame {
       try { localStorage.setItem('idle_breakout_player_id', this.myPlayerId); } catch (e) {}
     }
     this.remotePlayers = {};
+    this._pendingExpiredGuestCleanups = [];
+    this._deletedGuestTopicKeys = new Set();
     try {
       const savedRemote = localStorage.getItem('idle_breakout_remote_players');
       if (savedRemote) {
         const parsed = JSON.parse(savedRemote);
         const nowMs = Date.now();
         const maxGuestAge = 3 * 24 * 60 * 60 * 1000;
+        let droppedAny = false;
         for (const k in parsed) {
           const rp = parsed[k];
-          if (rp && (rp.uid || rp.fromFirestore || rp.keepInTop10 || (nowMs - (rp.ts || 0) < maxGuestAge))) {
+          if (!rp) continue;
+          const isGuest = !rp.uid && !rp.isCustom;
+          const deadline = Number(rp.guestDeadlineAt) || 0;
+          const created = Number(rp.guestCreatedAt) || 0;
+          const lastTs = Number(rp.ts) || 0;
+          const expired = isGuest && (
+            (deadline > 0 && nowMs >= deadline) ||
+            (created > 0 && (nowMs - created >= maxGuestAge) && !(deadline > nowMs)) ||
+            (lastTs > 0 && (nowMs - lastTs >= maxGuestAge))
+          );
+          if (!expired) {
+            if (isGuest && rp.keepInTop10) rp.keepInTop10 = false;
             this.remotePlayers[k] = rp;
+          } else {
+            droppedAny = true;
+            this._pendingExpiredGuestCleanups.push({
+              keys: [k, rp.id, rp.docId, rp.clientId].filter(Boolean),
+              docId: rp.docId || (rp.fromFirestore ? k : null)
+            });
           }
+        }
+        if (droppedAny) {
+          try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
         }
       }
     } catch (e) {}
@@ -6613,6 +6636,78 @@ class IdleBreakoutGame {
     this.updateGuestRetentionUI();
   }
 
+  isGuestRecordExpired(rec, nowMs = Date.now()) {
+    if (!rec || rec.isCustom || rec.uid) return false;
+    const retention = this.GUEST_RETENTION_MS || (3 * 24 * 60 * 60 * 1000);
+    const deadline = Number(rec.guestDeadlineAt) || 0;
+    const createdAt = Number(rec.guestCreatedAt) || 0;
+    const lastTs = Number(rec.ts) || 0;
+    if (deadline > 0 && nowMs >= deadline) return true;
+    if (createdAt > 0 && (nowMs - createdAt >= retention) && !(deadline > nowMs)) return true;
+    if (lastTs > 0 && (nowMs - lastTs >= retention)) return true;
+    return false;
+  }
+
+  purgeExpiredGuestRecord(keys = [], docId = null) {
+    const cleanKeys = [...new Set((keys || []).filter(Boolean).map(String))];
+    let removedAny = false;
+    if (this.remotePlayers) {
+      for (const pid of Object.keys(this.remotePlayers)) {
+        const rp = this.remotePlayers[pid];
+        if (!rp || rp.uid) continue;
+        const hits = cleanKeys.includes(pid) ||
+          (rp.id && cleanKeys.includes(String(rp.id))) ||
+          (rp.docId && cleanKeys.includes(String(rp.docId))) ||
+          (rp.clientId && cleanKeys.includes(String(rp.clientId)));
+        if (hits) {
+          if (rp.docId && !docId) docId = rp.docId;
+          delete this.remotePlayers[pid];
+          removedAny = true;
+        }
+      }
+      if (removedAny) {
+        try {
+          localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers));
+        } catch (e) {}
+      }
+    }
+
+    for (const k of cleanKeys) {
+      if (k === '__admin_rules__') continue;
+      if (!this._deletedGuestTopicKeys) this._deletedGuestTopicKeys = new Set();
+      if (this.mqttClient && this.mqttConnected && !this._deletedGuestTopicKeys.has(k)) {
+        this._deletedGuestTopicKeys.add(k);
+        this.clearRetainedMqttPlayer(k);
+      }
+    }
+
+    if (docId && docId !== '__admin_rules__') {
+      if (this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
+        this.cloud.deleteExpiredGuestDoc(docId);
+      } else if (Array.isArray(this._pendingExpiredGuestCleanups)) {
+        this._pendingExpiredGuestCleanups.push({ keys: cleanKeys, docId });
+      }
+    }
+    return removedAny;
+  }
+
+  flushPendingExpiredGuestCleanups() {
+    if (!Array.isArray(this._pendingExpiredGuestCleanups) || this._pendingExpiredGuestCleanups.length === 0) return;
+    const remaining = [];
+    for (const item of this._pendingExpiredGuestCleanups) {
+      if (!item) continue;
+      for (const k of (item.keys || [])) {
+        if (this.mqttClient && this.mqttConnected) this.clearRetainedMqttPlayer(k);
+      }
+      if (item.docId && this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
+        this.cloud.deleteExpiredGuestDoc(item.docId);
+      } else if (item.docId) {
+        remaining.push(item);
+      }
+    }
+    this._pendingExpiredGuestCleanups = remaining;
+  }
+
   checkGuestExpiration(showAlertToast = true) {
     if (this.isResetting) return false;
     if (this.cloud && this.cloud.currentUser) return false;
@@ -6623,12 +6718,18 @@ class IdleBreakoutGame {
     const deadline = Number(this.guestDeadlineAt) || (now + this.GUEST_RETENTION_MS);
     const lastActive = Number(this.guestLastActiveAt) || now;
     if (now >= deadline || (now - lastActive >= this.GUEST_RETENTION_MS)) {
-      this.clearRetainedMqttPlayer(this.myPlayerId);
+      const oldGuestId = this.myPlayerId;
+      this.clearRetainedMqttPlayer(oldGuestId);
+      if (this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
+        this.cloud.deleteExpiredGuestDoc(oldGuestId);
+      } else if (Array.isArray(this._pendingExpiredGuestCleanups)) {
+        this._pendingExpiredGuestCleanups.push({ keys: [oldGuestId], docId: oldGuestId });
+      }
       this.resetToFreshGuestState(true);
       this.save();
       this.updateGuestRetentionUI();
       if (showAlertToast) {
-        this.showToast('🗑️ A regisztráció nélküli haladásod 3 napos határideje lejárt, ezért törölve lett! Regisztrálj a végleges mentéshez.', 6000);
+        this.showToast('🗑️ A regisztráció nélküli haladásod 3 napos határideje lejárt, ezért törölve lett az adatbázisból! Regisztrálj a végleges mentéshez.', 6000);
       }
       return true;
     }
@@ -7740,6 +7841,20 @@ class IdleBreakoutGame {
       mobileSaveBtn.addEventListener('click', () => saveName(mobileInput, 'name-limit-warn-mobile'));
     }
 
+    // Piros '!' vendég figyelmeztető jelvény kattintás / koppintás magyarázat (PC + Mobil)
+    for (const listId of ['leaderboard-list-pc', 'leaderboard-list-mobile']) {
+      const listEl = document.getElementById(listId);
+      if (listEl) {
+        listEl.addEventListener('click', (e) => {
+          const badge = e.target.closest('.guest-warn-badge');
+          if (!badge) return;
+          e.stopPropagation();
+          const gName = badge.getAttribute('data-guest-name') || 'Ez a játékos';
+          this.showToast(`❗ „${gName}” nincs regisztrálva — a vendég fiók 3 nap után automatikusan törlődik az egész adatbázisból!`, 5200);
+        });
+      }
+    }
+
     // Valós idejű multiplayer kapcsolat inicializálása
     this.initRealtimeLeaderboard();
   }
@@ -7783,6 +7898,9 @@ class IdleBreakoutGame {
           if (this.cloud && this.cloud.currentUser) {
             this.cleanupDuplicateMqttForUid(this.cloud.currentUser.uid);
           }
+
+          // Lejárt vendégek MQTT + Firestore maradványainak azonnali takarítása:
+          this.flushPendingExpiredGuestCleanups();
 
           // Saját állapot azonnali közzététele (retain: true, hogy az újonnan érkezők azonnal megkapják!)
           this.broadcastMyStatus();
@@ -7832,9 +7950,19 @@ class IdleBreakoutGame {
                 const dBt = optNum(data.bt);
                 const dBpStage = optNum(data.bpStage);
                 const dTs = Math.min(Number(data.ts) || nowMs, nowMs);
-                const isProtectedRemote = !!(data.uid || (existing && (existing.uid || existing.fromFirestore || existing.keepInTop10)));
-                if (!isProtectedRemote && (nowMs - dTs >= this.GUEST_RETENTION_MS)) {
-                  // Csak a >3 napos inaktív, nem Top 10 vendég maradjon ki
+                const dGuestCreatedAt = Number(data.guestCreatedAt) || (existing && existing.guestCreatedAt) || null;
+                const dGuestDeadlineAt = Number(data.guestDeadlineAt) || (existing && existing.guestDeadlineAt) || null;
+                const isProtectedRemote = !!(data.uid || (existing && existing.uid));
+                if (!isProtectedRemote && this.isGuestRecordExpired({
+                  uid: null,
+                  ts: dTs,
+                  guestCreatedAt: dGuestCreatedAt,
+                  guestDeadlineAt: dGuestDeadlineAt
+                }, nowMs)) {
+                  // Minden 3 napnál idősebb / lejárt vendég azonnal törlődjön MQTT-ről, cache-ből és adatbázisból!
+                  const delDocId = (existing && existing.docId) || (topicId !== '__admin_rules__' ? topicId : null);
+                  this.purgeExpiredGuestRecord([canonKey, topicId, data.id], delDocId);
+                  this.renderLeaderboard();
                   return;
                 }
 
@@ -7895,11 +8023,14 @@ class IdleBreakoutGame {
                 this.remotePlayers[canonKey] = {
                   id: canonKey,
                   uid: data.uid || (existing && existing.uid) || null,
+                  isGuest: !isProtectedRemote,
+                  guestCreatedAt: isProtectedRemote ? null : dGuestCreatedAt,
+                  guestDeadlineAt: isProtectedRemote ? null : dGuestDeadlineAt,
                   docId: (existing && existing.docId) || null,
                   clientId: data.id || (existing && existing.clientId) || null,
                   fromFirestore: !!(existing && existing.fromFirestore),
                   _liveMqttInSession: true,
-                  keepInTop10: !!(existing && existing.keepInTop10),
+                  keepInTop10: isProtectedRemote ? !!(existing && existing.keepInTop10) : false,
                   name: resolvedName,
                   rebirths: keepReb,
                   level: keepLvl,
@@ -8115,6 +8246,9 @@ class IdleBreakoutGame {
       const payload = JSON.stringify({
         id: this.myPlayerId,
         uid: myUid,
+        isGuest: !myUid,
+        guestCreatedAt: myUid ? null : (this.guestCreatedAt || null),
+        guestDeadlineAt: myUid ? null : (this.guestDeadlineAt || null),
         name: this.playerName || 'Játékos',
         rebirths: this.rebirthCount || 0,
         level: this.level || 1,
@@ -8710,10 +8844,13 @@ class IdleBreakoutGame {
         byKey.set(groupKey, {
           id: rp.uid || rp.id,
           uid: rp.uid || null,
+          isGuest: !rp.uid,
+          guestCreatedAt: rp.uid ? null : (Number(rp.guestCreatedAt) || null),
+          guestDeadlineAt: rp.uid ? null : (Number(rp.guestDeadlineAt) || null),
           docId: rp.docId || null,
           clientId: rp.clientId || null,
           fromFirestore: !!rp.fromFirestore,
-          keepInTop10: !!rp.keepInTop10,
+          keepInTop10: rp.uid ? !!rp.keepInTop10 : false,
           rawKeys: [...new Set(keysToAdd)],
           name: rp.name || 'Játékos',
           rebirths: Number(rp.rebirths) || 0,
@@ -8793,14 +8930,37 @@ class IdleBreakoutGame {
         if (existing.bpStage === null && rBpStage !== null) existing.bpStage = rBpStage;
       }
       if (!existing.uid && rp.uid) existing.uid = rp.uid;
+      if (existing.uid) {
+        existing.isGuest = false;
+        existing.guestCreatedAt = null;
+        existing.guestDeadlineAt = null;
+      } else {
+        if (rp.guestCreatedAt) {
+          existing.guestCreatedAt = existing.guestCreatedAt
+            ? Math.min(existing.guestCreatedAt, Number(rp.guestCreatedAt))
+            : Number(rp.guestCreatedAt);
+        }
+        if (rp.guestDeadlineAt) {
+          existing.guestDeadlineAt = existing.guestDeadlineAt
+            ? Math.max(existing.guestDeadlineAt, Number(rp.guestDeadlineAt))
+            : Number(rp.guestDeadlineAt);
+        }
+      }
       if (rpOnline) existing.isOnline = true;
     };
 
+    const expiredGuestsToPurge = [];
     for (const pid in this.remotePlayers) {
       const rp = this.remotePlayers[pid];
       if (!rp) continue;
-      if (!rp.uid && !rp.fromFirestore && !rp.keepInTop10 && (now - (rp.ts || 0) >= this.GUEST_RETENTION_MS)) continue;
       const resolvedUid = rp.uid || clientToUid[rp.id] || clientToUid[pid] || null;
+      if (this.isGuestRecordExpired({ ...rp, uid: resolvedUid }, now)) {
+        expiredGuestsToPurge.push({
+          keys: [pid, rp.id, rp.docId, rp.clientId].filter(Boolean),
+          docId: rp.docId || (rp.fromFirestore && pid !== '__admin_rules__' ? pid : null)
+        });
+        continue;
+      }
       if (pid === this.myPlayerId || rp.id === this.myPlayerId || rp.clientId === this.myPlayerId) continue;
       if (myUid && (pid === myUid || resolvedUid === myUid)) continue;
 
@@ -8840,6 +9000,12 @@ class IdleBreakoutGame {
     const myLower = (this.playerName || '').trim().toLowerCase();
     if (myLower && myLower !== 'játékos') {
       byKey.delete(`name:${myLower}`);
+    }
+
+    if (expiredGuestsToPurge.length > 0) {
+      for (const exp of expiredGuestsToPurge) {
+        this.purgeExpiredGuestRecord(exp.keys, exp.docId);
+      }
     }
 
     const result = [...byKey.values()];
@@ -9071,11 +9237,12 @@ class IdleBreakoutGame {
       if (rnkEl) rnkEl.textContent = playerRank;
     }
 
-    // A TOP 10 játékosokat megjelöljük, hogy offline állapotban és újratöltéskor se tűnjenek el!
+    // A TOP 10 regisztrált játékosokat megjelöljük, hogy offline állapotban és újratöltéskor se tűnjenek el!
+    // (Vendég / nem regisztrált játékos sosem kap Top 10 mentességet: 3 nap után automatikusan törlődik!)
     let top10Dirty = false;
     const top10Ids = new Set();
     for (const e of entries.slice(0, 10)) {
-      if (e && !e.isPlayer && !e.isCustom) {
+      if (e && !e.isPlayer && !e.isCustom && e.uid) {
         for (const k of this.getEntryMatchIds(e)) top10Ids.add(k);
       }
     }
@@ -9083,9 +9250,12 @@ class IdleBreakoutGame {
       for (const pid in this.remotePlayers) {
         const rp = this.remotePlayers[pid];
         if (!rp) continue;
-        const shouldPin = top10Ids.has(pid) || top10Ids.has(rp.id) || (rp.uid && top10Ids.has(rp.uid));
+        const shouldPin = !!rp.uid && (top10Ids.has(pid) || top10Ids.has(rp.id) || top10Ids.has(rp.uid));
         if (shouldPin && !rp.keepInTop10) {
           rp.keepInTop10 = true;
+          top10Dirty = true;
+        } else if (!rp.uid && rp.keepInTop10) {
+          rp.keepInTop10 = false;
           top10Dirty = true;
         }
       }
@@ -9109,6 +9279,7 @@ class IdleBreakoutGame {
     }
 
     const now = Date.now();
+    const myLoggedUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
     let rowsHtml = displayRows.map(({ entry, rank, pinnedAfterTop10 }) => {
       let medal = `#${rank}`;
       let rankClass = '';
@@ -9118,6 +9289,10 @@ class IdleBreakoutGame {
 
       const meClass = entry.isPlayer ? 'player-row-me' : '';
       const pinnedClass = pinnedAfterTop10 ? 'player-pinned-after-top10' : '';
+      const isGuestEntry = !entry.isCustom && !entry.uid && !(entry.isPlayer && myLoggedUid);
+      const guestWarnBadge = isGuestEntry
+        ? `<button type="button" class="guest-warn-badge" data-guest-name="${this.escapeHtml(entry.name)}" title="Nem regisztrált játékos — 3 nap után automatikusan törlődik az adatbázisból!" aria-label="Nem regisztrált fiók: 3 nap után automatikusan törlődik">!</button>`
+        : '';
       const meBadge = entry.isPlayer ? '<span class="badge-me">TE</span>' : '';
 
       // Online státusz: ha 45 mp-en belül jött élő jel (vagy élő Firestore/MQTT frissítés), különben utoljára online idő
@@ -9142,7 +9317,7 @@ class IdleBreakoutGame {
         <div class="leaderboard-row ${rankClass} ${meClass} ${pinnedClass}">
           <span class="col-rank">${medal}</span>
           <span class="col-name" title="${dotTitle}">
-            <span class="lb-name-main">${dotHtml}<span class="lb-name-txt">${this.escapeHtml(entry.name)}</span>${meBadge}</span>
+            <span class="lb-name-main">${dotHtml}<span class="lb-name-txt">${this.escapeHtml(entry.name)}</span>${guestWarnBadge}${meBadge}</span>
             <span class="lb-last-seen ${isOnline ? 'is-online' : ''}">${lastSeenLabel}</span>
           </span>
           <span class="col-reb">${this.formatLeaderboardStat(entry.rebirths)}</span>
@@ -10304,13 +10479,12 @@ class IdleBreakoutGame {
         continue;
       }
       const isUnnamed = (rp.name || '').trim().toLowerCase() === 'játékos';
-      const isProtected = !!(rp.fromFirestore || rp.uid || rp.keepInTop10);
-      const isExpiredGuest = !isProtected && (now - (rp.ts || 0) > guestExpiryMs);
+      const isExpiredGuest = this.isGuestRecordExpired(rp, now);
       const isStaleUnnamedGhost = isUnnamed && !rp.uid && !rp.fromFirestore && (now - (rp.ts || 0) > 25000);
       if (isExpiredGuest || isStaleUnnamedGhost) {
         this.clearRetainedMqttPlayer(k);
         if (rp.clientId) this.clearRetainedMqttPlayer(rp.clientId);
-        if (rp.docId) toDeleteFirestore.push(rp.docId);
+        toDeleteFirestore.push(rp.docId || k);
         delete this.remotePlayers[k];
         pruned++;
       }

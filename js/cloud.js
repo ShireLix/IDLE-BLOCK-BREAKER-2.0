@@ -28,7 +28,18 @@ class CloudAuthManager {
     this._lastRemoteSyncToastAt = 0;
     this._authOpInFlight = false;
     this._busyStartedAt = 0;
+    this._deletedExpiredGuestDocs = new Set();
     this.deviceSessionId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  deleteExpiredGuestDoc(docId) {
+    if (!this.isReady || !this.db || !docId || docId === '__admin_rules__') return;
+    const cleanId = String(docId);
+    if (this._deletedExpiredGuestDocs.has(cleanId)) return;
+    this._deletedExpiredGuestDocs.add(cleanId);
+    try {
+      this.db.collection('leaderboard').doc(cleanId).delete().catch(() => {});
+    } catch (e) {}
   }
 
   init() {
@@ -929,10 +940,13 @@ class CloudAuthManager {
     }
 
     try {
+      const retention = (this.game && this.game.GUEST_RETENTION_MS) || (3 * 24 * 60 * 60 * 1000);
       const lbPayload = {
         id: this.game.myPlayerId,
         uid: uid || null,
         isGuest: !uid,
+        guestCreatedAt: uid ? null : (this.game.guestCreatedAt || now),
+        guestDeadlineAt: uid ? null : (this.game.guestDeadlineAt || (now + retention)),
         name: pName,
         rebirths: reb,
         level: lvl,
@@ -1024,6 +1038,9 @@ class CloudAuthManager {
 
   listenCloudLeaderboard() {
     if (!this.db) return;
+    if (this.game && typeof this.game.flushPendingExpiredGuestCleanups === 'function') {
+      this.game.flushPendingExpiredGuestCleanups();
+    }
     try {
       this.leaderboardUnsub = this.db.collection('leaderboard')
         .limit(500)
@@ -1067,17 +1084,33 @@ class CloudAuthManager {
               return;
             }
 
-            liveDocIds.add(doc.id);
-            if (d.uid) liveDocIds.add(d.uid);
-
             const docUid = d.uid || doc.id;
-            if ((this.currentUser && docUid === this.currentUser.uid) || doc.id === this.game.myPlayerId || d.id === this.game.myPlayerId) return;
             const key = docUid;
-            const existing = this.game.remotePlayers[key];
-
             const serverMs = (d.serverUpdatedAt && typeof d.serverUpdatedAt.toMillis === 'function') ? d.serverUpdatedAt.toMillis() : 0;
             const rawTs = Math.max(serverMs, Number(d.ts) || 0);
             const safeTs = Math.min(nowMs, rawTs);
+            const isDocGuest = !d.uid;
+
+            if (isDocGuest && this.game && typeof this.game.isGuestRecordExpired === 'function' && this.game.isGuestRecordExpired({
+              uid: null,
+              ts: safeTs,
+              guestCreatedAt: d.guestCreatedAt,
+              guestDeadlineAt: d.guestDeadlineAt
+            }, nowMs)) {
+              // 3 nap után minden nem regisztrált játékos törlődjön az egész adatbázisból (Firestore + MQTT + cache)!
+              this.deleteExpiredGuestDoc(doc.id);
+              if (typeof this.game.purgeExpiredGuestRecord === 'function') {
+                this.game.purgeExpiredGuestRecord([doc.id, d.id, key], null);
+              }
+              dirtyRemote = true;
+              return;
+            }
+
+            liveDocIds.add(doc.id);
+            if (d.uid) liveDocIds.add(d.uid);
+
+            if ((this.currentUser && docUid === this.currentUser.uid) || doc.id === this.game.myPlayerId || d.id === this.game.myPlayerId) return;
+            const existing = this.game.remotePlayers[key];
             const dReb = Math.max(0, Number(d.rebirths) || 0);
             const dLvl = Math.max(1, Number(d.level) || 1);
             const dBrk = Math.max(0, Number(d.bricks) || 0);
@@ -1147,11 +1180,14 @@ class CloudAuthManager {
               this.game.remotePlayers[key] = {
                 id: key,
                 uid: d.uid || null,
+                isGuest: !d.uid,
+                guestCreatedAt: d.uid ? null : (Number(d.guestCreatedAt) || (existing && existing.guestCreatedAt) || null),
+                guestDeadlineAt: d.uid ? null : (Number(d.guestDeadlineAt) || (existing && existing.guestDeadlineAt) || null),
                 docId: doc.id,
                 clientId: d.id || (existing && existing.clientId) || null,
                 fromFirestore: true,
                 _liveMqttInSession: false,
-                keepInTop10: !!(existing && existing.keepInTop10),
+                keepInTop10: d.uid ? !!(existing && existing.keepInTop10) : false,
                 name: resolvedName,
                 rebirths: finalReb,
                 level: finalLvl,
@@ -1202,7 +1238,7 @@ class CloudAuthManager {
     const resolvedName = loggedIn
       ? this.getResolvedAccountName(this.currentUser)
       : (this.game.playerName || 'Játékos');
-    const displayName = loggedIn ? resolvedName.slice(0, 10) : '';
+    const displayName = loggedIn ? resolvedName : '';
 
     // Top bar gomb
     const openBtn = document.getElementById('btn-open-auth');
