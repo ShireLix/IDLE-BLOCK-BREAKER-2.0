@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Idle Breakout - Extended Arcade Edition
  * BB Upgrade System, 6 Distinct Ball Types, Redesigned Bosses (1-35),
  * All Power-Ups (incl. Gold Boss, Ball Army, Auto Clicker, Discount, QTM, Free Upgrade),
@@ -9,8 +9,8 @@ const APP_VERSION = '9.6.1';
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
-  title: 'đź“˘ Fontos kĂ¶zlemĂ©ny â€“ Tiszta ĂşjrakezdĂ©s & KĂˇrpĂłtlĂˇs',
-  body: 'Sziasztok! Sajnos a korĂˇbbi fejlesztĂ©si hibĂˇk miatt mindenkinek Ăşjra kell kezdenie a jĂˇtĂ©kot, hogy egy teljesen tisztessĂ©ges, egyenlĹ‘ esĂ©lyĹ± jĂˇtĂ©kot tudjunk csinĂˇlni. A korĂˇbbi skineitek megmaradtak, elindult a vadonatĂşj 50 szintes Szezon 2 Breaker Pass (Ăşj, akĂˇr 3 labdĂˇra is tehetĹ‘ exkluzĂ­v skinekkel!), kĂˇrpĂłtlĂˇsul pedig mindenki kapott +5 đź‘‘ BT-t Ă©s +1 â­ BB-t! JĂł jĂˇtĂ©kot kĂ­vĂˇnunk!',
+  title: '📢 Fontos közlemény – Tiszta újrakezdés & Kárpótlás',
+  body: 'Sziasztok! Sajnos a korábbi fejlesztési hibák miatt mindenkinek újra kell kezdenie a játékot, hogy egy teljesen tisztességes, egyenlő esélyű játékot tudjunk csinálni. A korábbi skineitek megmaradtak, elindult a vadonatúj 50 szintes Szezon 2 Breaker Pass (új, akár 3 labdára is tehető exkluzív skinekkel!), kárpótlásul pedig mindenki kapott +5 👑 BT-t és +1 ⭐ BB-t! Jó játékot kívánunk!',
   targetMode: 'all',
   targetIds: [],
   targetName: 'Mindenki',
@@ -34,22 +34,22 @@ const LEGACY_COSMETIC_META = {
   skins: {
     skin_emerald: 'Smaragd Skin [S1]',
     skin_violet: 'Neon Ibolya Skin [S1]',
-    skin_gold: 'Arany FĂ©nyĹ± Skin [S1]',
+    skin_gold: 'Arany Fényű Skin [S1]',
     skin_cyber: 'Cyber Punk Skin [S1]',
-    skin_blood: 'VĂ©rhold VĂ¶rĂ¶s Skin [S1]'
+    skin_blood: 'Vérhold Vörös Skin [S1]'
   },
   effects: {
-    fx_saturn: 'đźŞ Szaturnusz GyĹ±rĹ± [S1]',
-    fx_flame: 'TĹ±zcsĂłva Aura [S1]',
-    fx_frost: 'JĂ©gkristĂˇly CsillogĂˇs [S1]',
-    fx_starlight: 'CsillagfĂ©ny SzikrĂˇk [S1]',
-    fx_cosmic_rare: 'đźŚŚ Kozmikus SzingularitĂˇs [S1]'
+    fx_saturn: '🪐 Szaturnusz Gyűrű [S1]',
+    fx_flame: 'Tűzcsóva Aura [S1]',
+    fx_frost: 'Jégkristály Csillogás [S1]',
+    fx_starlight: 'Csillagfény Szikrák [S1]',
+    fx_cosmic_rare: '🌌 Kozmikus Szingularitás [S1]'
   },
   breakEffects: {
-    brk_explode: 'đź’Ą Blokk RobbanĂˇs [S1]'
+    brk_explode: '💥 Blokk Robbanás [S1]'
   }
 };
-const BB_UPGRADE_COSTS = [1, 3, 5, 7, 10]; // 1., 2., 3., 4., 5. fejlesztĂ©s Ăˇra BB-ben
+const BB_UPGRADE_COSTS = [1, 3, 5, 7, 10]; // 1., 2., 3., 4., 5. fejlesztés ára BB-ben
 
 const PIERCE_SPEED_COSTS = [
   1_000_000,   // 1M
@@ -62,7 +62,7 @@ const PIERCE_SPEED_COSTS = [
   100_000_000  // 100M
 ];
 
-// Pontos Boss HP tĂˇblĂˇzat (1. Boss = 10. kĂ¶r ... 35. Boss = 350. kĂ¶r)
+// Pontos Boss HP táblázat (1. Boss = 10. kör ... 35. Boss = 350. kör)
 const BOSS_HP_TABLE = {
   10: 2750,
   20: 7750,
@@ -101,298 +101,298 @@ const BOSS_HP_TABLE = {
   350: 100000
 };
 
-// BB fejlesztĂ©sek rĂ©szletes leĂ­rĂˇsa a POWERUP UPGRADES menĂĽhĂ¶z
+// BB fejlesztések részletes leírása a POWERUP UPGRADES menühöz
 const BB_UPGRADE_CATALOG = [
   {
     key: 'click',
-    icon: 'đź‘†',
-    name: 'KattintĂˇs (Click)',
-    baseDesc: 'Alap: 1 blokk sebzĂ©se kattintĂˇskor.',
+    icon: '👆',
+    name: 'Kattintás (Click)',
+    baseDesc: 'Alap: 1 blokk sebzése kattintáskor.',
     levels: [
-      'Area Damage: kisebb terĂĽletet is sebez kattintĂˇskor.',
-      'Larger Area: megnĂ¶velt terĂĽleti sebzĂ©s sugĂˇr.',
-      'Hold-to-Damage: nyomva tartva 1.0 mp-enkĂ©nt sebez.',
-      'Faster Hold Damage: nyomva tartva 0.5 mp-enkĂ©nt sebez.',
-      'Random Block Destruction: bĂˇrhova kattintva azonnal tĂ¶rĂ¶l vĂ©letlenszerĹ± blokkokat!'
+      'Area Damage: kisebb területet is sebez kattintáskor.',
+      'Larger Area: megnövelt területi sebzés sugár.',
+      'Hold-to-Damage: nyomva tartva 1.0 mp-enként sebez.',
+      'Faster Hold Damage: nyomva tartva 0.5 mp-enként sebez.',
+      'Random Block Destruction: bárhova kattintva azonnal töröl véletlenszerű blokkokat!'
     ]
   },
   {
     key: 'shockwave',
-    icon: 'đźŚŠ',
+    icon: '🌊',
     name: 'Shock Wave',
-    baseDesc: 'Alap: 4 sebzĂ©s/mp kĂ¶zepes kĂ¶rben (50% hatĂłsugĂˇr, 30 mp).',
+    baseDesc: 'Alap: 4 sebzés/mp közepes körben (50% hatósugár, 30 mp).',
     levels: [
-      '20 sebzĂ©s/mp + nagyobb hatĂłsugĂˇr (65%) 30 mp-ig.',
-      '60 sebzĂ©s / 0.9 mp + szĂ©les hatĂłsugĂˇr (82%) 40 mp-ig.',
-      '130 sebzĂ©s / 0.8 mp + TELJES PĂLYA (100% minden sarok) 50 mp-ig!',
-      '240 sebzĂ©s / 0.75 mp teljes pĂˇlyĂˇn, 10 kĂ¶rĂ¶n Ăˇt folyamatosan aktĂ­v!',
-      '400 sebzĂ©s + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pĂˇlyĂˇn, Rebirthig folyamatosan aktĂ­v!'
+      '20 sebzés/mp + nagyobb hatósugár (65%) 30 mp-ig.',
+      '60 sebzés / 0.9 mp + széles hatósugár (82%) 40 mp-ig.',
+      '130 sebzés / 0.8 mp + TELJES PÁLYA (100% minden sarok) 50 mp-ig!',
+      '240 sebzés / 0.75 mp teljes pályán, 10 körön át folyamatosan aktív!',
+      '400 sebzés + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pályán, Rebirthig folyamatosan aktív!'
     ]
   },
   {
     key: 'piercing',
-    icon: 'âšˇ',
+    icon: '⚡',
     name: 'Pierce Ball',
-    baseDesc: 'Alap: 1x sebessĂ©g, 1 ĂˇttĂ¶rĹ‘ labda (45 mp).',
+    baseDesc: 'Alap: 1x sebesség, 1 áttörő labda (45 mp).',
     levels: [
-      '2x sebessĂ©g az ĂˇttĂ¶rĹ‘ labdĂˇnak.',
-      '4x sebessĂ©g az ĂˇttĂ¶rĹ‘ labdĂˇnak.',
-      '+1 tovĂˇbbi Pierce Ball (Ă¶sszesen 2 db).',
-      'Rebirthig megtartasz 1 Pierce Ballt (1x sebessĂ©ggel).',
-      'KĂĽlĂ¶n fejleszthetĹ‘ Pierce Ball sebessĂ©g ($-bĂłl: 1M, 5M, 10M...).'
+      '2x sebesség az áttörő labdának.',
+      '4x sebesség az áttörő labdának.',
+      '+1 további Pierce Ball (összesen 2 db).',
+      'Rebirthig megtartasz 1 Pierce Ballt (1x sebességgel).',
+      'Külön fejleszthető Pierce Ball sebesség ($-ból: 1M, 5M, 10M...).'
     ]
   },
   {
     key: 'money2x',
-    icon: 'đź’°',
+    icon: '💰',
     name: '2x Money',
-    baseDesc: 'Alap: 2x pĂ©nz 10 mĂˇsodpercig.',
+    baseDesc: 'Alap: 2x pénz 10 másodpercig.',
     levels: [
-      '+15 mĂˇsodperc (Ă¶sszesen 25 mp).',
-      '+15 mĂˇsodperc (Ă¶sszesen 40 mp).',
-      '+30 mĂˇsodperc (Ă¶sszesen 70 mp).',
-      '10 kĂ¶rĂ¶n keresztĂĽl folyamatosan aktĂ­v.',
-      'A kĂ¶vetkezĹ‘ Rebirthig folyamatosan aktĂ­v!'
+      '+15 másodperc (összesen 25 mp).',
+      '+15 másodperc (összesen 40 mp).',
+      '+30 másodperc (összesen 70 mp).',
+      '10 körön keresztül folyamatosan aktív.',
+      'A következő Rebirthig folyamatosan aktív!'
     ]
   },
   {
     key: 'dmg2x',
-    icon: 'đź’Ą',
+    icon: '💥',
     name: '2x Damage',
-    baseDesc: 'Alap: 2x sebzĂ©s 10 mĂˇsodpercig.',
+    baseDesc: 'Alap: 2x sebzés 10 másodpercig.',
     levels: [
-      '+15 mĂˇsodperc (Ă¶sszesen 25 mp).',
-      '+15 mĂˇsodperc (Ă¶sszesen 40 mp).',
-      '+30 mĂˇsodperc (Ă¶sszesen 70 mp).',
-      '10 kĂ¶rĂ¶n keresztĂĽl folyamatosan aktĂ­v.',
-      'A kĂ¶vetkezĹ‘ Rebirthig folyamatosan aktĂ­v!'
+      '+15 másodperc (összesen 25 mp).',
+      '+15 másodperc (összesen 40 mp).',
+      '+30 másodperc (összesen 70 mp).',
+      '10 körön keresztül folyamatosan aktív.',
+      'A következő Rebirthig folyamatosan aktív!'
     ]
   },
   {
     key: 'speed',
-    icon: 'đźš€',
+    icon: '🚀',
     name: 'All Ball Speed',
-    baseDesc: 'Alap: minden labda 2x sebessĂ©g 20 mp-ig.',
+    baseDesc: 'Alap: minden labda 2x sebesség 20 mp-ig.',
     levels: [
-      '+10 mĂˇsodperc (Ă¶sszesen 30 mp, 2x sebessĂ©g).',
-      '+10 mĂˇsodperc (Ă¶sszesen 40 mp) + 2x sebzĂ©s!',
-      '3x sebessĂ©g + 30 mp (Ă¶sszesen 70 mp, 2x sebzĂ©s).',
-      '10 kĂ¶rĂ¶n keresztĂĽl 2x sebessĂ©g.',
-      'A Rebirthig folyamatosan 2x sebessĂ©g + 1.5x sebzĂ©s!'
+      '+10 másodperc (összesen 30 mp, 2x sebesség).',
+      '+10 másodperc (összesen 40 mp) + 2x sebzés!',
+      '3x sebesség + 30 mp (összesen 70 mp, 2x sebzés).',
+      '10 körön keresztül 2x sebesség.',
+      'A Rebirthig folyamatosan 2x sebesség + 1.5x sebzés!'
     ]
   },
   {
     key: 'autoClicker',
-    icon: 'đź¤–',
+    icon: '🤖',
     name: 'Auto Clicker',
-    baseDesc: 'Alap (esĂ©ssel): 15 mp-ig automatikusan sebez 1 blokkot (Click Power / 1.0 mp).',
+    baseDesc: 'Alap (eséssel): 15 mp-ig automatikusan sebez 1 blokkot (Click Power / 1.0 mp).',
     levels: [
-      'Ă–RĂ–K FELOLDĂS: VĂˇsĂˇrlĂˇs utĂˇn Ă¶rĂ¶kkĂ© aktĂ­v marad (Rebirth utĂˇn is!), 1.0 mp-enkĂ©nt ĂĽt (1x Click Power).',
-      'Gyorsabb kattintĂˇs: 0.5 mp-enkĂ©nt ĂĽt (2x sebessĂ©g) Ă©s 1.5x Click Power sebzĂ©st okoz!',
-      'MĂ©g gyorsabb + TerĂĽleti sebzĂ©s: 0.25 mp-enkĂ©nt ĂĽt (4x/mp) 2x sebzĂ©ssel, 85px-es terĂĽleti sugĂˇrban!',
-      'Nagyobb sebzĂ©s + SzĂ©lesebb terĂĽlet: 0.2 mp-enkĂ©nt ĂĽt (5x/mp) 2.5x sebzĂ©ssel, 115px-es terĂĽleti sugĂˇrban!',
-      'Hiper-KattintĂł: 0.125 mp-enkĂ©nt ĂĽt (8x/mp) 3.5x sebzĂ©ssel 140px-es terĂĽleten + minden 8. ĂĽtĂ©sre azonnali blokktĂ¶rĂ©s!'
+      'ÖRÖK FELOLDÁS: Vásárlás után örökké aktív marad (Rebirth után is!), 1.0 mp-enként üt (1x Click Power).',
+      'Gyorsabb kattintás: 0.5 mp-enként üt (2x sebesség) és 1.5x Click Power sebzést okoz!',
+      'Még gyorsabb + Területi sebzés: 0.25 mp-enként üt (4x/mp) 2x sebzéssel, 85px-es területi sugárban!',
+      'Nagyobb sebzés + Szélesebb terület: 0.2 mp-enként üt (5x/mp) 2.5x sebzéssel, 115px-es területi sugárban!',
+      'Hiper-Kattintó: 0.125 mp-enként üt (8x/mp) 3.5x sebzéssel 140px-es területen + minden 8. ütésre azonnali blokktörés!'
     ]
   },
   {
     key: 'discount',
-    icon: 'đźŹ·ď¸Ź',
+    icon: '🏷️',
     name: 'Discount',
-    baseDesc: 'Alap: 10% kedvezmĂ©ny minden labda/kurzor ĂˇrĂˇbĂłl 15 mp-ig.',
+    baseDesc: 'Alap: 10% kedvezmény minden labda/kurzor árából 15 mp-ig.',
     levels: [
-      '20% kedvezmĂ©ny 15 mĂˇsodpercig.',
-      '25% kedvezmĂ©ny 30 mĂˇsodpercig.',
-      '33% kedvezmĂ©ny 25 mĂˇsodpercig.',
-      '50% kedvezmĂ©ny 20 mĂˇsodpercig.',
-      'Pirate Shop 5 mp-ig: MINDEN labda Ă©s kurzor upgrade INGYENES!'
+      '20% kedvezmény 15 másodpercig.',
+      '25% kedvezmény 30 másodpercig.',
+      '33% kedvezmény 25 másodpercig.',
+      '50% kedvezmény 20 másodpercig.',
+      'Pirate Shop 5 mp-ig: MINDEN labda és kurzor upgrade INGYENES!'
     ]
   },
   {
     key: 'quickTimeMoney',
-    icon: 'đźŞ™',
+    icon: '🪙',
     name: 'Quick Time Money',
-    baseDesc: 'Alap: random kerek coinok jelennek meg, kattintĂˇsra pĂ©nzt adnak.',
+    baseDesc: 'Alap: random kerek coinok jelennek meg, kattintásra pénzt adnak.',
     levels: [
-      '2x jutalom Ă©s 2x gyakorisĂˇgĂş megjelenĂ©s.',
-      '4x jutalom (2x gyakorisĂˇggal).',
-      '3 percenkĂ©nt garantĂˇltan megjelenik egy coin.',
-      'A coin automatikusan begyĹ±jtĹ‘dik kattintĂˇs nĂ©lkĂĽl!',
-      'BegyĹ±jtĂ¶tt coin +1 BB valutĂˇt is ad (percenkĂ©nt legfeljebb egyszer)!'
+      '2x jutalom és 2x gyakoriságú megjelenés.',
+      '4x jutalom (2x gyakorisággal).',
+      '3 percenként garantáltan megjelenik egy coin.',
+      'A coin automatikusan begyűjtődik kattintás nélkül!',
+      'Begyűjtött coin +1 BB valutát is ad (percenként legfeljebb egyszer)!'
     ]
   }
 ];
 
-// Fix & Nem FejleszthetĹ‘ Power-Upok RĂ©szletes ĂštmutatĂłja (mit csinĂˇlnak pontosan)
+// Fix & Nem Fejleszthető Power-Upok Részletes Útmutatója (mit csinálnak pontosan)
 const FIXED_POWERUPS_GUIDE = [
   {
     key: 'gold_boss',
     category: 'drop',
-    icon: 'đź‘‘',
+    icon: '👑',
     name: 'Gold Boss',
-    rarityBadge: '1.50 sĂşly (~10,7%) â€˘ EsĂ©sbĹ‘l',
-    desc: 'A kĂ¶vetkezĹ‘ Boss blokkot Gold Boss-szĂˇ alakĂ­tja, amely dupla ($) pĂ©nzt ad sebzĂ©skor Ă©s legyĹ‘zĂ©skor is.',
-    statusFn: (game) => game.nextBossIsGold ? 'âś¨ BEĂ‰LESĂŤTVE: A kĂ¶vetkezĹ‘ Boss GOLD BOSS lesz!' : 'BlokktĂ¶rĂ©skor vĂ©letlenszerĹ±en eshet.'
+    rarityBadge: '1.50 súly (~10,7%) • Esésből',
+    desc: 'A következő Boss blokkot Gold Boss-szá alakítja, amely dupla ($) pénzt ad sebzéskor és legyőzéskor is.',
+    statusFn: (game) => game.nextBossIsGold ? '✨ BEÉLESÍTVE: A következő Boss GOLD BOSS lesz!' : 'Blokktöréskor véletlenszerűen eshet.'
   },
   {
     key: 'free_upgrade',
     category: 'drop',
-    icon: 'đźŽ',
+    icon: '🎁',
     name: 'Free Upgrade',
-    rarityBadge: '0.35 sĂşly (~2,5%; maxnĂˇl ~0,86% + 3p CD)',
-    desc: 'VĂ©letlenszerĹ±en +1 szintet ad egy mĂ©g nem kimaxolt Power-up fejlesztĂ©sre (ha mind maxos: +5 BB).',
-    statusFn: () => 'Azonnali jutalom esĂ©skor.'
+    rarityBadge: '0.35 súly (~2,5%; maxnál ~0,86% + 3p CD)',
+    desc: 'Véletlenszerűen +1 szintet ad egy még nem kimaxolt Power-up fejlesztésre (ha mind maxos: +5 BB).',
+    statusFn: () => 'Azonnali jutalom eséskor.'
   },
   {
     key: 'gold_level',
     category: 'drop',
-    icon: 'đźŚź',
+    icon: '🌟',
     name: 'GOLD LEVEL',
-    rarityBadge: '0.05 sĂşly (~0,36%) â€˘ Rebirth 15+ â€˘ 15p CD',
+    rarityBadge: '0.05 súly (~0,36%) • Rebirth 15+ • 15p CD',
     isGoldSpecial: true,
-    desc: 'Csak Rebirth 15 fĂ¶lĂ¶tt eshet! A kĂ¶vetkezĹ‘ normĂˇl pĂˇlya minden blokkja aranyblokk lesz (20x pĂ©nz), BB-t Ă©s BT-t dobhat, teljesĂ­tĂ©skor pedig garantĂˇlt +15 â­ BB Ă©s +25 đź‘‘ BT jĂˇr!',
+    desc: 'Csak Rebirth 15 fölött eshet! A következő normál pálya minden blokkja aranyblokk lesz (20x pénz), BB-t és BT-t dobhat, teljesítéskor pedig garantált +15 ⭐ BB és +25 👑 BT jár!',
     statusFn: (game) => {
-      if (game.isGoldLevelActive) return 'đźŚź JELENLEG AKTĂŤV A PĂLYĂN (20x pĂ©nz + BB & BT)!';
-      if (game.nextLevelIsGold) return 'đźŚź BEĂ‰LESĂŤTVE: A kĂ¶vetkezĹ‘ normĂˇl pĂˇlya GOLD LEVEL lesz!';
-      if (game.rebirthCount <= 15) return `đź”’ ZĂROLVA: Rebirth 15 fĂ¶lĂ¶tt Ă©rhetĹ‘ el (jelenleg: ${game.rebirthCount}/16)`;
-      return 'âś… Feloldva (Rebirth > 15): ~0,36% esĂ©ly power-up dobĂˇsbĂłl (15p cooldown)!';
+      if (game.isGoldLevelActive) return '🌟 JELENLEG AKTÍV A PÁLYÁN (20x pénz + BB & BT)!';
+      if (game.nextLevelIsGold) return '🌟 BEÉLESÍTVE: A következő normál pálya GOLD LEVEL lesz!';
+      if (game.rebirthCount <= 15) return `🔒 ZÁROLVA: Rebirth 15 fölött érhető el (jelenleg: ${game.rebirthCount}/16)`;
+      return '✅ Feloldva (Rebirth > 15): ~0,36% esély power-up dobásból (15p cooldown)!';
     }
   },
   {
     key: 'fix_auto_clicker',
     category: 'perm',
-    icon: 'đź¤–',
+    icon: '🤖',
     name: 'Auto Clicker (Fix)',
-    rarityBadge: 'BB Lvl 1+ â€˘ Ă–rĂ¶kre aktĂ­v',
-    desc: '1. szinttĹ‘l Ă–RĂ–KRE aktĂ­v marad (Rebirth utĂˇn is!). Automatikusan ĂĽti a blokkokat, magasabb szinteken terĂĽleti sebzĂ©ssel Ă©s azonnali blokktĂ¶rĂ©ssel.',
+    rarityBadge: 'BB Lvl 1+ • Örökre aktív',
+    desc: '1. szinttől ÖRÖKRE aktív marad (Rebirth után is!). Automatikusan üti a blokkokat, magasabb szinteken területi sebzéssel és azonnali blokktöréssel.',
     statusFn: (game) => game.bbUpgrades.autoClicker >= 1
-      ? `âś… Ă–RĂ–KRE AKTĂŤV (LVL ${game.bbUpgrades.autoClicker}/5)`
-      : 'đź”’ MĂ©g nincs feloldva (Auto Clicker LVL 1 kell).'
+      ? `✅ ÖRÖKRE AKTÍV (LVL ${game.bbUpgrades.autoClicker}/5)`
+      : '🔒 Még nincs feloldva (Auto Clicker LVL 1 kell).'
   },
   {
     key: 'fix_pierce_perm',
     category: 'perm',
-    icon: 'âšˇ',
+    icon: '⚡',
     name: 'Fix Pierce Ball',
-    rarityBadge: 'BB Lvl 4â€“5 â€˘ Rebirthig aktĂ­v',
-    desc: '4. szinttĹ‘l 1 ĂˇttĂ¶rĹ‘ labda folyamatosan a pĂˇlyĂˇn marad a kĂ¶vetkezĹ‘ Rebirthig (normĂˇl blokkokat azonnal ĂˇtĂĽt, Boss-on 3% HP-t sebez). 5. szinten $-bĂłl kĂĽlĂ¶n gyorsĂ­thatĂł!',
+    rarityBadge: 'BB Lvl 4–5 • Rebirthig aktív',
+    desc: '4. szinttől 1 áttörő labda folyamatosan a pályán marad a következő Rebirthig (normál blokkokat azonnal átüt, Boss-on 3% HP-t sebez). 5. szinten $-ból külön gyorsítható!',
     statusFn: (game) => game.bbUpgrades.piercing >= 4
-      ? `âś… REBIRTHIG AKTĂŤV (${game.getPermanentPierceSpeedMult().toFixed(1)}x seb.)`
-      : `đź”’ Pierce Ball LVL 4 szĂĽksĂ©ges (jelenleg: ${game.bbUpgrades.piercing}/5).`
+      ? `✅ REBIRTHIG AKTÍV (${game.getPermanentPierceSpeedMult().toFixed(1)}x seb.)`
+      : `🔒 Pierce Ball LVL 4 szükséges (jelenleg: ${game.bbUpgrades.piercing}/5).`
   },
   {
     key: 'fix_money2x',
     category: 'perm',
-    icon: 'đź’°',
+    icon: '💰',
     name: 'Fix 2x Money',
-    rarityBadge: 'BB Lvl 5 â€˘ Rebirthig aktĂ­v',
-    desc: '5. szinten nem jĂˇr le: a kĂ¶vetkezĹ‘ Rebirthig minden egyes sebzĂ©sbĹ‘l Ă©s bĂłnuszbĂłl dupla ($) pĂ©nzt ad!',
+    rarityBadge: 'BB Lvl 5 • Rebirthig aktív',
+    desc: '5. szinten nem jár le: a következő Rebirthig minden egyes sebzésből és bónuszból dupla ($) pénzt ad!',
     statusFn: (game) => game.bbUpgrades.money2x >= 5
-      ? 'âś… REBIRTHIG AKTĂŤV (2x PĂ©nz)'
-      : `đź”’ 2x Money LVL 5 szĂĽksĂ©ges (jelenleg: ${game.bbUpgrades.money2x}/5).`
+      ? '✅ REBIRTHIG AKTÍV (2x Pénz)'
+      : `🔒 2x Money LVL 5 szükséges (jelenleg: ${game.bbUpgrades.money2x}/5).`
   },
   {
     key: 'fix_dmg2x',
     category: 'perm',
-    icon: 'đź’Ą',
+    icon: '💥',
     name: 'Fix 2x Damage',
-    rarityBadge: 'BB Lvl 5 â€˘ Rebirthig aktĂ­v',
-    desc: '5. szinten folyamatosan dupla (2x) sebzĂ©st ad minden labdĂˇnak Ă©s kattintĂˇsnak a kĂ¶vetkezĹ‘ Rebirthig!',
+    rarityBadge: 'BB Lvl 5 • Rebirthig aktív',
+    desc: '5. szinten folyamatosan dupla (2x) sebzést ad minden labdának és kattintásnak a következő Rebirthig!',
     statusFn: (game) => game.bbUpgrades.dmg2x >= 5
-      ? 'âś… REBIRTHIG AKTĂŤV (2x SebzĂ©s)'
-      : `đź”’ 2x Damage LVL 5 szĂĽksĂ©ges (jelenleg: ${game.bbUpgrades.dmg2x}/5).`
+      ? '✅ REBIRTHIG AKTÍV (2x Sebzés)'
+      : `🔒 2x Damage LVL 5 szükséges (jelenleg: ${game.bbUpgrades.dmg2x}/5).`
   },
   {
     key: 'fix_speed',
     category: 'perm',
-    icon: 'đźš€',
+    icon: '🚀',
     name: 'Fix All Ball Speed',
-    rarityBadge: 'BB Lvl 5 â€˘ Rebirthig aktĂ­v',
-    desc: '5. szinten folyamatosan 2x sebessĂ©get Ă‰S 1.5x sebzĂ©st ad az Ă¶sszes labdĂˇnak a kĂ¶vetkezĹ‘ Rebirthig!',
+    rarityBadge: 'BB Lvl 5 • Rebirthig aktív',
+    desc: '5. szinten folyamatosan 2x sebességet ÉS 1.5x sebzést ad az összes labdának a következő Rebirthig!',
     statusFn: (game) => game.bbUpgrades.speed >= 5
-      ? 'âś… REBIRTHIG AKTĂŤV (2x Seb. + 1.5x SebzĂ©s)'
-      : `đź”’ All Ball Speed LVL 5 szĂĽksĂ©ges (jelenleg: ${game.bbUpgrades.speed}/5).`
+      ? '✅ REBIRTHIG AKTÍV (2x Seb. + 1.5x Sebzés)'
+      : `🔒 All Ball Speed LVL 5 szükséges (jelenleg: ${game.bbUpgrades.speed}/5).`
   },
   {
     key: 'fix_shockwave',
     category: 'perm',
-    icon: 'đźŚŠ',
+    icon: '🌊',
     name: 'Fix Shock Wave',
-    rarityBadge: 'BB Lvl 5 â€˘ Rebirthig aktĂ­v',
-    desc: '5. szinten 0.7 mĂˇsodpercenkĂ©nt teljes pĂˇlyĂˇs lĂ¶kĂ©shullĂˇmot kĂĽld (400 sebzĂ©s + 1% max HP, Bossra 0.4%) a kĂ¶vetkezĹ‘ Rebirthig!',
+    rarityBadge: 'BB Lvl 5 • Rebirthig aktív',
+    desc: '5. szinten 0.7 másodpercenként teljes pályás lökéshullámot küld (400 sebzés + 1% max HP, Bossra 0.4%) a következő Rebirthig!',
     statusFn: (game) => game.bbUpgrades.shockwave >= 5
-      ? 'âś… REBIRTHIG AKTĂŤV (Teljes pĂˇlya)'
-      : `đź”’ Shock Wave LVL 5 szĂĽksĂ©ges (jelenleg: ${game.bbUpgrades.shockwave}/5).`
+      ? '✅ REBIRTHIG AKTÍV (Teljes pálya)'
+      : `🔒 Shock Wave LVL 5 szükséges (jelenleg: ${game.bbUpgrades.shockwave}/5).`
   },
   {
     key: 'fix_pirate',
     category: 'perm',
-    icon: 'đźŹ´â€Ťâ ď¸Ź',
+    icon: '🏴‍☠️',
     name: 'Pirate Shop (Discount 5)',
-    rarityBadge: 'BB Lvl 5 â€˘ ~0,43% esĂ©ly â€˘ 10 perc CD',
-    desc: 'Discount 5. szinten amikor esik Ă©s aktivĂˇlĂłdik, 5 mĂˇsodpercig MINDEN labda- Ă©s kattintĂˇsfejlesztĂ©s teljesen $0 (INGYENES)!',
+    rarityBadge: 'BB Lvl 5 • ~0,43% esély • 10 perc CD',
+    desc: 'Discount 5. szinten amikor esik és aktiválódik, 5 másodpercig MINDEN labda- és kattintásfejlesztés teljesen $0 (INGYENES)!',
     statusFn: (game) => game.isPirateShopActive()
-      ? 'đźŹ´â€Ťâ ď¸Ź MOST AKTĂŤV â€” MINDEN INGYENES!'
-      : (game.bbUpgrades.discount >= 5 ? 'âś… Feloldva â€” esĂ©skor 5 mp Ingyen Bolt!' : `đź”’ Discount LVL 5 szĂĽksĂ©ges (${game.bbUpgrades.discount}/5).`)
+      ? '🏴‍☠️ MOST AKTÍV — MINDEN INGYENES!'
+      : (game.bbUpgrades.discount >= 5 ? '✅ Feloldva — eséskor 5 mp Ingyen Bolt!' : `🔒 Discount LVL 5 szükséges (${game.bbUpgrades.discount}/5).`)
   }
 ];
 
-// Boss Token (BT) alapĂş Labda KĂ©pessĂ©g FejlesztĂ©sek (Rebirth utĂˇn is megmaradnak!)
+// Boss Token (BT) alapú Labda Képesség Fejlesztések (Rebirth után is megmaradnak!)
 const BT_ABILITY_CATALOG = [
   {
     key: 'poison',
-    icon: 'â ď¸Ź',
-    name: 'Poison Ball â€“ MĂ©reg',
-    baseDesc: 'Alap: azonnali Power sebzĂ©s + 1 dmg/mp 10 mp-ig (blokkon nem stackelĹ‘dik, csak Boss-on).',
+    icon: '☠️',
+    name: 'Poison Ball – Méreg',
+    baseDesc: 'Alap: azonnali Power sebzés + 1 dmg/mp 10 mp-ig (blokkon nem stackelődik, csak Boss-on).',
     costs: [3, 10, 50],
     levels: [
-      '5 dmg/mp mĂ©reg 20 mĂˇsodpercig.',
-      '20 dmg/mp mĂ©reg 60 mĂˇsodpercig.',
-      '25 dmg / 0.3 mp â€” a blokk teljes megsemmisĂĽlĂ©sĂ©ig aktĂ­v marad!'
+      '5 dmg/mp méreg 20 másodpercig.',
+      '20 dmg/mp méreg 60 másodpercig.',
+      '25 dmg / 0.3 mp — a blokk teljes megsemmisüléséig aktív marad!'
     ]
   },
   {
     key: 'ghost',
-    icon: 'đź‘»',
-    name: 'Ghostball â€“ Szellembomba',
-    baseDesc: 'Alap: Ăˇthalad a blokkokon Ă©s sebez (nincs szellembomba).',
+    icon: '👻',
+    name: 'Ghostball – Szellembomba',
+    baseDesc: 'Alap: áthalad a blokkokon és sebez (nincs szellembomba).',
     costs: [3, 20, 50],
     levels: [
-      'Minden 10. mp-ben ledob egy szellemet (3Ă—3 krĂˇter, 1 mp mĂşlva robban, 50 sebzĂ©s).',
-      'Minden 5. mp-ben ledob egy szellemet (5Ă—5 krĂˇter, 1 mp mĂşlva robban, 50 sebzĂ©s).',
-      'Minden 1. mp-ben ledob egy szellemet (5Ă—5 krĂˇter, 1 mp mĂşlva robban, 50 sebzĂ©s)!'
+      'Minden 10. mp-ben ledob egy szellemet (3×3 kráter, 1 mp múlva robban, 50 sebzés).',
+      'Minden 5. mp-ben ledob egy szellemet (5×5 kráter, 1 mp múlva robban, 50 sebzés).',
+      'Minden 1. mp-ben ledob egy szellemet (5×5 kráter, 1 mp múlva robban, 50 sebzés)!'
     ]
   },
   {
     key: 'multiply',
-    icon: 'đźźŁ',
-    name: 'Multiply Ball â€“ OsztĂłdĂˇs',
-    baseDesc: 'Alap: 1 nagy (10) âž” 2 kĂ¶zepes (5) labdĂˇra osztĂłdik (5 mp-ig Ă©lnek).',
+    icon: '🟣',
+    name: 'Multiply Ball – Osztódás',
+    baseDesc: 'Alap: 1 nagy (10) ➔ 2 közepes (5) labdára osztódik (5 mp-ig élnek).',
     costs: [3, 20, 50],
     levels: [
-      'A 2 kĂ¶zepes tovĂˇbb osztĂłdik 4 kisebb (2 dmg) labdĂˇra (5 mp).',
-      '1 nagy âž” 2 kĂ¶zepes âž” 4 kisebb âž” 8 nagyon kicsi (1 dmg) labda (5 mp).',
-      'A 8 nagyon kicsi mĂ©g 2-2 felĂ© osztĂłdik: 16 mini (0.5 dmg) labda (5 mp)!'
+      'A 2 közepes tovább osztódik 4 kisebb (2 dmg) labdára (5 mp).',
+      '1 nagy ➔ 2 közepes ➔ 4 kisebb ➔ 8 nagyon kicsi (1 dmg) labda (5 mp).',
+      'A 8 nagyon kicsi még 2-2 felé osztódik: 16 mini (0.5 dmg) labda (5 mp)!'
     ]
   },
   {
     key: 'rocket',
-    icon: 'đźš€',
-    name: 'Rocket Ball â€“ Ă–nirĂˇnyĂ­tĂˇs',
-    baseDesc: 'Alap: minden 10 mp-ben kilĹ‘ egy rakĂ©tĂˇt vĂ©letlenszerĹ± irĂˇnyba.',
+    icon: '🚀',
+    name: 'Rocket Ball – Önirányítás',
+    baseDesc: 'Alap: minden 10 mp-ben kilő egy rakétát véletlenszerű irányba.',
     costs: [10],
     levels: [
-      'BemĂ©ri a labdĂˇhoz legkĂ¶zelebbi blokkot, Ă©s 3 mp-enkĂ©nt Ă¶nirĂˇnyĂ­tĂł rakĂ©tĂˇt lĹ‘ rĂˇ!'
+      'Beméri a labdához legközelebbi blokkot, és 3 mp-enként önirányító rakétát lő rá!'
     ]
   },
   {
     key: 'coin',
-    icon: 'đźŞ™',
-    name: 'Coin Ball â€“ Token BĂˇnyĂˇsz',
-    baseDesc: 'Alap: mindig fix 1 sebzĂ©s + fejleszthetĹ‘ pĂ©nzbĂłnusz ($1â€“$55/ĂĽtkĂ¶zĂ©s).',
+    icon: '🪙',
+    name: 'Coin Ball – Token Bányász',
+    baseDesc: 'Alap: mindig fix 1 sebzés + fejleszthető pénzbónusz ($1–$55/ütközés).',
     costs: [10, 30],
     levels: [
-      'Minden 888. blokk-ĂĽtkĂ¶zĂ©s utĂˇn +1 đź‘‘ BT Ă©s minden 2 500. ĂĽtkĂ¶zĂ©s utĂˇn +1 â­ BB jĂˇr!',
-      'Nagyobb esĂ©ly / gyorsabb bĂˇnyĂˇszat: minden 666. ĂĽtkĂ¶zĂ©s utĂˇn +1 đź‘‘ BT Ă©s minden 1 850. ĂĽtkĂ¶zĂ©s utĂˇn +1 â­ BB jĂˇr!'
+      'Minden 888. blokk-ütközés után +1 👑 BT és minden 2 500. ütközés után +1 ⭐ BB jár!',
+      'Nagyobb esély / gyorsabb bányászat: minden 666. ütközés után +1 👑 BT és minden 1 850. ütközés után +1 ⭐ BB jár!'
     ]
   }
 ];
@@ -400,7 +400,7 @@ const BT_ABILITY_CATALOG = [
 // Global Leaderboard Roster (Real players only - all mock players deleted!)
 const SEEDED_LEADERBOARD = [];
 
-// PayPal FizetĂ©si HivatkozĂˇs - Ide illeszthetĹ‘ be a sajĂˇt PayPal.me vagy egyedi adomĂˇnyozĂˇsi/fizetĂ©si link (pl. 'https://www.paypal.me/shirelix/4999HUF')
+// PayPal Fizetési Hivatkozás - Ide illeszthető be a saját PayPal.me vagy egyedi adományozási/fizetési link (pl. 'https://www.paypal.me/shirelix/4999HUF')
 const PAYPAL_CHECKOUT_URL = 'https://www.paypal.com/';
 
 // Color reference for all Normal Ball skins (used for block break debris and cosmetics)
@@ -506,20 +506,20 @@ function sha256HexFallback(ascii) {
 // 50 Stages Season 2 Breaker Pass Catalog (Multi-Ball 2x & 3x Exclusive Cosmetics!)
 const BATTLE_PASS_STAGES = (() => {
   const specials = {
-    1:  { bricks: 0,        free: { type: 'skin', id: 'skin_s2_prism', maxEquip: 3, name: 'đźŚ Prizma KristĂˇly Skin', color: '#38bdf8', desc: 'SzivĂˇrvĂˇny fĂ©nyprizma aura â€˘ Egyszerre 3 labdatĂ­pusra is tehetĹ‘!' }, paid: { type: 'skin', id: 'skin_p_ruby', name: 'KirĂˇlyi Rubin Skin', desc: 'RagyogĂł mĂ©lyvĂ¶rĂ¶s rubinfĂ©ny' } },
-    4:  { free: { type: 'effect', id: 'fx_s2_aurora', maxEquip: 2, name: 'đźŚŚ Sarki FĂ©ny Aura', desc: 'ZĂ¶ld-lila hullĂˇmzĂł aurora borealis gyĹ±rĹ± â€˘ 2 labdĂˇra tehetĹ‘!' }, paid: { type: 'skin', id: 'skin_p_matrix', name: 'MĂˇtrix KĂłd Skin', desc: 'ZĂ¶ld digitĂˇlis neon mĂˇtrixfĂ©ny' } },
-    7:  { free: { type: 'break_effect', id: 'brk_s2_frost', maxEquip: 2, name: 'âť„ď¸Ź JĂ©gszilĂˇnk TĂ¶rĂ©s', desc: 'BlokktĂ¶rĂ©skor jeges lĂ¶kĂ©shullĂˇm Ă©s kristĂˇlyszilĂˇnkok â€˘ 2 labdĂˇra!' }, paid: { type: 'effect', id: 'fx_p_golddust', name: 'Aranypor UszĂˇly', desc: 'FĂ©nyes keringĹ‘ aranyporszemek' } },
-    10: { free: { type: 'skin', id: 'skin_s2_magma', maxEquip: 2, name: 'đźŚ‹ Magma Mag Skin', color: '#ea580c', desc: 'IzzĂł vulkĂˇni lĂˇvakitĂ¶rĂ©s mag â€˘ Egyszerre 2 labdatĂ­pusra tehetĹ‘!' }, paid: { type: 'skin', id: 'skin_p_sapphire', name: 'Ă“ceĂˇni ZafĂ­r Skin', desc: 'KristĂˇlytiszta mĂ©lykĂ©k ragyogĂˇs' } },
-    14: { free: { type: 'skin', id: 'skin_s2_hologram', maxEquip: 3, name: 'đź’  Hologram MĂˇtrix Skin', color: '#06b6d4', desc: 'PĂˇsztĂˇzĂł kiber-hologram rĂˇcs â€˘ Egyszerre 3 labdĂˇra tehetĹ‘!' }, paid: { type: 'effect', id: 'fx_p_lightning', name: 'Plazma VillĂˇm', desc: 'MagasfeszĂĽltsĂ©gĹ± kĂ©k elektromos Ă­v' } },
-    18: { free: { type: 'effect', id: 'fx_s2_orbitals', maxEquip: 3, name: 'âš›ď¸Ź Atom Elektron GyĹ±rĹ±', desc: '3 keringĹ‘ atompĂˇlyĂˇs elektron a labda kĂ¶rĂĽl â€˘ 3 labdĂˇra!' }, paid: { type: 'skin', id: 'skin_p_nebula', name: 'BĂ­bor Nebula Skin', desc: 'Kozmikus lila csillagkĂ¶d Ă¶rvĂ©ny' } },
-    22: { free: { type: 'skin', id: 'skin_s2_amethyst', maxEquip: 2, name: 'đź”® Ametiszt GeĂłda Skin', color: '#9333ea', desc: 'MĂˇgikus lila kristĂˇlyszikrĂˇk â€˘ 2 labdĂˇra tehetĹ‘!' }, paid: { type: 'effect', id: 'fx_p_rings', name: 'PlazmagyĹ±rĹ±k', desc: 'TĂˇgulĂł zĂ¶ld plazma hullĂˇmok' } },
-    26: { free: { type: 'break_effect', id: 'brk_s2_nova', maxEquip: 3, name: 'đźŚź SzupernĂłva TĂ¶rĂ©s', desc: 'Arany-ibolyĂˇs csillagrobbanĂˇs blokktĂ¶rĂ©skor â€˘ 3 labdĂˇra!' }, paid: { type: 'skin', id: 'skin_p_chrome', name: 'KrĂłm AcĂ©l Skin', desc: 'TĂĽkĂ¶rfĂ©nyes folyĂ©kony fĂ©m' } },
-    30: { free: { type: 'skin', id: 'skin_s2_eclipse', maxEquip: 3, isRare: true, name: 'đźŚ NapfogyatkozĂˇs Skin (EXKLUZĂŤV)', color: '#1e1b4b', desc: 'Fekete napkorong izzĂł arany korona-aurĂˇval â€˘ 3 labdĂˇra!' }, paid: { type: 'skin', id: 'skin_p_godlight', name: 'Mennyei FĂ©ny Skin', desc: 'SzakrĂˇlis arany-fehĂ©r aura' } },
-    35: { free: { type: 'effect', id: 'fx_s2_phoenix', maxEquip: 2, name: 'đź”Ą FĹ‘nix SzĂˇrny Aura', desc: 'LĂˇngolĂł fĹ‘nix szĂˇrnytollak minden suhanĂˇsnĂˇl â€˘ 2 labdĂˇra!' }, paid: { type: 'skin', id: 'skin_p_dragon', name: 'SĂˇrkĂˇnytĹ±z Skin', desc: 'IzzĂł pikkelymintĂˇs magmarĂ©teg' } },
-    40: { free: { type: 'skin', id: 'skin_s2_chrono', maxEquip: 3, isRare: true, name: 'âŹł Kronosz IdĹ‘Ăłra Skin (EXKLUZĂŤV)', color: '#eab308', desc: 'ForgĂł arany ĂłramutatĂł Ă©s idĹ‘hullĂˇm â€˘ 3 labdĂˇra!' }, paid: { type: 'effect', id: 'fx_p_darkflame', name: 'SĂ¶tĂ©t LĂˇng MĂˇgia', desc: 'DĂ©moni lila-fekete lĂˇngnyom' } },
-    45: { free: { type: 'effect', id: 'fx_s2_vortex', maxEquip: 3, name: 'đźŚ€ Kvantum Ă–rvĂ©ny Effekt', desc: 'ForgĂł ciĂˇn-magenta tĂ©ridĹ‘ Ă¶rvĂ©ny â€˘ 3 labdĂˇra tehetĹ‘!' }, paid: { type: 'skin', id: 'skin_p_quantum', name: 'Kvantum CiĂˇn Skin', desc: 'KvantumrezgĂ©s aura' } },
-    48: { free: { type: 'break_effect', id: 'brk_s2_glitch', maxEquip: 3, name: 'âšˇ Kibernetikus Glitch TĂ¶rĂ©s', desc: 'DigitĂˇlis neon szikrarobbanĂˇs tĂ¶rĂ©skor â€˘ 3 labdĂˇra!' }, paid: { type: 'effect', id: 'fx_p_violetlightning', name: 'Ibolya VillĂˇm', desc: 'PulzĂˇlĂł lila villĂˇmcsapĂˇs Ă­v' } },
-    50: { free: { type: 'skin', id: 'skin_s2_celestial', maxEquip: 3, isRare: true, name: 'đź‘‘ Ă‰gi Galaxis CsĂˇszĂˇr (MITIKUS)', color: '#f43f5e', desc: 'KeringĹ‘ csillagkorona + pulzĂˇlĂł prizma mag â€˘ Egyszerre 3 labdĂˇra!' }, paid: { type: 'effect', id: 'fx_p_godcrown', name: 'đź‘‘ IstenkirĂˇly Halo', desc: 'KeringĹ‘ aranymĂ­ves korona' } }
+    1:  { bricks: 0,        free: { type: 'skin', id: 'skin_s2_prism', maxEquip: 3, name: '🌈 Prizma Kristály Skin', color: '#38bdf8', desc: 'Szivárvány fényprizma aura • Egyszerre 3 labdatípusra is tehető!' }, paid: { type: 'skin', id: 'skin_p_ruby', name: 'Királyi Rubin Skin', desc: 'Ragyogó mélyvörös rubinfény' } },
+    4:  { free: { type: 'effect', id: 'fx_s2_aurora', maxEquip: 2, name: '🌌 Sarki Fény Aura', desc: 'Zöld-lila hullámzó aurora borealis gyűrű • 2 labdára tehető!' }, paid: { type: 'skin', id: 'skin_p_matrix', name: 'Mátrix Kód Skin', desc: 'Zöld digitális neon mátrixfény' } },
+    7:  { free: { type: 'break_effect', id: 'brk_s2_frost', maxEquip: 2, name: '❄️ Jégszilánk Törés', desc: 'Blokktöréskor jeges lökéshullám és kristályszilánkok • 2 labdára!' }, paid: { type: 'effect', id: 'fx_p_golddust', name: 'Aranypor Uszály', desc: 'Fényes keringő aranyporszemek' } },
+    10: { free: { type: 'skin', id: 'skin_s2_magma', maxEquip: 2, name: '🌋 Magma Mag Skin', color: '#ea580c', desc: 'Izzó vulkáni lávakitörés mag • Egyszerre 2 labdatípusra tehető!' }, paid: { type: 'skin', id: 'skin_p_sapphire', name: 'Óceáni Zafír Skin', desc: 'Kristálytiszta mélykék ragyogás' } },
+    14: { free: { type: 'skin', id: 'skin_s2_hologram', maxEquip: 3, name: '💠 Hologram Mátrix Skin', color: '#06b6d4', desc: 'Pásztázó kiber-hologram rács • Egyszerre 3 labdára tehető!' }, paid: { type: 'effect', id: 'fx_p_lightning', name: 'Plazma Villám', desc: 'Magasfeszültségű kék elektromos ív' } },
+    18: { free: { type: 'effect', id: 'fx_s2_orbitals', maxEquip: 3, name: '⚛️ Atom Elektron Gyűrű', desc: '3 keringő atompályás elektron a labda körül • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_nebula', name: 'Bíbor Nebula Skin', desc: 'Kozmikus lila csillagköd örvény' } },
+    22: { free: { type: 'skin', id: 'skin_s2_amethyst', maxEquip: 2, name: '🔮 Ametiszt Geóda Skin', color: '#9333ea', desc: 'Mágikus lila kristályszikrák • 2 labdára tehető!' }, paid: { type: 'effect', id: 'fx_p_rings', name: 'Plazmagyűrűk', desc: 'Táguló zöld plazma hullámok' } },
+    26: { free: { type: 'break_effect', id: 'brk_s2_nova', maxEquip: 3, name: '🌟 Szupernóva Törés', desc: 'Arany-ibolyás csillagrobbanás blokktöréskor • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_chrome', name: 'Króm Acél Skin', desc: 'Tükörfényes folyékony fém' } },
+    30: { free: { type: 'skin', id: 'skin_s2_eclipse', maxEquip: 3, isRare: true, name: '🌘 Napfogyatkozás Skin (EXKLUZÍV)', color: '#1e1b4b', desc: 'Fekete napkorong izzó arany korona-aurával • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_godlight', name: 'Mennyei Fény Skin', desc: 'Szakrális arany-fehér aura' } },
+    35: { free: { type: 'effect', id: 'fx_s2_phoenix', maxEquip: 2, name: '🔥 Főnix Szárny Aura', desc: 'Lángoló főnix szárnytollak minden suhanásnál • 2 labdára!' }, paid: { type: 'skin', id: 'skin_p_dragon', name: 'Sárkánytűz Skin', desc: 'Izzó pikkelymintás magmaréteg' } },
+    40: { free: { type: 'skin', id: 'skin_s2_chrono', maxEquip: 3, isRare: true, name: '⏳ Kronosz Időóra Skin (EXKLUZÍV)', color: '#eab308', desc: 'Forgó arany óramutató és időhullám • 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_darkflame', name: 'Sötét Láng Mágia', desc: 'Démoni lila-fekete lángnyom' } },
+    45: { free: { type: 'effect', id: 'fx_s2_vortex', maxEquip: 3, name: '🌀 Kvantum Örvény Effekt', desc: 'Forgó cián-magenta téridő örvény • 3 labdára tehető!' }, paid: { type: 'skin', id: 'skin_p_quantum', name: 'Kvantum Cián Skin', desc: 'Kvantumrezgés aura' } },
+    48: { free: { type: 'break_effect', id: 'brk_s2_glitch', maxEquip: 3, name: '⚡ Kibernetikus Glitch Törés', desc: 'Digitális neon szikrarobbanás töréskor • 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_violetlightning', name: 'Ibolya Villám', desc: 'Pulzáló lila villámcsapás ív' } },
+    50: { free: { type: 'skin', id: 'skin_s2_celestial', maxEquip: 3, isRare: true, name: '👑 Égi Galaxis Császár (MITIKUS)', color: '#f43f5e', desc: 'Keringő csillagkorona + pulzáló prizma mag • Egyszerre 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_godcrown', name: '👑 Istenkirály Halo', desc: 'Keringő aranymíves korona' } }
   };
 
   const stages = [];
@@ -529,10 +529,10 @@ const BATTLE_PASS_STAGES = (() => {
     const freeBb = Math.max(1, Math.round(1 + (s - 1) * 0.22));
     const freeBt = Math.max(1, Math.round(1 + (s - 1) * 0.28));
     const paidAlt = s % 3 === 0
-      ? { type: 'currency', currency: 'bb', amount: Math.max(2, s * 2), name: `+${Math.max(2, s * 2)} Black Brick (BB)`, desc: 'PrĂ©mium BB csomag' }
+      ? { type: 'currency', currency: 'bb', amount: Math.max(2, s * 2), name: `+${Math.max(2, s * 2)} Black Brick (BB)`, desc: 'Prémium BB csomag' }
       : (s % 3 === 1
-          ? { type: 'currency', currency: 'bt', amount: Math.max(2, Math.ceil(s / 3)), name: `+${Math.max(2, Math.ceil(s / 3))} Boss Token (BT)`, desc: 'PrĂ©mium Boss Token csomag' }
-          : { type: 'currency', currency: 'money', amount: Math.round(Math.pow(s, 2.6) * 250), name: 'PrĂ©mium PĂ©nzbĂłnusz', desc: 'ExkluzĂ­v szezonĂˇlis tĹ‘keinjekciĂł' });
+          ? { type: 'currency', currency: 'bt', amount: Math.max(2, Math.ceil(s / 3)), name: `+${Math.max(2, Math.ceil(s / 3))} Boss Token (BT)`, desc: 'Prémium Boss Token csomag' }
+          : { type: 'currency', currency: 'money', amount: Math.round(Math.pow(s, 2.6) * 250), name: 'Prémium Pénzbónusz', desc: 'Exkluzív szezonális tőkeinjekció' });
 
     stages.push({
       stage: s,
@@ -542,8 +542,8 @@ const BATTLE_PASS_STAGES = (() => {
         currency: 'bb_bt',
         bb: freeBb,
         bt: freeBt,
-        name: `+${freeBb} â­ BB & +${freeBt} đź‘‘ BT`,
-        desc: `Szezon 2 â€˘ ${s}. szintĹ± BB + BT jutalom`
+        name: `+${freeBb} ⭐ BB & +${freeBt} 👑 BT`,
+        desc: `Szezon 2 • ${s}. szintű BB + BT jutalom`
       },
       paid: (sp && sp.paid) ? sp.paid : paidAlt
     });
@@ -553,8 +553,8 @@ const BATTLE_PASS_STAGES = (() => {
 
 class IdleBreakoutGame {
   constructor() {
-    // Ăšj mentĂ©si kulcs (v3): a rĂ©gi v2-es mentĂ©sek egyszer, most automatikusan tĂ¶rlĹ‘dnek mindenkinĂ©l,
-    // de minden kĂ©sĹ‘bbi frissĂ­tĂ©snĂ©l (amĂ­g v3 marad) a jĂˇtĂ©kosok haladĂˇsa megmarad!
+    // Új mentési kulcs (v3): a régi v2-es mentések egyszer, most automatikusan törlődnek mindenkinél,
+    // de minden későbbi frissítésnél (amíg v3 marad) a játékosok haladása megmarad!
     this.SAVE_KEY = 'idle_breakout_classic_v3';
     this.saveOwnerUid = null;
     try {
@@ -615,7 +615,7 @@ class IdleBreakoutGame {
     this.MAX_PIERCE_SPEED_LEVEL = 20;
 
     // Real-Time Multiplayer Leaderboard
-    this.playerName = (localStorage.getItem('idle_breakout_player_name') || 'JĂˇtĂ©kos').slice(0, 12);
+    this.playerName = (localStorage.getItem('idle_breakout_player_name') || 'Játékos').slice(0, 12);
     this.appliedAdminCmdIds = [];
     try {
       const savedCmds = localStorage.getItem('idle_breakout_applied_admin_cmds');
@@ -721,13 +721,13 @@ class IdleBreakoutGame {
     this.activeFixedCardIndex = 0;
     this.lastRenderedBPStage = null;
 
-    // Base Speed Reference (1x = 3.7 - kicsit lassabb normĂˇl labda a kĂ©rt 5-6 ĂłrĂˇs jĂˇtĂ©kmenethez)
+    // Base Speed Reference (1x = 3.7 - kicsit lassabb normál labda a kért 5-6 órás játékmenethez)
     this.BASE_SPEED = 3.7;
     this.ballTypes = {
       normal: {
         id: 'normal',
         name: 'NORMAL BALL',
-        shortDesc: '0.72x sebessĂ©g, 1x sebzĂ©s, Breaker Pass testreszabhatĂł!',
+        shortDesc: '0.72x sebesség, 1x sebzés, Breaker Pass testreszabható!',
         color: '#ffee00',
         count: 0,
         baseCost: 25,
@@ -747,7 +747,7 @@ class IdleBreakoutGame {
       speedy: {
         id: 'speedy',
         name: 'SPEEDY BALL',
-        shortDesc: '2x sebessĂ©g, 50% sebzĂ©s',
+        shortDesc: '2x sebesség, 50% sebzés',
         color: '#00d9ff',
         count: 0,
         baseCost: 150,
@@ -767,7 +767,7 @@ class IdleBreakoutGame {
       heavy: {
         id: 'heavy',
         name: 'HEAVY BALL',
-        shortDesc: '0.5x sebessĂ©g, 20 alap sebzĂ©s (nincs BT upg)',
+        shortDesc: '0.5x sebesség, 20 alap sebzés (nincs BT upg)',
         color: '#dc2626',
         count: 0,
         baseCost: 750,
@@ -787,7 +787,7 @@ class IdleBreakoutGame {
       smasher: {
         id: 'smasher',
         name: 'SMASHER BALL',
-        shortDesc: '0.9x sebessĂ©g, a cĂ©lpontot Ă©s 3 szomszĂ©dos blokkot sebez!',
+        shortDesc: '0.9x sebesség, a célpontot és 3 szomszédos blokkot sebez!',
         color: '#f59e0b',
         count: 0,
         baseCost: 2500,
@@ -807,7 +807,7 @@ class IdleBreakoutGame {
       poison: {
         id: 'poison',
         name: 'POISON BALL',
-        shortDesc: '1.5x sebessĂ©g, azonnali sebzĂ©s + BT mĂ©reg',
+        shortDesc: '1.5x sebesség, azonnali sebzés + BT méreg',
         color: '#22c55e',
         count: 0,
         baseCost: 8000,
@@ -827,7 +827,7 @@ class IdleBreakoutGame {
       coin: {
         id: 'coin',
         name: 'COIN BALL',
-        shortDesc: 'Fix 1 sebzĂ©s â€˘ $1â€“$55 pĂ©nz/ĂĽtkĂ¶zĂ©s â€˘ max 20 db',
+        shortDesc: 'Fix 1 sebzés • $1–$55 pénz/ütközés • max 20 db',
         color: '#facc15',
         count: 0,
         baseCost: 20000,
@@ -847,7 +847,7 @@ class IdleBreakoutGame {
       rocket: {
         id: 'rocket',
         name: 'ROCKET BALL',
-        shortDesc: '10 dmg labda | rakĂ©ta 100/50/20 (max 5 db)',
+        shortDesc: '10 dmg labda | rakéta 100/50/20 (max 5 db)',
         color: '#f97316',
         count: 0,
         baseCost: 45000,
@@ -867,7 +867,7 @@ class IdleBreakoutGame {
       ghost: {
         id: 'ghost',
         name: 'GHOSTBALL',
-        shortDesc: '1x sebessĂ©g, Ăˇthalad + BT szellembomba (max 10)',
+        shortDesc: '1x sebesség, áthalad + BT szellembomba (max 10)',
         color: '#c8f4ff',
         count: 0,
         baseCost: 180000,
@@ -887,7 +887,7 @@ class IdleBreakoutGame {
       multiply: {
         id: 'multiply',
         name: 'MULTIPLY BALL',
-        shortDesc: '1x sebessĂ©g, osztĂłdik (BT: 2â†’4â†’8â†’16, 5 mp, max 7)',
+        shortDesc: '1x sebesség, osztódik (BT: 2→4→8→16, 5 mp, max 7)',
         color: '#d900b8',
         count: 0,
         baseCost: 650000,
@@ -907,7 +907,7 @@ class IdleBreakoutGame {
       symbiot: {
         id: 'symbiot',
         name: 'SYMBIOT BALL',
-        shortDesc: 'MINDEN kĂ©pessĂ©g egyben (Speed+Heavy+Smash+MĂ©reg+RakĂ©ta+Ghost+OsztĂłdĂˇs) â€˘ MAX 1!',
+        shortDesc: 'MINDEN képesség egyben (Speed+Heavy+Smash+Méreg+Rakéta+Ghost+Osztódás) • MAX 1!',
         color: '#111827',
         count: 0,
         baseCost: 250000000,
@@ -1045,7 +1045,7 @@ class IdleBreakoutGame {
 
     if (this.guestExpiredNotice) {
       setTimeout(() => {
-        this.showToast('đź—‘ď¸Ź A be nem regisztrĂˇlt haladĂˇsod lejĂˇrt (3 nap) Ă©s tĂ¶rĂ¶lve lett! RegisztrĂˇlj fiĂłkot a korlĂˇtlan mentĂ©shez!', 6500);
+        this.showToast('🗑️ A be nem regisztrált haladásod lejárt (3 nap) és törölve lett! Regisztrálj fiókot a korlátlan mentéshez!', 6500);
       }, 400);
     }
 
@@ -1061,7 +1061,7 @@ class IdleBreakoutGame {
     this.lastTickMs = Date.now();
     requestAnimationFrame((t) => this.gameLoop(t));
 
-    // URL cache-buster paramĂ©ter eltĂˇvolĂ­tĂˇsa + automatikus verziĂłfigyelĹ‘ indĂ­tĂˇsa
+    // URL cache-buster paraméter eltávolítása + automatikus verziófigyelő indítása
     try {
       const curUrl = new URL(window.location.href);
       if (curUrl.searchParams.has('v')) {
@@ -1129,19 +1129,19 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Color Mapping by HP (1: KĂ©k, 2: CitromsĂˇrga, 3: Narancs...) ---
+  // --- Color Mapping by HP (1: Kék, 2: Citromsárga, 3: Narancs...) ---
   getBlockColor(hp, isBoss = false) {
     if (isBoss) return '#be123c';
     const displayHp = Math.max(1, Math.ceil(hp));
     switch (displayHp) {
-      case 1: return '#42c2f7'; // KĂ©k
-      case 2: return '#facc15'; // CitromsĂˇrga
-      case 3: return '#f97316'; // NarancssĂˇrga
-      case 4: return '#4ade80'; // Ă‰lĂ©nkzĂ¶ld
+      case 1: return '#42c2f7'; // Kék
+      case 2: return '#facc15'; // Citromsárga
+      case 3: return '#f97316'; // Narancssárga
+      case 4: return '#4ade80'; // Élénkzöld
       case 5: return '#ef4444'; // Piros
       case 6: return '#a855f7'; // Lila
-      case 7: return '#ec4899'; // RĂłzsaszĂ­n
-      case 8: return '#06b6d4'; // CiĂˇn
+      case 7: return '#ec4899'; // Rózsaszín
+      case 8: return '#06b6d4'; // Cián
       case 9: return '#eab308'; // Arany
       default: {
         const hues = ['#38bdf8', '#facc15', '#fb923c', '#22c55e', '#ef4444', '#c084fc', '#f472b6', '#14b8a6'];
@@ -1151,7 +1151,7 @@ class IdleBreakoutGame {
   }
 
   // --- Boss Schedule & HP Rules ---
-  // Lvl 1-150: 10 szintenkĂ©nt | Lvl 151-400: 25 szintenkĂ©nt | Lvl 401+: 30 szintenkĂ©nt
+  // Lvl 1-150: 10 szintenként | Lvl 151-400: 25 szintenként | Lvl 401+: 30 szintenként
   isBossLevel(lvl) {
     if (lvl <= 0) return false;
     if (lvl <= 150) return lvl % 10 === 0;
@@ -1166,23 +1166,23 @@ class IdleBreakoutGame {
   }
 
   // --- Exact Boss HP Lookup ---
-  // Lvl 10-350: pontos tĂˇblĂˇzat (kĂ¶ztes 25-Ă¶s szintek interpolĂˇlva)
-  // Lvl 400: 500,000 | Lvl 400 utĂˇn (430, 460, 490...):
-  //   - 70% esĂ©llyel 500.000 â€“ 1.000.000 HP
-  //   - 25% esĂ©llyel 1.000.000 â€“ 1.950.000 HP (2 milliĂł alatt)
-  //   - 5% esĂ©llyel (20-bĂłl 1) 5.000.000 HP Mega Boss!
+  // Lvl 10-350: pontos táblázat (köztes 25-ös szintek interpolálva)
+  // Lvl 400: 500,000 | Lvl 400 után (430, 460, 490...):
+  //   - 70% eséllyel 500.000 – 1.000.000 HP
+  //   - 25% eséllyel 1.000.000 – 1.950.000 HP (2 millió alatt)
+  //   - 5% eséllyel (20-ból 1) 5.000.000 HP Mega Boss!
   getBossHpForLevel(lvl) {
     const lateHpMult = this.getLateGameHpMultiplier();
     let baseHp;
     if (lvl > 400) {
       const r = Math.random();
       if (r < 0.05) {
-        baseHp = 5_000_000; // 1 a 20-bĂłl (5%): 5 milliĂłs Boss!
+        baseHp = 5_000_000; // 1 a 20-ból (5%): 5 milliós Boss!
       } else if (r < 0.75) {
-        // 70% esĂ©ly: 500.000 â€“ 1.000.000 HP
+        // 70% esély: 500.000 – 1.000.000 HP
         baseHp = Math.round((500_000 + Math.random() * 500_000) / 1000) * 1000;
       } else {
-        // 25% esĂ©ly: 1.000.000 â€“ 1.950.000 HP (2 milliĂł alatti)
+        // 25% esély: 1.000.000 – 1.950.000 HP (2 millió alatti)
         baseHp = Math.round((1_000_000 + Math.random() * 950_000) / 1000) * 1000;
       }
       return Math.round((baseHp * lateHpMult) / 1000) * 1000;
@@ -1199,7 +1199,7 @@ class IdleBreakoutGame {
     return Math.max(1, Math.round(baseHp * lateHpMult));
   }
 
-  // --- Balanced Boss Money Calculation (Boss 1 legkevesebb -> magas szintĹ± Bossok legtĂ¶bb) ---
+  // --- Balanced Boss Money Calculation (Boss 1 legkevesebb -> magas szintű Bossok legtöbb) ---
   getBossRewardPerDamage(lvl) {
     return 0.25 + (lvl / 350) * 4.75;
   }
@@ -1209,14 +1209,14 @@ class IdleBreakoutGame {
     return Math.round(500 * Math.pow(bossIndex, 1.75));
   }
 
-  // --- Level Generator (Blokkok generĂˇlĂˇsa a labdĂˇk helyĂ©n is, KIVĂ‰VE a legalsĂł sort!) ---
+  // --- Level Generator (Blokkok generálása a labdák helyén is, KIVÉVE a legalsó sort!) ---
   generateLevel(lvl) {
     this.bricks = [];
     const perimeterPadding = 22;
     const arenaW = this.width - perimeterPadding * 2;
     const arenaH = this.height - perimeterPadding * 2;
 
-    // Boss level check: <=150 (10-enkĂ©nt), 151..400 (25-enkĂ©nt), >400 (30-ankĂ©nt)
+    // Boss level check: <=150 (10-enként), 151..400 (25-enként), >400 (30-anként)
     if (this.isBossLevel(lvl)) {
       this.isGoldLevelActive = false;
       const bossW = arenaW * 0.64;
@@ -1246,11 +1246,11 @@ class IdleBreakoutGame {
         flash: 0,
         shake: 0,
         poison: null,
-        poisonStacks: [] // Boss blokkokon a mĂ©reg stackelĹ‘dhet!
+        poisonStacks: [] // Boss blokkokon a méreg stackelődhet!
       });
 
-      // Ha a Boss spawnolĂˇsakor bĂˇrmelyik labda a Boss helyĂ©n (vagy tĂşl kĂ¶zel) van,
-      // toljuk ki biztonsĂˇgosan a legkĂ¶zelebbi oldal mentĂ©n +10 px-el a Bosson kĂ­vĂĽlre!
+      // Ha a Boss spawnolásakor bármelyik labda a Boss helyén (vagy túl közel) van,
+      // toljuk ki biztonságosan a legközelebbi oldal mentén +10 px-el a Bosson kívülre!
       this.ejectBallsOutsideBoss(bossX, bossY, bossW, bossH);
 
       if (!this.suppressAudioAndVisuals) this.updateHUD();
@@ -1258,14 +1258,14 @@ class IdleBreakoutGame {
     }
 
     // Normal level generation:
-    // Blokkok a labdĂˇk helyĂ©n is generĂˇlĂłdnak, KIVĂ‰VE a legalsĂł sor (r = rows - 1)!
+    // Blokkok a labdák helyén is generálódnak, KIVÉVE a legalsó sor (r = rows - 1)!
     if (this.nextLevelIsGold) {
       this.nextLevelIsGold = false;
       this.isGoldLevelActive = true;
       delete this.activePowerUps['gold_level'];
-      this.activatePowerUp('gold_level_active', 'đźŚź', 'GOLD LEVEL (20x $ + BB/BT)', '500â€“2000 HP, 20x pĂ©nz, aranyblokkokbĂłl BB/BT esĂ©ly + teljesĂ­tĂ©skor +10 BB & +15 BT!', { mode: 'rounds', rounds: 1 });
+      this.activatePowerUp('gold_level_active', '🌟', 'GOLD LEVEL (20x $ + BB/BT)', '500–2000 HP, 20x pénz, aranyblokkokból BB/BT esély + teljesítéskor +10 BB & +15 BT!', { mode: 'rounds', rounds: 1 });
       if (!this.suppressAudioAndVisuals) {
-        this.showToast('đźŚź <strong>GOLD LEVEL INDUL!</strong> 500â€“2000 HP-s aranyblokkok: 20x pĂ©nz, BB/BT esĂ©s + teljesĂ­tĂ©skor +10 â­ BB & +15 đź‘‘ BT!', 5000);
+        this.showToast('🌟 <strong>GOLD LEVEL INDUL!</strong> 500–2000 HP-s aranyblokkok: 20x pénz, BB/BT esés + teljesítéskor +10 ⭐ BB & +15 👑 BT!', 5000);
       }
     }
 
@@ -1280,7 +1280,7 @@ class IdleBreakoutGame {
     const blockHp = Math.max(1, Math.round(lvl * lateHpMult));
     const isGoldLevel = !!this.isGoldLevelActive;
 
-    // KizĂˇrĂłlag a legalsĂł sor marad ĂĽresen (r < rows - 1), a labdĂˇk pozĂ­ciĂłjĂˇt nem kerĂĽli ki!
+    // Kizárólag a legalsó sor marad üresen (r < rows - 1), a labdák pozícióját nem kerüli ki!
     const activeRows = rows - 1;
     let idCounter = 0;
 
@@ -1323,7 +1323,7 @@ class IdleBreakoutGame {
           regenDelay: 0,
           flash: 0,
           shake: 0,
-          poison: null,      // NormĂˇl blokkon egyszerre csak 1 mĂ©reg lehet!
+          poison: null,      // Normál blokkon egyszerre csak 1 méreg lehet!
           poisonStacks: null
         });
       }
@@ -1332,14 +1332,14 @@ class IdleBreakoutGame {
     if (!this.suppressAudioAndVisuals) this.updateHUD();
   }
 
-  // --- Boss Spawn Anti-Overlap: LabdĂˇk biztonsĂˇgos eltolĂˇsa a Bosson kĂ­vĂĽlre ---
+  // --- Boss Spawn Anti-Overlap: Labdák biztonságos eltolása a Bosson kívülre ---
   ejectBallsOutsideBoss(bx, by, bw, bh) {
     const borderWidth = 18;
     const arenaLeft = borderWidth;
     const arenaRight = this.width - borderWidth;
     const arenaTop = borderWidth;
     const arenaBottom = this.height - borderWidth;
-    const safeGap = 10; // extra pĂˇr px biztonsĂˇgi tĂˇvolsĂˇg a BosstĂłl
+    const safeGap = 10; // extra pár px biztonsági távolság a Bosstól
 
     for (const ball of this.balls) {
       const margin = ball.radius + safeGap;
@@ -1404,7 +1404,7 @@ class IdleBreakoutGame {
     return Math.max(1, Math.round(baseCost * this.getDiscountMultiplier()));
   }
 
-  // --- Block Break Debris Particles (A labda skinjĂ©nek szĂ­nĂ©vel megegyezĹ‘ robbanĂˇsi animĂˇciĂł) ---
+  // --- Block Break Debris Particles (A labda skinjének színével megegyező robbanási animáció) ---
   spawnBrickDestructionDebris(cx, cy, color, isBoss = false) {
     if (this.suppressAudioAndVisuals || document.hidden || (this.prefs && !this.prefs.particles)) return;
     const count = isBoss ? 22 : 10;
@@ -1418,7 +1418,7 @@ class IdleBreakoutGame {
         x: cx + (Math.random() - 0.5) * 6,
         y: cy + (Math.random() - 0.5) * 4,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 30, // EnyhĂ©n felfelĂ© Ă­velĹ‘ retro robbanĂˇsi pĂˇlya
+        vy: Math.sin(angle) * speed - 30, // Enyhén felfelé ívelő retro robbanási pálya
         gravity: 240,
         size,
         color: color || '#ffee00',
@@ -1509,7 +1509,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Breaking Effect: Blokk RobbanĂˇs AnimĂˇciĂł (Stage 5) ---
+  // --- Breaking Effect: Blokk Robbanás Animáció (Stage 5) ---
   spawnBreakingExplosion(cx, cy, color, isBoss = false) {
     if (this.suppressAudioAndVisuals || document.hidden || (this.prefs && !this.prefs.particles)) return;
     this.visualRings.push(
@@ -1637,7 +1637,7 @@ class IdleBreakoutGame {
     if (!silent) {
       if (reward >= 1 || brick.hp <= 0) {
         const moneyLabel = source === 'coin'
-          ? `+đźŞ™$${this.formatNumber(Math.max(1, Math.round(reward)))}`
+          ? `+🪙$${this.formatNumber(Math.max(1, Math.round(reward)))}`
           : `+$${this.formatNumber(Math.max(1, Math.round(reward)))}`;
         this.addFloatingText(moneyLabel, brick.x + brick.w / 2, brick.y + brick.h / 2, source === 'coin' ? '#facc15' : undefined);
       }
@@ -1666,7 +1666,7 @@ class IdleBreakoutGame {
         this.spawnCustomBreakingEffect(breakFxId, brick.x + brick.w / 2, brick.y + brick.h / 2, preHitColor, brick.isBoss);
       } else {
         if (!silent && window.soundEngine) window.soundEngine.playBrickDestroy(brick.isBoss ? 5 : 1);
-        // A blokk azonnali / kĂ¶zvetlen ĂĽtĂ©s elĹ‘tti HP-szĂ­nĂ©nek megfelelĹ‘ robbanĂˇsi rĂ©szecskĂ©k
+        // A blokk azonnali / közvetlen ütés előtti HP-színének megfelelő robbanási részecskék
         this.spawnBrickDestructionDebris(brick.x + brick.w / 2, brick.y + brick.h / 2, preHitColor, brick.isBoss);
       }
 
@@ -1676,28 +1676,28 @@ class IdleBreakoutGame {
         if (this.isPowerUpActive('2x_money')) bossBonus *= 2;
         bossBonus = Math.round(bossBonus);
         this.money += bossBonus;
-        this.bossTokens += 1; // Minden Boss megĂ¶lĂ©se utĂˇn +1 Boss Token!
+        this.bossTokens += 1; // Minden Boss megölése után +1 Boss Token!
         this.syncWalletChangeNow(false);
         if (!silent) {
-          const prefix = brick.isGoldBoss ? 'âś¨ GOLD BOSS' : 'đź‘‘ BOSS';
-          this.addFloatingText(`${prefix} BONUS: +$${this.formatNumber(bossBonus)} | +1 đź‘‘ BT!`, brick.x + brick.w / 2, brick.y + brick.h / 2 - 20);
+          const prefix = brick.isGoldBoss ? '✨ GOLD BOSS' : '👑 BOSS';
+          this.addFloatingText(`${prefix} BONUS: +$${this.formatNumber(bossBonus)} | +1 👑 BT!`, brick.x + brick.w / 2, brick.y + brick.h / 2 - 20);
         }
       } else {
         if (brick.isGoldBrick) {
-          // Gold Level blokkokbĂłl plusz â­ BB Ă©s đź‘‘ BT is eshet!
+          // Gold Level blokkokból plusz ⭐ BB és 👑 BT is eshet!
           let goldWalletChanged = false;
           if (Math.random() < 0.12) {
             this.bossTokens += 1;
             goldWalletChanged = true;
             if (!silent) {
-              this.addFloatingText('+1 đź‘‘ BT!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 14, '#fbbf24');
+              this.addFloatingText('+1 👑 BT!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 14, '#fbbf24');
             }
           }
           if (Math.random() < 0.05) {
             this.bb += 1;
             goldWalletChanged = true;
             if (!silent) {
-              this.addFloatingText('+1 â­ BB!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 28, '#fde047');
+              this.addFloatingText('+1 ⭐ BB!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 28, '#fde047');
             }
           }
           if (goldWalletChanged) {
@@ -1754,12 +1754,12 @@ class IdleBreakoutGame {
         this.bb += goldClearBB;
         this.bossTokens += goldClearBT;
         if (!this.suppressAudioAndVisuals) {
-          this.showToast(`đźŚź <strong>GOLD LEVEL TELJESĂŤTVE!</strong> BĂłnusz: <span style="color:#fde047;">+${goldClearBB} â­ BB</span> Ă©s <span style="color:#fbbf24;">+${goldClearBT} đź‘‘ BT</span>!`, 5500);
+          this.showToast(`🌟 <strong>GOLD LEVEL TELJESÍTVE!</strong> Bónusz: <span style="color:#fde047;">+${goldClearBB} ⭐ BB</span> és <span style="color:#fbbf24;">+${goldClearBT} 👑 BT</span>!`, 5500);
         }
       }
       this.level++;
       this.renderLeaderboard();
-      this.broadcastMyStatus(); // ValĂłs idejĹ± szintfrissĂ­tĂ©s a hĂˇlĂłzaton
+      this.broadcastMyStatus(); // Valós idejű szintfrissítés a hálózaton
       if (this.cloud) {
         this.cloud.syncLeaderboardToCloud(false);
         this.cloud.saveToCloud(false);
@@ -1797,7 +1797,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Power-Up Drop System (~300-350 blokkonkĂ©nt 1 power-up, minden Ăşj power-up integrĂˇlva!) ---
+  // --- Power-Up Drop System (~300-350 blokkonként 1 power-up, minden új power-up integrálva!) ---
   hasTemporaryActivePowerUp() {
     for (const key in this.activePowerUps) {
       const p = this.activePowerUps[key];
@@ -1811,21 +1811,21 @@ class IdleBreakoutGame {
 
   getShockwaveConfig(lvl = this.bbUpgrades.shockwave) {
     if (lvl >= 5) {
-      return { dmg: 400, maxHpPct: 0.01, interval: 0.7, radiusRatio: 1.0, mode: 'until_rebirth', label: '400 sebzĂ©s + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pĂˇlyĂˇn, Rebirthig!' };
+      return { dmg: 400, maxHpPct: 0.01, interval: 0.7, radiusRatio: 1.0, mode: 'until_rebirth', label: '400 sebzés + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pályán, Rebirthig!' };
     }
     if (lvl === 4) {
-      return { dmg: 240, maxHpPct: 0, interval: 0.75, radiusRatio: 1.0, mode: 'rounds', rounds: 10, label: '240 sebzĂ©s / 0.75 mp teljes pĂˇlyĂˇn, 10 kĂ¶rĂ¶n Ăˇt!' };
+      return { dmg: 240, maxHpPct: 0, interval: 0.75, radiusRatio: 1.0, mode: 'rounds', rounds: 10, label: '240 sebzés / 0.75 mp teljes pályán, 10 körön át!' };
     }
     if (lvl === 3) {
-      return { dmg: 130, maxHpPct: 0, interval: 0.8, radiusRatio: 1.0, mode: 'timed', duration: 50, label: '130 sebzĂ©s / 0.8 mp teljes pĂˇlyĂˇn 50 mp-ig!' };
+      return { dmg: 130, maxHpPct: 0, interval: 0.8, radiusRatio: 1.0, mode: 'timed', duration: 50, label: '130 sebzés / 0.8 mp teljes pályán 50 mp-ig!' };
     }
     if (lvl === 2) {
-      return { dmg: 60, maxHpPct: 0, interval: 0.9, radiusRatio: 0.82, mode: 'timed', duration: 40, label: '60 sebzĂ©s / 0.9 mp (82% terĂĽlet) 40 mp-ig!' };
+      return { dmg: 60, maxHpPct: 0, interval: 0.9, radiusRatio: 0.82, mode: 'timed', duration: 40, label: '60 sebzés / 0.9 mp (82% terület) 40 mp-ig!' };
     }
     if (lvl === 1) {
-      return { dmg: 20, maxHpPct: 0, interval: 1.0, radiusRatio: 0.65, mode: 'timed', duration: 30, label: '20 sebzĂ©s/mp (65% terĂĽlet) 30 mp-ig!' };
+      return { dmg: 20, maxHpPct: 0, interval: 1.0, radiusRatio: 0.65, mode: 'timed', duration: 30, label: '20 sebzés/mp (65% terület) 30 mp-ig!' };
     }
-    return { dmg: 4, maxHpPct: 0, interval: 1.0, radiusRatio: 0.50, mode: 'timed', duration: 30, label: '4 sebzĂ©s/mp (50% terĂĽlet) 30 mp-ig!' };
+    return { dmg: 4, maxHpPct: 0, interval: 1.0, radiusRatio: 0.50, mode: 'timed', duration: 30, label: '4 sebzés/mp (50% terület) 30 mp-ig!' };
   }
 
   getAutoClickerConfig(lvl = this.bbUpgrades.autoClicker) {
@@ -1836,7 +1836,7 @@ class IdleBreakoutGame {
         dmgMult: 3.5,
         areaRadius: 140,
         instantEvery: 8,
-        label: 'Ă–rĂ¶k â€˘ 0.125 mp (8x/mp) â€˘ 3.5x Click Power â€˘ 140px terĂĽlet â€˘ 8. ĂĽtĂ©s instant!'
+        label: 'Örök • 0.125 mp (8x/mp) • 3.5x Click Power • 140px terület • 8. ütés instant!'
       };
     }
     if (lvl === 4) {
@@ -1846,7 +1846,7 @@ class IdleBreakoutGame {
         dmgMult: 2.5,
         areaRadius: 115,
         instantEvery: 0,
-        label: 'Ă–rĂ¶k â€˘ 0.2 mp (5x/mp) â€˘ 2.5x Click Power â€˘ 115px terĂĽlet!'
+        label: 'Örök • 0.2 mp (5x/mp) • 2.5x Click Power • 115px terület!'
       };
     }
     if (lvl === 3) {
@@ -1856,7 +1856,7 @@ class IdleBreakoutGame {
         dmgMult: 2.0,
         areaRadius: 85,
         instantEvery: 0,
-        label: 'Ă–rĂ¶k â€˘ 0.25 mp (4x/mp) â€˘ 2x Click Power â€˘ 85px terĂĽlet!'
+        label: 'Örök • 0.25 mp (4x/mp) • 2x Click Power • 85px terület!'
       };
     }
     if (lvl === 2) {
@@ -1866,7 +1866,7 @@ class IdleBreakoutGame {
         dmgMult: 1.5,
         areaRadius: 0,
         instantEvery: 0,
-        label: 'Ă–rĂ¶k â€˘ 0.5 mp (2x gyors) â€˘ 1.5x Click Power!'
+        label: 'Örök • 0.5 mp (2x gyors) • 1.5x Click Power!'
       };
     }
     if (lvl === 1) {
@@ -1876,7 +1876,7 @@ class IdleBreakoutGame {
         dmgMult: 1.0,
         areaRadius: 0,
         instantEvery: 0,
-        label: 'Ă–rĂ¶k (Rebirth utĂˇn is megmarad!) â€˘ 1.0 mp â€˘ 1x Click Power!'
+        label: 'Örök (Rebirth után is megmarad!) • 1.0 mp • 1x Click Power!'
       };
     }
     return {
@@ -1885,7 +1885,7 @@ class IdleBreakoutGame {
       dmgMult: 1.0,
       areaRadius: 0,
       instantEvery: 0,
-      label: 'Automatikus kattintĂˇs (15 mp â€˘ 1x Click Power / mp).'
+      label: 'Automatikus kattintás (15 mp • 1x Click Power / mp).'
     };
   }
 
@@ -1894,7 +1894,7 @@ class IdleBreakoutGame {
       const cfg = this.getAutoClickerConfig(this.bbUpgrades.autoClicker);
       this.activePowerUps['auto_clicker'] = {
         id: 'auto_clicker',
-        icon: 'đź¤–',
+        icon: '🤖',
         name: `Auto Clicker (Phase ${this.bbUpgrades.autoClicker})`,
         desc: cfg.label,
         mode: 'forever',
@@ -1908,20 +1908,20 @@ class IdleBreakoutGame {
   }
 
   rollPowerUpDrop(x, y) {
-    // Ha mĂˇr van aktĂ­v idĹ‘zĂ­tett / kĂ¶rhĂ¶z kĂ¶tĂ¶tt power-up, ne halmozĂłdjanak egymĂˇsra!
-    // (A Rebirthig / Ă¶rĂ¶kkĂ© tartĂł bĂłnuszok NEM blokkoljĂˇk a tĂ¶bbi power-up esĂ©sĂ©t!)
+    // Ha már van aktív időzített / körhöz kötött power-up, ne halmozódjanak egymásra!
+    // (A Rebirthig / örökké tartó bónuszok NEM blokkolják a többi power-up esését!)
     if (this.hasTemporaryActivePowerUp()) {
       return;
     }
 
-    // Ătlagosan minden ~800 blokk utĂˇn 1 power-up (100 / 800 = 0.125% blokkonkĂ©nt), rebirth-enkĂ©nt mĂ©rsĂ©kelt +0.005%
+    // Átlagosan minden ~800 blokk után 1 power-up (100 / 800 = 0.125% blokkonként), rebirth-enként mérsékelt +0.005%
     const totalDropPercent = this.getPowerUpDropChancePercent();
     const roll = Math.random() * 100;
     if (roll >= totalDropPercent) {
       return;
     }
 
-    // KiegyensĂşlyozott power-up esĂ©ly-eloszlĂˇs fix 14.0 nevezĹ‘vel (maxolt fix BB fejlesztĂ©sek NEM nĂ¶velik a ritka dobĂˇsok esĂ©lyĂ©t!):
+    // Kiegyensúlyozott power-up esély-eloszlás fix 14.0 nevezővel (maxolt fix BB fejlesztések NEM növelik a ritka dobások esélyét!):
     const FULL_POOL_WEIGHT = 14.0;
     const nowMs = Date.now();
     const allBBMaxed = Object.keys(this.bbUpgrades).every(k => (this.bbUpgrades[k] || 0) >= 5);
@@ -1973,13 +1973,13 @@ class IdleBreakoutGame {
       case '2x_money': {
         const lvl = this.bbUpgrades.money2x;
         if (lvl >= 5) {
-          this.activatePowerUp('2x_money', 'đź’°', '2x PĂ©nz', 'Minden talĂˇlat 2x pĂ©nzt ad a kĂ¶vetkezĹ‘ Rebirthig!', { mode: 'until_rebirth' });
+          this.activatePowerUp('2x_money', '💰', '2x Pénz', 'Minden találat 2x pénzt ad a következő Rebirthig!', { mode: 'until_rebirth' });
         } else if (lvl === 4) {
-          this.activatePowerUp('2x_money', 'đź’°', '2x PĂ©nz', 'Minden talĂˇlat 2x pĂ©nzt ad 10 kĂ¶rĂ¶n keresztĂĽl!', { mode: 'rounds', rounds: 10 });
+          this.activatePowerUp('2x_money', '💰', '2x Pénz', 'Minden találat 2x pénzt ad 10 körön keresztül!', { mode: 'rounds', rounds: 10 });
         } else {
           const durations = [10, 25, 40, 70];
           const sec = durations[lvl] || 10;
-          this.activatePowerUp('2x_money', 'đź’°', '2x PĂ©nz', `Minden talĂˇlat Ă©s blokk 2x pĂ©nzt ad ${sec} mp-ig!`, { mode: 'timed', duration: sec });
+          this.activatePowerUp('2x_money', '💰', '2x Pénz', `Minden találat és blokk 2x pénzt ad ${sec} mp-ig!`, { mode: 'timed', duration: sec });
         }
         break;
       }
@@ -1987,13 +1987,13 @@ class IdleBreakoutGame {
       case '2x_dmg': {
         const lvl = this.bbUpgrades.dmg2x;
         if (lvl >= 5) {
-          this.activatePowerUp('2x_dmg', 'đź’Ą', '2x SebzĂ©s', 'Dupla sebzĂ©s a kĂ¶vetkezĹ‘ Rebirthig!', { mode: 'until_rebirth' });
+          this.activatePowerUp('2x_dmg', '💥', '2x Sebzés', 'Dupla sebzés a következő Rebirthig!', { mode: 'until_rebirth' });
         } else if (lvl === 4) {
-          this.activatePowerUp('2x_dmg', 'đź’Ą', '2x SebzĂ©s', 'Dupla sebzĂ©s 10 kĂ¶rĂ¶n keresztĂĽl!', { mode: 'rounds', rounds: 10 });
+          this.activatePowerUp('2x_dmg', '💥', '2x Sebzés', 'Dupla sebzés 10 körön keresztül!', { mode: 'rounds', rounds: 10 });
         } else {
           const durations = [10, 25, 40, 70];
           const sec = durations[lvl] || 10;
-          this.activatePowerUp('2x_dmg', 'đź’Ą', '2x SebzĂ©s', `Dupla sebzĂ©s minden labdĂˇra Ă©s kattintĂˇsra ${sec} mp-ig!`, { mode: 'timed', duration: sec });
+          this.activatePowerUp('2x_dmg', '💥', '2x Sebzés', `Dupla sebzés minden labdára és kattintásra ${sec} mp-ig!`, { mode: 'timed', duration: sec });
         }
         break;
       }
@@ -2002,11 +2002,11 @@ class IdleBreakoutGame {
         const lvl = this.bbUpgrades.shockwave;
         const cfg = this.getShockwaveConfig(lvl);
         if (cfg.mode === 'until_rebirth') {
-          this.activatePowerUp('shockwave', 'đźŚŠ', 'Shock Wave', cfg.label, { mode: 'until_rebirth', extra: { dmgPerSec: cfg.dmg } });
+          this.activatePowerUp('shockwave', '🌊', 'Shock Wave', cfg.label, { mode: 'until_rebirth', extra: { dmgPerSec: cfg.dmg } });
         } else if (cfg.mode === 'rounds') {
-          this.activatePowerUp('shockwave', 'đźŚŠ', 'Shock Wave', cfg.label, { mode: 'rounds', rounds: cfg.rounds, extra: { dmgPerSec: cfg.dmg } });
+          this.activatePowerUp('shockwave', '🌊', 'Shock Wave', cfg.label, { mode: 'rounds', rounds: cfg.rounds, extra: { dmgPerSec: cfg.dmg } });
         } else {
-          this.activatePowerUp('shockwave', 'đźŚŠ', 'Shock Wave', cfg.label, { mode: 'timed', duration: cfg.duration, extra: { dmgPerSec: cfg.dmg } });
+          this.activatePowerUp('shockwave', '🌊', 'Shock Wave', cfg.label, { mode: 'timed', duration: cfg.duration, extra: { dmgPerSec: cfg.dmg } });
         }
         break;
       }
@@ -2014,17 +2014,17 @@ class IdleBreakoutGame {
       case 'speed_boost': {
         const lvl = this.bbUpgrades.speed;
         if (lvl >= 5) {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', '2x sebessĂ©g + 1.5x sebzĂ©s a kĂ¶vetkezĹ‘ Rebirthig!', { mode: 'until_rebirth', extra: { speedMult: 2.0, dmgMult: 1.5 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', '2x sebesség + 1.5x sebzés a következő Rebirthig!', { mode: 'until_rebirth', extra: { speedMult: 2.0, dmgMult: 1.5 } });
         } else if (lvl === 4) {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', '2x sebessĂ©g 10 kĂ¶rĂ¶n keresztĂĽl!', { mode: 'rounds', rounds: 10, extra: { speedMult: 2.0, dmgMult: 1.0 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', '2x sebesség 10 körön keresztül!', { mode: 'rounds', rounds: 10, extra: { speedMult: 2.0, dmgMult: 1.0 } });
         } else if (lvl === 3) {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', '3x sebessĂ©g + 2x sebzĂ©s 70 mp-ig!', { mode: 'timed', duration: 70, extra: { speedMult: 3.0, dmgMult: 2.0 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', '3x sebesség + 2x sebzés 70 mp-ig!', { mode: 'timed', duration: 70, extra: { speedMult: 3.0, dmgMult: 2.0 } });
         } else if (lvl === 2) {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', '2x sebessĂ©g + 2x sebzĂ©s 40 mp-ig!', { mode: 'timed', duration: 40, extra: { speedMult: 2.0, dmgMult: 2.0 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', '2x sebesség + 2x sebzés 40 mp-ig!', { mode: 'timed', duration: 40, extra: { speedMult: 2.0, dmgMult: 2.0 } });
         } else if (lvl === 1) {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', 'Minden labda 2x sebessĂ©ggel mozog 30 mp-ig!', { mode: 'timed', duration: 30, extra: { speedMult: 2.0, dmgMult: 1.0 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', 'Minden labda 2x sebességgel mozog 30 mp-ig!', { mode: 'timed', duration: 30, extra: { speedMult: 2.0, dmgMult: 1.0 } });
         } else {
-          this.activatePowerUp('speed_boost', 'đźš€', 'All Ball Speed', 'Minden labda 2x sebessĂ©ggel mozog 20 mp-ig!', { mode: 'timed', duration: 20, extra: { speedMult: 2.0, dmgMult: 1.0 } });
+          this.activatePowerUp('speed_boost', '🚀', 'All Ball Speed', 'Minden labda 2x sebességgel mozog 20 mp-ig!', { mode: 'timed', duration: 20, extra: { speedMult: 2.0, dmgMult: 1.0 } });
         }
         break;
       }
@@ -2032,39 +2032,39 @@ class IdleBreakoutGame {
       case 'piercing': {
         const lvl = this.bbUpgrades.piercing;
         // Lvl 0: 1x, Lvl 1: 2x, Lvl 2: 4x, Lvl 3: +1 Pierce Ball (2 db, 4x)
-        // Lvl 4: 1 megtarthatĂł a Rebirthig 1x sebessĂ©ggel (+1 ideiglenes ha lvl >= 3)
-        // Lvl 5: kĂĽlĂ¶n fejleszthetĹ‘ Pierce Ball sebessĂ©g ($-bĂłl)
+        // Lvl 4: 1 megtartható a Rebirthig 1x sebességgel (+1 ideiglenes ha lvl >= 3)
+        // Lvl 5: külön fejleszthető Pierce Ball sebesség ($-ból)
         if (lvl >= 4) {
           const hasPerm = this.balls.some(b => b.isPiercing && b.isPermanentPierce);
           if (!hasPerm) {
             this.spawnPiercingBall({ permanent: true, speedMult: this.getPermanentPierceSpeedMult() });
           }
-          // Lvl 3-bĂłl jĂˇrĂł extra ideiglenes Pierce Ball is jĂ¶jjĂ¶n be 45 mp-re!
+          // Lvl 3-ból járó extra ideiglenes Pierce Ball is jöjjön be 45 mp-re!
           this.spawnPiercingBall({ permanent: false, duration: 45, speedMult: this.getTemporaryPierceSpeedMult() });
-          this.activatePowerUp('piercing', 'âšˇ', 'Pierce Ball', '1 ĂˇttĂ¶rĹ‘ labda Rebirthig marad (+ extra ĂˇttĂ¶rĹ‘ labda 45 mp-re)!', { mode: 'until_rebirth' });
+          this.activatePowerUp('piercing', '⚡', 'Pierce Ball', '1 áttörő labda Rebirthig marad (+ extra áttörő labda 45 mp-re)!', { mode: 'until_rebirth' });
         } else {
           const count = lvl >= 3 ? 2 : 1;
           const speedMult = lvl >= 2 ? 4.0 : (lvl === 1 ? 2.0 : 1.0);
           for (let i = 0; i < count; i++) {
             this.spawnPiercingBall({ permanent: false, duration: 45, speedMult });
           }
-          this.activatePowerUp('piercing', 'âšˇ', 'Pierce Ball', `${count} db ĂˇttĂ¶rĹ‘ labda (${speedMult}x sebessĂ©g) 45 mp-re!`, { mode: 'timed', duration: 45 });
+          this.activatePowerUp('piercing', '⚡', 'Pierce Ball', `${count} db áttörő labda (${speedMult}x sebesség) 45 mp-re!`, { mode: 'timed', duration: 45 });
         }
         break;
       }
 
       case 'gold_boss': {
         this.nextBossIsGold = true;
-        this.activatePowerUp('gold_boss', 'đź‘‘', 'Gold Boss', 'A kĂ¶vetkezĹ‘ Boss blokk Gold Boss lesz (2x Boss pĂ©nz)!', { mode: 'until_rebirth' });
-        this.showToast('đź‘‘ <strong>GOLD BOSS AKTIVĂLVA!</strong> A kĂ¶vetkezĹ‘ Boss dupla pĂ©nzt ad!');
+        this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz)!', { mode: 'until_rebirth' });
+        this.showToast('👑 <strong>GOLD BOSS AKTIVÁLVA!</strong> A következő Boss dupla pénzt ad!');
         break;
       }
 
       case 'gold_level': {
         this.goldLevelCooldownUntil = Date.now() + 900 * 1000;
         this.nextLevelIsGold = true;
-        this.activatePowerUp('gold_level', 'đźŚź', 'Gold Level', 'A kĂ¶vetkezĹ‘ normĂˇl pĂˇlya minden blokkja 500â€“2000 HP, 20x pĂ©nz + â­ BB Ă©s đź‘‘ BT jutalom lesz!', { mode: 'until_rebirth' });
-        this.showToast('đźŚź <strong>GOLD LEVEL BEĂ‰LESĂŤTVE!</strong> A kĂ¶vetkezĹ‘ normĂˇl pĂˇlya 20x pĂ©nzt, plusz â­ BB Ă©s đź‘‘ BT jutalmat ad!', 4500);
+        this.activatePowerUp('gold_level', '🌟', 'Gold Level', 'A következő normál pálya minden blokkja 500–2000 HP, 20x pénz + ⭐ BB és 👑 BT jutalom lesz!', { mode: 'until_rebirth' });
+        this.showToast('🌟 <strong>GOLD LEVEL BEÉLESÍTVE!</strong> A következő normál pálya 20x pénzt, plusz ⭐ BB és 👑 BT jutalmat ad!', 4500);
         break;
       }
 
@@ -2077,7 +2077,7 @@ class IdleBreakoutGame {
             this.updateHUD();
           }
         } else {
-          this.activatePowerUp('auto_clicker', 'đź¤–', 'Auto Clicker', `Automatikusan sebez random blokkokat (${this.clickPower}/mp) 15 mp-ig!`, { mode: 'timed', duration: 15 });
+          this.activatePowerUp('auto_clicker', '🤖', 'Auto Clicker', `Automatikusan sebez random blokkokat (${this.clickPower}/mp) 15 mp-ig!`, { mode: 'timed', duration: 15 });
         }
         break;
       }
@@ -2087,8 +2087,8 @@ class IdleBreakoutGame {
         if (lvl >= 5) {
           this.pirateShopCooldown = 600;
           this.pirateShopCooldownUntil = Date.now() + 600 * 1000;
-          this.activatePowerUp('discount', 'đźŹ´â€Ťâ ď¸Ź', 'PIRATE SHOP', 'MINDEN labda Ă©s kurzor fejlesztĂ©s INGYENES 5 mp-ig!', { mode: 'timed', duration: 5, extra: { discountPct: 100 } });
-          this.showToast('đźŹ´â€Ťâ ď¸Ź <strong>PIRATE SHOP AKTĂŤV (5 mp)!</strong> Minden labda Ă©s kurzor upgrade INGYENES!');
+          this.activatePowerUp('discount', '🏴‍☠️', 'PIRATE SHOP', 'MINDEN labda és kurzor fejlesztés INGYENES 5 mp-ig!', { mode: 'timed', duration: 5, extra: { discountPct: 100 } });
+          this.showToast('🏴‍☠️ <strong>PIRATE SHOP AKTÍV (5 mp)!</strong> Minden labda és kurzor upgrade INGYENES!');
         } else {
           const configs = [
             { pct: 10, sec: 15 },
@@ -2098,7 +2098,7 @@ class IdleBreakoutGame {
             { pct: 50, sec: 20 }
           ];
           const cfg = configs[lvl] || configs[0];
-          this.activatePowerUp('discount', 'đźŹ·ď¸Ź', `Discount -${cfg.pct}%`, `Minden labda Ă©s kurzor fejlesztĂ©s -${cfg.pct}% Ăˇron ${cfg.sec} mp-ig!`, { mode: 'timed', duration: cfg.sec, extra: { discountPct: cfg.pct } });
+          this.activatePowerUp('discount', '🏷️', `Discount -${cfg.pct}%`, `Minden labda és kurzor fejlesztés -${cfg.pct}% áron ${cfg.sec} mp-ig!`, { mode: 'timed', duration: cfg.sec, extra: { discountPct: cfg.pct } });
         }
         this.refreshOpenModals();
         break;
@@ -2116,7 +2116,7 @@ class IdleBreakoutGame {
     if (upgradable.length === 0) {
       this.freeUpgradeMaxCooldownUntil = Date.now() + 180 * 1000;
       this.bb += 5;
-      this.showToast('đźŽ <strong>INGYENES FEJLESZTĂ‰S:</strong> Minden maxon van âž” <span style="color:#fde047;">+5 BB!</span>');
+      this.showToast('🎁 <strong>INGYENES FEJLESZTÉS:</strong> Minden maxon van ➔ <span style="color:#fde047;">+5 BB!</span>');
       this.updateHUD();
       this.save();
       this.syncWalletChangeNow(true);
@@ -2127,10 +2127,10 @@ class IdleBreakoutGame {
     this.bbUpgrades[chosen.key] = (this.bbUpgrades[chosen.key] || 0) + 1;
     const newLvl = this.bbUpgrades[chosen.key];
 
-    // Ha pont Rebirthig aktĂ­v vagy permanens szintet kapott, aktivĂˇljuk is azonnal!
+    // Ha pont Rebirthig aktív vagy permanens szintet kapott, aktiváljuk is azonnal!
     this.onBBUpgradePurchased(chosen.key, newLvl);
 
-    this.showToast(`đźŽ <strong>INGYENES FEJLESZTĂ‰S:</strong> ${chosen.icon} ${chosen.name} âž” <span style="color:#2cd64e;">LVL ${newLvl}!</span>`);
+    this.showToast(`🎁 <strong>INGYENES FEJLESZTÉS:</strong> ${chosen.icon} ${chosen.name} ➔ <span style="color:#2cd64e;">LVL ${newLvl}!</span>`);
     if (!this.suppressAudioAndVisuals && !document.hidden && window.soundEngine) {
       window.soundEngine.playLevelUp();
     }
@@ -2188,7 +2188,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // Shockwave ticker (dinamikus intervallum & sebzĂ©s a BB upgrade alapjĂˇn)
+    // Shockwave ticker (dinamikus intervallum & sebzés a BB upgrade alapján)
     if (this.isPowerUpActive('shockwave')) {
       const swCfg = this.getShockwaveConfig();
       this.shockwaveTimer += dt;
@@ -2199,7 +2199,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // Auto Clicker ticker (1. vĂˇsĂˇrlĂˇs utĂˇn Ă¶rĂ¶kkĂ© aktĂ­v, fejleszthetĹ‘ sebessĂ©ggel/sebzĂ©ssel/terĂĽlettel)
+    // Auto Clicker ticker (1. vásárlás után örökké aktív, fejleszthető sebességgel/sebzéssel/területtel)
     if (this.isPowerUpActive('auto_clicker')) {
       const acCfg = this.getAutoClickerConfig();
       this.autoClickerTimer += dt;
@@ -2305,19 +2305,19 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Poison BT Ability System (NormĂˇl blokkon NEM stackelĹ‘dik, csak Boss-on!) ---
+  // --- Poison BT Ability System (Normál blokkon NEM stackelődik, csak Boss-on!) ---
   getPoisonAbilityConfig() {
     const lvl = this.btUpgrades.poison || 0;
     if (lvl >= 3) {
-      // 3. fĂˇzis (50 BT): 25 dmg / 0.3 mp, amĂ­g a blokk el nem pusztul!
+      // 3. fázis (50 BT): 25 dmg / 0.3 mp, amíg a blokk el nem pusztul!
       return { dmg: 25, interval: 0.3, duration: Infinity, infinite: true, dps: 25 / 0.3 };
     }
     if (lvl === 2) {
-      // 2. fĂˇzis (10 BT): 20 dmg / mp, 60 mp-ig
+      // 2. fázis (10 BT): 20 dmg / mp, 60 mp-ig
       return { dmg: 20, interval: 1.0, duration: 60, infinite: false, dps: 20 };
     }
     if (lvl === 1) {
-      // 1. fĂˇzis (3 BT): 5 dmg / mp, 20 mp-ig
+      // 1. fázis (3 BT): 5 dmg / mp, 20 mp-ig
       return { dmg: 5, interval: 1.0, duration: 20, infinite: false, dps: 5 };
     }
     // Alap: 1 dmg / mp, 10 mp-ig
@@ -2332,7 +2332,7 @@ class IdleBreakoutGame {
       : `${cfg.dmg} dmg/s`;
 
     if (brick.isBoss) {
-      // Boss blokkokon a mĂ©reg stackelĹ‘dhet! (max 60 aktĂ­v stack a 60 FPS teljesĂ­tmĂ©nyĂ©rt)
+      // Boss blokkokon a méreg stackelődhet! (max 60 aktív stack a 60 FPS teljesítményért)
       if (!brick.poisonStacks) brick.poisonStacks = [];
       if (brick.poisonStacks.length >= 60) {
         brick.poisonStacks.shift();
@@ -2346,13 +2346,13 @@ class IdleBreakoutGame {
         dps: cfg.dps
       });
       if (!this.suppressAudioAndVisuals && !document.hidden) {
-        this.addFloatingText(`â ď¸Ź ${dpsLabel}`, brick.x + brick.w / 2, brick.y + brick.h * 0.25, '#a3e635');
+        this.addFloatingText(`☠️ ${dpsLabel}`, brick.x + brick.w / 2, brick.y + brick.h * 0.25, '#a3e635');
       }
       return;
     }
 
-    // NormĂˇl blokkon egyszerre CSAK EGY poison lehet:
-    // Ha mĂ©g nincs rajta, felkerĂĽl; ha mĂˇr van rajta, csak akkor cserĂ©lĹ‘dik le, ha az Ăşj ERĹSEBB!
+    // Normál blokkon egyszerre CSAK EGY poison lehet:
+    // Ha még nincs rajta, felkerül; ha már van rajta, csak akkor cserélődik le, ha az új ERŐSEBB!
     if (!brick.poison || cfg.dps > brick.poison.dps) {
       brick.poison = {
         dmg: cfg.dmg,
@@ -2363,7 +2363,7 @@ class IdleBreakoutGame {
         dps: cfg.dps
       };
       if (!this.suppressAudioAndVisuals && !document.hidden) {
-        this.addFloatingText(`â ď¸Ź ${dpsLabel}`, brick.x + brick.w / 2, brick.y + 4, '#a3e635');
+        this.addFloatingText(`☠️ ${dpsLabel}`, brick.x + brick.w / 2, brick.y + 4, '#a3e635');
       }
     }
   }
@@ -2405,7 +2405,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Ghostball BT Bomb System (3 BT: 10s 3x3, 20 BT: 5s 5x5, 50 BT: 1s 5x5, 1 mp mĂşlva 50 dmg!) ---
+  // --- Ghostball BT Bomb System (3 BT: 10s 3x3, 20 BT: 5s 5x5, 50 BT: 1s 5x5, 1 mp múlva 50 dmg!) ---
   getGhostAbilityConfig() {
     const lvl = this.btUpgrades.ghost || 0;
     if (lvl >= 3) return { cooldown: 1.0, gridSpan: 5, fuse: 1.0, dmg: 50 };
@@ -2415,7 +2415,7 @@ class IdleBreakoutGame {
   }
 
   spawnGhostBomb(x, y, cfg) {
-    if (this.ghostBombs.length >= 45) return; // teljesĂ­tmĂ©ny vĂ©delem
+    if (this.ghostBombs.length >= 45) return; // teljesítmény védelem
     const halfW = (this.gridCellW || 60) * (cfg.gridSpan / 2);
     const halfH = (this.gridCellH || 34) * (cfg.gridSpan / 2);
 
@@ -2436,7 +2436,7 @@ class IdleBreakoutGame {
       const bomb = this.ghostBombs[i];
       bomb.fuse -= dt;
       if (bomb.fuse <= 0) {
-        // Detonate! Minden krĂˇterben (3x3 vagy 5x5) lĂ©vĹ‘ blokk kap 50 sebzĂ©st!
+        // Detonate! Minden kráterben (3x3 vagy 5x5) lévő blokk kap 50 sebzést!
         const left = bomb.x - bomb.halfW;
         const right = bomb.x + bomb.halfW;
         const top = bomb.y - bomb.halfH;
@@ -2463,7 +2463,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Rocket Ball Missile System (Alap: 10 mp random | 10 BT: 3 mp legkĂ¶zelebbi blokk homing!) ---
+  // --- Rocket Ball Missile System (Alap: 10 mp random | 10 BT: 3 mp legközelebbi blokk homing!) ---
   findNearestBrickTo(x, y) {
     let best = null;
     let bestDist = Infinity;
@@ -2562,10 +2562,10 @@ class IdleBreakoutGame {
           const cellW = Math.max(24, b.isBoss ? (this.gridCellW || 60) : b.w);
           const cellH = Math.max(18, b.isBoss ? (this.gridCellH || 34) : b.h);
 
-          // 1. KĂ¶zvetlenĂĽl eltalĂˇlt blokk: 100 dmg (alap)
+          // 1. Közvetlenül eltalált blokk: 100 dmg (alap)
           this.damageBrick(b, r.directDmg, 'rocket');
 
-          // 2. Mellette lĂ©vĹ‘ blokkok (1 gyĹ±rĹ±): 50 dmg | Amellett lĂ©vĹ‘k (2. gyĹ±rĹ±): 20 dmg
+          // 2. Mellette lévő blokkok (1 gyűrű): 50 dmg | Amellett lévők (2. gyűrű): 20 dmg
           for (const nb of this.bricks) {
             if (nb === b || nb.hp <= 0) continue;
             const ncx = nb.x + nb.w / 2;
@@ -2616,17 +2616,17 @@ class IdleBreakoutGame {
       let miniLabel = '';
       let statusLine = '';
       if (p.mode === 'forever') {
-        miniLabel = 'âž';
-        statusLine = 'Ă–rĂ¶kkĂ© aktĂ­v (Rebirth utĂˇn is megmarad!)';
+        miniLabel = '∞';
+        statusLine = 'Örökké aktív (Rebirth után is megmarad!)';
       } else if (p.mode === 'until_rebirth') {
-        miniLabel = 'âž';
-        statusLine = 'AktĂ­v a kĂ¶vetkezĹ‘ Rebirthig!';
+        miniLabel = '∞';
+        statusLine = 'Aktív a következő Rebirthig!';
       } else if (p.mode === 'rounds') {
         miniLabel = `${p.roundsLeft}K`;
-        statusLine = `HĂˇtralĂ©vĹ‘ kĂ¶rĂ¶k: ${p.roundsLeft}`;
+        statusLine = `Hátralévő körök: ${p.roundsLeft}`;
       } else {
         miniLabel = `${Math.ceil(p.duration)}s`;
-        statusLine = `HĂˇtralĂ©vĹ‘ idĹ‘: ${Math.ceil(p.duration)}mp`;
+        statusLine = `Hátralévő idő: ${Math.ceil(p.duration)}mp`;
       }
 
       badge.innerHTML = `
@@ -2656,30 +2656,30 @@ class IdleBreakoutGame {
       const mini = document.getElementById(`pu-mini-${p.id}`);
       if (mini) mini.textContent = `${Math.ceil(p.duration)}s`;
       const timeEl = document.getElementById(`pu-time-${p.id}`);
-      if (timeEl) timeEl.textContent = `HĂˇtralĂ©vĹ‘ idĹ‘: ${Math.ceil(p.duration)}mp`;
+      if (timeEl) timeEl.textContent = `Hátralévő idő: ${Math.ceil(p.duration)}mp`;
     }
   }
 
   restoreActivePowerUpVisuals() {
-    // Ă–rĂ¶kĂ¶s (Rebirth utĂˇn is megmaradĂł) power-upok szinkronizĂˇlĂˇsa:
+    // Örökös (Rebirth után is megmaradó) power-upok szinkronizálása:
     this.syncPermanentPowerUps();
 
-    // Mentett aktĂ­v Rebirthig tartĂł vagy Gold Level power-upok visszatĂ¶ltĂ©se:
+    // Mentett aktív Rebirthig tartó vagy Gold Level power-upok visszatöltése:
     if (this.nextBossIsGold && !this.activePowerUps['gold_boss']) {
-      this.activatePowerUp('gold_boss', 'đź‘‘', 'Gold Boss', 'A kĂ¶vetkezĹ‘ Boss blokk Gold Boss lesz (2x Boss pĂ©nz)!', { mode: 'until_rebirth' });
+      this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz)!', { mode: 'until_rebirth' });
     }
     if (this.nextLevelIsGold && !this.activePowerUps['gold_level']) {
-      this.activatePowerUp('gold_level', 'đźŚź', 'Gold Level', 'A kĂ¶vetkezĹ‘ normĂˇl pĂˇlya minden blokkja 500â€“2000 HP, 20x pĂ©nz + â­ BB Ă©s đź‘‘ BT jutalom lesz!', { mode: 'until_rebirth' });
+      this.activatePowerUp('gold_level', '🌟', 'Gold Level', 'A következő normál pálya minden blokkja 500–2000 HP, 20x pénz + ⭐ BB és 👑 BT jutalom lesz!', { mode: 'until_rebirth' });
     }
     if (this.isGoldLevelActive && !this.activePowerUps['gold_level_active']) {
-      this.activatePowerUp('gold_level_active', 'đźŚź', 'GOLD LEVEL (20x $ + BB/BT)', '500â€“2000 HP, 20x pĂ©nz, aranyblokkokbĂłl BB/BT esĂ©ly + teljesĂ­tĂ©skor +15 BB & +25 BT!', { mode: 'rounds', rounds: 1 });
+      this.activatePowerUp('gold_level_active', '🌟', 'GOLD LEVEL (20x $ + BB/BT)', '500–2000 HP, 20x pénz, aranyblokkokból BB/BT esély + teljesítéskor +15 BB & +25 BT!', { mode: 'rounds', rounds: 1 });
     }
   }
 
   // --- Quick Time Money (Coin Orb Event + BB Upgrades 1..5) ---
   getNextCoinSpawnDelay() {
     const qtmLvl = this.bbUpgrades.quickTimeMoney;
-    // Alap: 26â€“44 mp | Lvl 1+: 2x gyakorisĂˇg -> 13â€“22 mp!
+    // Alap: 26–44 mp | Lvl 1+: 2x gyakoriság -> 13–22 mp!
     const baseDelay = 26 + Math.random() * 18;
     return qtmLvl >= 1 ? baseDelay * 0.5 : baseDelay;
   }
@@ -2687,7 +2687,7 @@ class IdleBreakoutGame {
   updateBonusOrb(dt, isBackground = false) {
     const qtmLvl = this.bbUpgrades.quickTimeMoney;
 
-    // Lvl 3+: 3 percenkĂ©nt (180 mp) garantĂˇlt coin megjelenĂ©s!
+    // Lvl 3+: 3 percenként (180 mp) garantált coin megjelenés!
     if (qtmLvl >= 3) {
       this.guaranteedCoinTimer += dt;
       if (this.guaranteedCoinTimer >= 180) {
@@ -2702,7 +2702,7 @@ class IdleBreakoutGame {
       this.bonusOrb.lifetime -= dt;
       this.bonusOrb.radius = Math.max(3, this.bonusOrb.maxRadius * (this.bonusOrb.lifetime / this.bonusOrb.maxLifetime));
 
-      // Lvl 4+: automatikus begyĹ±jtĂ©s 0.7 mp megjelenĂ©s utĂˇn (hĂˇttĂ©rben is begyĹ±jti!)
+      // Lvl 4+: automatikus begyűjtés 0.7 mp megjelenés után (háttérben is begyűjti!)
       if (qtmLvl >= 4 && (this.bonusOrb.maxLifetime - this.bonusOrb.lifetime >= 0.7 || isBackground)) {
         this.collectBonusOrb(true);
         return;
@@ -2713,7 +2713,7 @@ class IdleBreakoutGame {
         this.nextBonusOrbTime = this.getNextCoinSpawnDelay();
       }
     } else {
-      // Ha lvl 4+ (auto-collect), hĂˇttĂ©rben is gyĹ±jthet; kĂĽlĂ¶nben csak lĂˇthatĂł lapon jelenjen meg
+      // Ha lvl 4+ (auto-collect), háttérben is gyűjthet; különben csak látható lapon jelenjen meg
       if (!isBackground || qtmLvl >= 4) {
         this.nextBonusOrbTime -= dt;
         if (this.nextBonusOrbTime <= 0) {
@@ -2757,10 +2757,10 @@ class IdleBreakoutGame {
 
     let bbBonusText = '';
     if (qtmLvl >= 5 && (Date.now() - (this._lastQtmBbAt || 0)) >= 60000) {
-      const bbGain = 1; // +1 BB coinonkĂ©nt, de legfeljebb percenkĂ©nt egyszer
+      const bbGain = 1; // +1 BB coinonként, de legfeljebb percenként egyszer
       this._lastQtmBbAt = Date.now();
       this.bb += bbGain;
-      bbBonusText = ` +${bbGain} BB â­`;
+      bbBonusText = ` +${bbGain} BB ⭐`;
       this.syncWalletChangeNow(false);
     }
 
@@ -2790,7 +2790,7 @@ class IdleBreakoutGame {
     return false;
   }
 
-  // --- Rebirth Ball Slot Limits (0-3: 15, 4-6: 25, 7-15: 35, 15 utĂˇn (16+): 50 max!) ---
+  // --- Rebirth Ball Slot Limits (0-3: 15, 4-6: 25, 7-15: 35, 15 után (16+): 50 max!) ---
   getMaxBalls(rebirthCount = this.rebirthCount) {
     if (rebirthCount > 15) return 50;
     if (rebirthCount > 6) return 35;
@@ -2857,7 +2857,7 @@ class IdleBreakoutGame {
   }
 
   buyBall(typeKey) {
-    // TĂ­pusonkĂ©nti egyedi limit ellenĹ‘rzĂ©se (Ghost: 40, Multiply: 15 vagy 100-as keretnĂ©l 25!)
+    // Típusonkénti egyedi limit ellenőrzése (Ghost: 40, Multiply: 15 vagy 100-as keretnél 25!)
     const typeLimit = this.getMaxBallTypeLimit(typeKey);
     if (typeLimit !== null && this.ballTypes[typeKey].count >= typeLimit) {
       return;
@@ -2909,7 +2909,7 @@ class IdleBreakoutGame {
     });
   }
 
-  // Multiply Ball Split (BT fejleszthetĹ‘: Alap 2 -> 3 BT: 4 -> 20 BT: 8 -> 50 BT: 16; minden osztĂłdott 5 mp-ig Ă©l!)
+  // Multiply Ball Split (BT fejleszthető: Alap 2 -> 3 BT: 4 -> 20 BT: 8 -> 50 BT: 16; minden osztódott 5 mp-ig él!)
   getMultiplyMaxSplitTier() {
     return 1 + (this.btUpgrades.multiply || 0);
   }
@@ -2955,7 +2955,7 @@ class IdleBreakoutGame {
         splitTier: nextTier,
         hasSplit: false,
         ghostHitSet: isSym ? new Set() : null,
-        timeLeft: 5.0 // 5 mĂˇsodperc mĂşlva eltĹ±nnek az osztĂłdĂˇsok!
+        timeLeft: 5.0 // 5 másodperc múlva eltűnnek az osztódások!
       });
     }
 
@@ -2966,7 +2966,7 @@ class IdleBreakoutGame {
 
   // Pierce Ball Speed Helpers
   getPermanentPierceSpeedMult() {
-    // Lvl 4: 1x alapra Ăˇll vissza; Lvl 5: kĂĽlĂ¶n fejleszthetĹ‘ ($-bĂłl) +0.5x szintenkĂ©nt!
+    // Lvl 4: 1x alapra áll vissza; Lvl 5: külön fejleszthető ($-ból) +0.5x szintenként!
     return 1.0 + this.pierceSpeedUpgradeLevel * 0.5;
   }
 
@@ -3015,7 +3015,7 @@ class IdleBreakoutGame {
   }
 
   getTotalBalls() {
-    // Csak a megvĂˇsĂˇrolt alaplabdĂˇk szĂˇmĂ­tanak a labdafĂ©rĹ‘helybe
+    // Csak a megvásárolt alaplabdák számítanak a labdaférőhelybe
     return this.balls.filter(b => !b.isPiercing && !b.isSplitChild).length;
   }
 
@@ -3133,7 +3133,7 @@ class IdleBreakoutGame {
       this.money -= cost;
       this.pierceSpeedUpgradeLevel++;
 
-      // FrissĂ­tjĂĽk az aktĂ­v Pierce Ballok sebessĂ©gĂ©t azonnal
+      // Frissítjük az aktív Pierce Ballok sebességét azonnal
       this.balls.forEach(ball => {
         if (ball.isPiercing) {
           const mult = ball.isPermanentPierce ? this.getPermanentPierceSpeedMult() : this.getTemporaryPierceSpeedMult();
@@ -3162,10 +3162,10 @@ class IdleBreakoutGame {
 
   buyBBUpgrade(key) {
     const currentLvl = this.bbUpgrades[key] || 0;
-    if (currentLvl >= 5) return; // Max szintet nem lehet tĂşlvĂˇsĂˇrolni!
+    if (currentLvl >= 5) return; // Max szintet nem lehet túlvásárolni!
 
     const cost = BB_UPGRADE_COSTS[currentLvl];
-    if (this.bb < cost) return; // Mindig ellenĹ‘rizzĂĽk az egyenleget!
+    if (this.bb < cost) return; // Mindig ellenőrizzük az egyenleget!
 
     this.bb -= cost;
     this.bbUpgrades[key] = currentLvl + 1;
@@ -3182,13 +3182,13 @@ class IdleBreakoutGame {
   }
 
   onBBUpgradePurchased(key, newLvl) {
-    // Ha a jĂˇtĂ©kos most Ă©rte el a Rebirthig tartĂłsan / Ă¶rĂ¶kkĂ© aktĂ­v szintet, azonnal aktivĂˇljuk/frissĂ­tsĂĽk!
+    // Ha a játékos most érte el a Rebirthig tartósan / örökké aktív szintet, azonnal aktiváljuk/frissítsük!
     if (key === 'autoClicker' && newLvl >= 1) {
       this.syncPermanentPowerUps();
       if (!this.suppressAudioAndVisuals) {
         this.renderPowerUpsHUD();
         if (newLvl === 1) {
-          this.showToast('đź¤– <strong>AUTO CLICKER FELOLDVA Ă–RĂ–KRE!</strong> VĂˇsĂˇrlĂˇs utĂˇn Ă¶rĂ¶kkĂ© aktĂ­v marad (Rebirth utĂˇn is)!', 4500);
+          this.showToast('🤖 <strong>AUTO CLICKER FELOLDVA ÖRÖKRE!</strong> Vásárlás után örökké aktív marad (Rebirth után is)!', 4500);
         }
       }
     } else if (key === 'shockwave' && (newLvl === 5 || this.isPowerUpActive('shockwave'))) {
@@ -3204,11 +3204,11 @@ class IdleBreakoutGame {
       if (!hasPerm) {
         this.spawnPiercingBall({ permanent: true, speedMult: this.getPermanentPierceSpeedMult() });
       }
-      this.activatePowerUp('piercing', 'âšˇ', 'Pierce Ball', '1 ĂˇttĂ¶rĹ‘ labda Rebirthig aktĂ­v (1x sebessĂ©g)!', { mode: 'until_rebirth' });
+      this.activatePowerUp('piercing', '⚡', 'Pierce Ball', '1 áttörő labda Rebirthig aktív (1x sebesség)!', { mode: 'until_rebirth' });
     }
   }
 
-  // --- BT Ball Ability Upgrade System (Boss TokenbĹ‘l vĂˇsĂˇrolhatĂł, Rebirth utĂˇn is megmarad!) ---
+  // --- BT Ball Ability Upgrade System (Boss Tokenből vásárolható, Rebirth után is megmarad!) ---
   getBTAbilityCatalogItem(key) {
     return BT_ABILITY_CATALOG.find(item => item.key === key) || null;
   }
@@ -3223,20 +3223,20 @@ class IdleBreakoutGame {
     const item = this.getBTAbilityCatalogItem(key);
     if (!item) return;
 
-    // Csak akkor lehet BT fejlesztĂ©st venni a labdĂˇra, ha az Ă¶sszes alap fejlesztĂ©se (Speed & Power) ki van maxolva!
+    // Csak akkor lehet BT fejlesztést venni a labdára, ha az összes alap fejlesztése (Speed & Power) ki van maxolva!
     if (!this.isBallBaseMaxed(key)) return;
 
     const currentLvl = this.btUpgrades[key] || 0;
     if (currentLvl >= item.costs.length) return; // Max szint!
 
     const cost = item.costs[currentLvl];
-    if (this.bossTokens < cost) return; // Egyenleg ellenĹ‘rzĂ©s!
+    if (this.bossTokens < cost) return; // Egyenleg ellenőrzés!
 
     this.bossTokens -= cost;
     this.btUpgrades[key] = currentLvl + 1;
 
     if (window.soundEngine) window.soundEngine.playLevelUp();
-    this.showToast(`đź‘‘ <strong>${item.icon} ${item.name}</strong> âž” <span style="color:#fde047;">Phase ${this.btUpgrades[key]} feloldva!</span>`, 3500);
+    this.showToast(`👑 <strong>${item.icon} ${item.name}</strong> ➔ <span style="color:#fde047;">Phase ${this.btUpgrades[key]} feloldva!</span>`, 3500);
     this.updateHUD();
     this.renderPowerUpUpgradesModal();
     this.renderUpgradesMenu();
@@ -3277,11 +3277,11 @@ class IdleBreakoutGame {
     if (!this.canRebirth()) return;
 
     this.rebirthCount++;
-    this.rebirthMultiplier = this.getRebirthMultiplier(); // +15% pĂ©nz / rebirth
+    this.rebirthMultiplier = this.getRebirthMultiplier(); // +15% pénz / rebirth
     this.bb += 1;
 
     // Reset run progress completely back to level 1
-    // (BB valuta, Boss Tokenek, BB/BT fejlesztĂ©sek Ă©s a megnĂ¶vekedett labdafĂ©rĹ‘hely MEGMARADNAK!)
+    // (BB valuta, Boss Tokenek, BB/BT fejlesztések és a megnövekedett labdaférőhely MEGMARADNAK!)
     this.level = 1;
     this.money = 0;
     this.balls = [];
@@ -3312,7 +3312,7 @@ class IdleBreakoutGame {
     this.clickPower = 1;
     this.screenShake = 0;
 
-    // Az Ă¶rĂ¶kĂ¶s BB fejlesztĂ©sek (pl. Auto Clicker lvl 1+) Rebirth utĂˇn is azonnal aktĂ­vak!
+    // Az örökös BB fejlesztések (pl. Auto Clicker lvl 1+) Rebirth után is azonnal aktívak!
     this.syncPermanentPowerUps();
 
     this.generateLevel(1);
@@ -3324,12 +3324,12 @@ class IdleBreakoutGame {
     this.refreshOpenModals();
     this.renderLeaderboard();
     this.renderBattlePass();
-    this.broadcastMyStatus(); // ValĂłs idejĹ± Rebirth szinkron a ranglistĂˇn
+    this.broadcastMyStatus(); // Valós idejű Rebirth szinkron a ranglistán
     if (this.cloud) {
       this.cloud.syncLeaderboardToCloud(true);
       this.cloud.saveToCloud(true);
     }
-    this.showToast(`đź”„ <strong>REBIRTH #${this.rebirthCount} SIKERES!</strong> +1 â­ BB | SzorzĂł: ${this.rebirthMultiplier.toFixed(2)}x | Max labda: ${this.getMaxBalls()}`, 5000);
+    this.showToast(`🔄 <strong>REBIRTH #${this.rebirthCount} SIKERES!</strong> +1 ⭐ BB | Szorzó: ${this.rebirthMultiplier.toFixed(2)}x | Max labda: ${this.getMaxBalls()}`, 5000);
   }
 
   // --- Impact Arena Micro-Shake & Floating Combat Texts ---
@@ -3380,7 +3380,7 @@ class IdleBreakoutGame {
       isCrit = true;
     }
 
-    // Lvl 5: Random Block Destruction â€” bĂˇrhova kattintva azonnal tĂ¶rĂ¶l vĂ©letlenszerĹ± blokkokat!
+    // Lvl 5: Random Block Destruction — bárhova kattintva azonnal töröl véletlenszerű blokkokat!
     if (clickUpgLvl >= 5 && !isHoldTick) {
       const aliveNormal = this.bricks.filter(b => b.hp > 0 && !b.isBoss);
       if (aliveNormal.length > 0) {
@@ -3395,7 +3395,7 @@ class IdleBreakoutGame {
           this.damageBrick(target, target.hp, 'click', { instantKill: true });
         }
       } else {
-        // Ha csak Boss van a pĂˇlyĂˇn, a kattintĂˇs bĂˇrhol sebzi a Bosst!
+        // Ha csak Boss van a pályán, a kattintás bárhol sebzi a Bosst!
         const boss = this.bricks.find(b => b.hp > 0 && b.isBoss);
         if (boss) {
           this.damageBrick(boss, dmg * 2, 'click');
@@ -3421,7 +3421,7 @@ class IdleBreakoutGame {
 
       if (hitAny && !this.suppressAudioAndVisuals) {
         this.visualRings.push({ x: clickX, y: clickY, radius: 8, maxRadius: areaRadius, alpha: 0.75, color: '239, 68, 68', speed: areaRadius * 3 });
-        if (isCrit) this.addFloatingText('đź’Ą LUCKY STRIKE!', clickX, clickY - 16);
+        if (isCrit) this.addFloatingText('💥 LUCKY STRIKE!', clickX, clickY - 16);
       }
     } else {
       // Base single-brick click
@@ -3429,7 +3429,7 @@ class IdleBreakoutGame {
         const b = this.bricks[i];
         if (b.hp <= 0) continue;
         if (clickX >= b.x && clickX <= b.x + b.w && clickY >= b.y && clickY <= b.y + b.h) {
-          if (isCrit) this.addFloatingText('đź’Ą LUCKY STRIKE!', clickX, clickY - 16);
+          if (isCrit) this.addFloatingText('💥 LUCKY STRIKE!', clickX, clickY - 16);
           this.damageBrick(b, dmg, 'click');
           break;
         }
@@ -3625,7 +3625,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // Multiplayer Leaderboard Heartbeat (minden 6 mp-ben frissĂ­ti a pontszĂˇmot a tĂ¶bbi jĂˇtĂ©kos felĂ©)
+    // Multiplayer Leaderboard Heartbeat (minden 6 mp-ben frissíti a pontszámot a többi játékos felé)
     if (this.pirateShopCooldown > 0) {
       this.pirateShopCooldown = Math.max(0, this.pirateShopCooldown - dt);
     }
@@ -3839,7 +3839,7 @@ class IdleBreakoutGame {
             this.showOfflineSummaryModal(summary);
           } else {
             const lvlText = gainedLevels > 0 ? ` | +${gainedLevels} szint` : '';
-            this.showToast(`âŹ±ď¸Ź <strong>OFFLINE HALADĂS (${this.formatDuration(cappedSec)}):</strong> <span style="color:#2cd64e;">+$${this.formatNumber(gainedMoney)}</span>${lvlText}`, 6500);
+            this.showToast(`⏱️ <strong>OFFLINE HALADÁS (${this.formatDuration(cappedSec)}):</strong> <span style="color:#2cd64e;">+$${this.formatNumber(gainedMoney)}</span>${lvlText}`, 6500);
           }
         }, 180);
       }
@@ -3854,23 +3854,23 @@ class IdleBreakoutGame {
     const h = Math.floor(m / 60);
     if (h < 24) {
       const remM = m % 60;
-      return remM > 0 ? `${h} Ăłra ${remM} perc` : `${h} Ăłra`;
+      return remM > 0 ? `${h} óra ${remM} perc` : `${h} óra`;
     }
     const d = Math.floor(h / 24);
     const remH = h % 24;
-    return remH > 0 ? `${d} nap ${remH} Ăłra` : `${d} nap`;
+    return remH > 0 ? `${d} nap ${remH} óra` : `${d} nap`;
   }
 
   formatLastSeenAgo(sec) {
     const s = Math.max(0, Math.floor(sec));
-    if (s < 60) return 'Ă©pp most';
+    if (s < 60) return 'épp most';
     const m = Math.floor(s / 60);
     if (m < 60) return `${m} perce`;
     const h = Math.floor(m / 60);
-    if (h < 24) return `${h} ĂłrĂˇja`;
+    if (h < 24) return `${h} órája`;
     const d = Math.floor(h / 24);
     const remH = h % 24;
-    if (d < 3 && remH > 0) return `${d} nap ${remH} ĂłrĂˇja`;
+    if (d < 3 && remH > 0) return `${d} nap ${remH} órája`;
     return `${d} napja`;
   }
 
@@ -3909,7 +3909,7 @@ class IdleBreakoutGame {
         ball.splitCooldown = Math.max(0, ball.splitCooldown - dt);
       }
 
-      // Ghostball & Symbiot szellembomba idĹ‘zĂ­tĹ‘
+      // Ghostball & Symbiot szellembomba időzítő
       if (ball.type === 'ghost' && ghostCfg) {
         ball.ghostBombTimer = (ball.ghostBombTimer || 0) + dt;
         if (ball.ghostBombTimer >= ghostCfg.cooldown) {
@@ -3927,7 +3927,7 @@ class IdleBreakoutGame {
         }
       }
 
-      // Rocket Ball & Symbiot rakĂ©takilĂ¶vĹ‘ idĹ‘zĂ­tĹ‘
+      // Rocket Ball & Symbiot rakétakilövő időzítő
       if (ball.type === 'rocket') {
         ball.rocketTimer = (ball.rocketTimer || 0) + dt;
         if (ball.rocketTimer >= rocketCooldown) {
@@ -4018,7 +4018,7 @@ class IdleBreakoutGame {
 
               const minOv = Math.min(ovL, ovR, ovT, ovB);
               if (brick.isBoss) {
-                // Boss esetĂ©n mindig 100%-ban a Bosson kĂ­vĂĽlre lĂ¶kjĂĽk a labdĂˇt, hogy soha ne ragadhasson bele!
+                // Boss esetén mindig 100%-ban a Bosson kívülre lökjük a labdát, hogy soha ne ragadhasson bele!
                 if (minOv === ovL) {
                   ball.x = Math.max(arenaLeft + ball.radius, brick.x - ball.radius - 2);
                   ball.vx = -Math.abs(ball.vx);
@@ -4033,7 +4033,7 @@ class IdleBreakoutGame {
                   ball.vy = Math.abs(ball.vy);
                 }
               } else {
-                // NormĂˇl tĂ©glĂˇknĂˇl finom kilĂ¶kĂ©s ĂˇtfedĂ©s esetĂ©n
+                // Normál tégláknál finom kilökés átfedés esetén
                 const pushCap = Math.min(minOv, ball.radius * 1.8);
                 if (minOv === ovL) {
                   ball.x = Math.max(arenaLeft + ball.radius, ball.x - pushCap);
@@ -4075,18 +4075,18 @@ class IdleBreakoutGame {
 
   handleBallBrickImpact(ball, brick) {
     if (ball.type === 'poison') {
-      // A $ Power fejlesztĂ©s CSAK az azonnali sebzĂ©sre vonatkozik (pl. lvl 23 = 23 dmg),
-      // a mĂ©reg (dmg/s + idĹ‘tartam) pedig a BT fejlesztĂ©sbĹ‘l jĂ¶n!
+      // A $ Power fejlesztés CSAK az azonnali sebzésre vonatkozik (pl. lvl 23 = 23 dmg),
+      // a méreg (dmg/s + időtartam) pedig a BT fejlesztésből jön!
       this.damageBrick(brick, ball.power, 'poison', { ball });
       if (brick.hp > 0) {
         this.applyPoisonToBrick(brick);
       }
     } else if (ball.type === 'heavy') {
-      // Heavy Ball: lassĂş, de az 1. szinttĹ‘l 20+ azonnali sebzĂ©s (nincs BT upgrade)
+      // Heavy Ball: lassú, de az 1. szinttől 20+ azonnali sebzés (nincs BT upgrade)
       this.damageBrick(brick, ball.power, 'heavy', { ball });
       this.triggerScreenShake(1.6, 4.0);
     } else if (ball.type === 'smasher') {
-      // Smasher Ball: a cĂ©lblokk mellett a legkĂ¶zelebbi 3 szomszĂ©dos blokkot is megsebzi (50% splash sebzĂ©s) + kis rezgĂ©s!
+      // Smasher Ball: a célblokk mellett a legközelebbi 3 szomszédos blokkot is megsebzi (50% splash sebzés) + kis rezgés!
       this.damageBrick(brick, ball.power, 'smasher', { ball });
       this.triggerScreenShake(3.2, 5.5);
       const cx = brick.x + brick.w / 2;
@@ -4122,18 +4122,18 @@ class IdleBreakoutGame {
       this.damageBrick(brick, ball.power, 'multiply', { ball });
       const maxTier = this.getMultiplyMaxSplitTier();
       if (!ball.isSplitChild) {
-        // FĹ‘ Multiply labda soha nem tĹ±nik el; osztĂłdĂˇs rĂ¶vid cooldownnal
+        // Fő Multiply labda soha nem tűnik el; osztódás rövid cooldownnal
         if ((ball.splitCooldown || 0) <= 0) {
           ball.splitCooldown = 1.4;
           this.spawnMultiplyChildren(ball);
         }
       } else if (!ball.hasSplit && ball.splitTier < maxTier) {
-        // Az osztĂłdott labdĂˇk a BT szinttĹ‘l fĂĽggĹ‘en osztĂłdnak tovĂˇbb (2 -> 4 -> 8 -> 16)
+        // Az osztódott labdák a BT szinttől függően osztódnak tovább (2 -> 4 -> 8 -> 16)
         ball.hasSplit = true;
         this.spawnMultiplyChildren(ball);
       }
     } else if (ball.type === 'symbiot') {
-      // SYMBIOT: Boss-zĂşzĂł (2x Boss dmg) + Heavy/Speedy + Poison + 6-blokkos AoE Smash + gyors Multiply osztĂłdĂˇs!
+      // SYMBIOT: Boss-zúzó (2x Boss dmg) + Heavy/Speedy + Poison + 6-blokkos AoE Smash + gyors Multiply osztódás!
       const directDmg = brick.isBoss ? ball.power * 2 : ball.power;
       this.damageBrick(brick, directDmg, 'symbiot', { ball });
       if (!ball.isSplitChild) this.triggerScreenShake(2.8, 5.5);
@@ -4176,7 +4176,7 @@ class IdleBreakoutGame {
         this.spawnMultiplyChildren(ball);
       }
     } else if (ball.type === 'coin') {
-      // COIN BALL: mindig pontosan 1 sebzĂ©s + pĂ©nz ĂĽtkĂ¶zĂ©senkĂ©nt (egyetlen kĂ¶zĂ¶s felugrĂł pĂ©nz szĂ¶veggel) + maxolĂˇs utĂˇn BT/BB bĂˇnyĂˇszat!
+      // COIN BALL: mindig pontosan 1 sebzés + pénz ütközésenként (egyetlen közös felugró pénz szöveggel) + maxolás után BT/BB bányászat!
       let coinBonus = this.getCoinBallRewardPerHit() * this.rebirthMultiplier;
       if (this.isPowerUpActive('2x_money')) {
         coinBonus *= 2;
@@ -4197,7 +4197,7 @@ class IdleBreakoutGame {
           this.bossTokens += 1;
           coinWalletChanged = true;
           if (!silent) {
-            this.addFloatingText('+1 đź‘‘ BT (COIN)!', fxX, fxY - 14, '#fbbf24');
+            this.addFloatingText('+1 👑 BT (COIN)!', fxX, fxY - 14, '#fbbf24');
             if (window.soundEngine) window.soundEngine.playCoin();
           }
         }
@@ -4206,7 +4206,7 @@ class IdleBreakoutGame {
           this.bb += 1;
           coinWalletChanged = true;
           if (!silent) {
-            this.addFloatingText('+1 â­ BB (COIN)!', fxX, fxY - 28, '#fde047');
+            this.addFloatingText('+1 ⭐ BB (COIN)!', fxX, fxY - 28, '#fde047');
             if (window.soundEngine) window.soundEngine.playLevelUp();
           }
         }
@@ -4368,8 +4368,8 @@ class IdleBreakoutGame {
     ctx.fillStyle = '#000000';
     ctx.font = 'bold 26px "VT323", "Courier New", Courier, monospace';
     const titleTxt = b.isGoldBoss
-      ? `âś¨đź‘‘ GOLD BOSS #${bossNum} (2x PĂ‰NZ!) đź‘‘âś¨`
-      : `đź‘‘ BOSS #${bossNum}  â€˘  SZINT ${this.level}`;
+      ? `✨👑 GOLD BOSS #${bossNum} (2x PÉNZ!) 👑✨`
+      : `👑 BOSS #${bossNum}  •  SZINT ${this.level}`;
     ctx.fillText(titleTxt, x + w / 2 + 2, y + h * 0.27 + 2);
 
     ctx.fillStyle = b.isGoldBoss ? '#ffffff' : '#fde047';
@@ -4404,12 +4404,12 @@ class IdleBreakoutGame {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(`${Math.ceil(hpRatio * 100)}%`, x + w / 2, barY + barH / 2 + 1);
 
-    // Poison stack badge on Boss (Boss blokkon a mĂ©reg stackelĹ‘dik!)
+    // Poison stack badge on Boss (Boss blokkon a méreg stackelődik!)
     if (b.poisonStacks && b.poisonStacks.length > 0) {
       const totalDps = b.poisonStacks.reduce((sum, st) => sum + (st.dps || 0), 0);
       ctx.font = 'bold 16px "VT323", "Courier New", Courier, monospace';
       ctx.fillStyle = '#86efac';
-      ctx.fillText(`â ď¸Ź MĂ‰REG x${b.poisonStacks.length} (-${Math.round(totalDps)}/s)`, x + w / 2, y + h * 0.87);
+      ctx.fillText(`☠️ MÉREG x${b.poisonStacks.length} (-${Math.round(totalDps)}/s)`, x + w / 2, y + h * 0.87);
     }
 
     ctx.restore();
@@ -4487,7 +4487,7 @@ class IdleBreakoutGame {
           this.ctx.fillStyle = this.getBlockColor(b.hp);
           this.ctx.fillRect(b.x, b.y, b.w, b.h);
 
-          // Finom retro 3D fĂ©nyĂ©l Ă©s alsĂł ĂˇrnyĂ©k a tĂ©glĂˇkon
+          // Finom retro 3D fényél és alsó árnyék a téglákon
           this.ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
           this.ctx.fillRect(b.x + 2, b.y + 2, b.w - 4, 3);
           this.ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
@@ -4499,7 +4499,7 @@ class IdleBreakoutGame {
           this.ctx.fillRect(b.x, b.y, b.w, b.h);
         }
 
-        // Poison subtle top tint (normĂˇl blokkon max 1 mĂ©reg)
+        // Poison subtle top tint (normál blokkon max 1 méreg)
         if (b.poison) {
           this.ctx.fillStyle = b.poison.infinite ? 'rgba(16, 185, 129, 0.6)' : 'rgba(34, 197, 94, 0.45)';
           this.ctx.fillRect(b.x + 2, b.y + 2, b.w - 4, 5);
@@ -4519,7 +4519,7 @@ class IdleBreakoutGame {
         const hpNum = Math.ceil(b.hp);
         const hpStr = hpNum >= 1000 ? this.formatNumber(hpNum) : hpNum.toString();
         if (b.poison) {
-          // Ha mĂ©rgezett a blokk: HP feljebb, alatta jĂłl olvashatĂł "x dmg/s" jelzĂ©s!
+          // Ha mérgezett a blokk: HP feljebb, alatta jól olvasható "x dmg/s" jelzés!
           this.ctx.font = `bold ${hpStr.length >= 4 ? 13 : 15}px "VT323", "Courier New", Courier, monospace`;
           this.ctx.fillStyle = b.isGoldBrick ? '#451a03' : '#000000';
           this.ctx.fillText(hpStr, b.x + b.w / 2, b.y + b.h * 0.38);
@@ -4534,7 +4534,7 @@ class IdleBreakoutGame {
           this.ctx.fillText(hpStr, b.x + b.w / 2, b.y + b.h / 2);
         }
         if (b.specialType) {
-          const spBadge = b.specialType === 'armored' ? 'đź›ˇď¸Ź' : (b.specialType === 'regen' ? 'âśš' : 'đź’Ł');
+          const spBadge = b.specialType === 'armored' ? '🛡️' : (b.specialType === 'regen' ? '✚' : '💣');
           this.ctx.font = 'bold 10px sans-serif';
           this.ctx.fillStyle = b.specialType === 'regen' ? '#065f46' : '#111827';
           this.ctx.fillText(spBadge, b.x + b.w - 8, b.y + 8);
@@ -4568,7 +4568,7 @@ class IdleBreakoutGame {
 
       this.ctx.font = 'bold 15px "VT323", "Courier New", Courier, monospace';
       this.ctx.fillStyle = '#0369a1';
-      this.ctx.fillText('đź‘»', bomb.x, bomb.y + 1);
+      this.ctx.fillText('👻', bomb.x, bomb.y + 1);
       this.ctx.restore();
     }
 
@@ -4581,7 +4581,7 @@ class IdleBreakoutGame {
       this.ctx.restore();
     }
 
-    // 3.55 Brick Destruction Debris (A labda skinjĂ©nek szĂ­nĂ©vel megegyezĹ‘ robbanĂˇsi animĂˇciĂł + Breaking Effekt)
+    // 3.55 Brick Destruction Debris (A labda skinjének színével megegyező robbanási animáció + Breaking Effekt)
     for (const p of this.debrisParticles) {
       this.ctx.save();
       const alpha = Math.max(0, p.life / p.maxLife);
@@ -4699,7 +4699,7 @@ class IdleBreakoutGame {
         if (ball.type === 'ghost') this.ctx.globalAlpha = 0.82;
         this.drawCosmeticSkinBody(this.ctx, ball, activeEquip.skinId);
       } else if (ball.type === 'symbiot') {
-        // SYMBIOT BALL: Obsidian mag + izzĂł bĂ­bor/lila szimbiĂłta indĂˇk
+        // SYMBIOT BALL: Obsidian mag + izzó bíbor/lila szimbióta indák
         const rot = this.animTime * 4.5;
         this.ctx.beginPath();
         this.ctx.arc(ball.x, ball.y, ball.radius + 3.5, 0, Math.PI * 2);
@@ -4915,7 +4915,7 @@ class IdleBreakoutGame {
     const moneyDisplay = document.getElementById('hud-money-text');
     if (moneyDisplay) moneyDisplay.textContent = formattedMoney;
 
-    // Folyamatos Ă©lĹ‘ pĂ©nzkijelzĂ©s mindkĂ©t shopban is!
+    // Folyamatos élő pénzkijelzés mindkét shopban is!
     const upgMoney = document.getElementById('upg-modal-money');
     if (upgMoney) upgMoney.textContent = formattedMoney;
     const bbMoney = document.getElementById('bb-modal-money');
@@ -4967,18 +4967,18 @@ class IdleBreakoutGame {
       if (this.canRebirth()) {
         rebirthBtn.classList.remove('locked');
         rebirthBtn.textContent = `REBIRTH (LVL ${reqLvl}+)`;
-        rebirthBtn.title = `ElĂ©rted a(z) ${reqLvl}. szintet! BĂˇrmikor ĂşjjĂˇszĂĽlethetsz!`;
+        rebirthBtn.title = `Elérted a(z) ${reqLvl}. szintet! Bármikor újjászülethetsz!`;
       } else {
         rebirthBtn.classList.add('locked');
         rebirthBtn.textContent = `REBIRTH (LVL ${reqLvl})`;
-        rebirthBtn.title = `Kattints a kĂ¶vetkezĹ‘ Rebirth jutalmainak megtekintĂ©sĂ©hez (feloldĂˇs: LVL ${reqLvl})!`;
+        rebirthBtn.title = `Kattints a következő Rebirth jutalmainak megtekintéséhez (feloldás: LVL ${reqLvl})!`;
       }
     }
 
     document.title = `LVL ${this.level} | $${this.formatNumber(Math.floor(this.money))} - Idle Block Breaker 2.0`;
   }
 
-  // --- Boss Token Exchange (5 Boss Token âž” +1 BB) ---
+  // --- Boss Token Exchange (5 Boss Token ➔ +1 BB) ---
   updateBossTokenExchangeUI() {
     const canExchange = this.bossTokens >= this.BOSS_TOKEN_COST;
 
@@ -5003,7 +5003,7 @@ class IdleBreakoutGame {
     this.bb += 1;
 
     if (window.soundEngine) window.soundEngine.playLevelUp();
-    this.showToast(`đź‘‘ <strong>${this.BOSS_TOKEN_COST} Boss Token bevĂˇltva âž” <span style="color:#fde047;">+1 BB!</span></strong>`, 3000);
+    this.showToast(`👑 <strong>${this.BOSS_TOKEN_COST} Boss Token beváltva ➔ <span style="color:#fde047;">+1 BB!</span></strong>`, 3000);
     this.updateHUD();
     this.refreshOpenModals();
     this.save();
@@ -5099,12 +5099,12 @@ class IdleBreakoutGame {
       if (this.isPirateShopActive()) {
         discBanner.style.display = 'block';
         discBanner.className = 'discount-banner pirate-active';
-        discBanner.textContent = 'đźŹ´â€Ťâ ď¸Ź PIRATE SHOP AKTĂŤV: MINDEN INGYENES!';
+        discBanner.textContent = '🏴‍☠️ PIRATE SHOP AKTÍV: MINDEN INGYENES!';
       } else if (this.isPowerUpActive('discount')) {
         const pct = this.activePowerUps['discount'].extra?.discountPct ?? 0;
         discBanner.style.display = 'block';
         discBanner.className = 'discount-banner';
-        discBanner.textContent = `đźŹ·ď¸Ź KEDVEZMĂ‰NY AKTĂŤV: -${pct}%`;
+        discBanner.textContent = `🏷️ KEDVEZMÉNY AKTÍV: -${pct}%`;
       } else {
         discBanner.style.display = 'none';
       }
@@ -5169,11 +5169,11 @@ class IdleBreakoutGame {
         const reqLabel = isCoinBall ? 'Speed+Coin' : 'Speed+Power';
         const bottomLabel = btIsMax
           ? 'MAX'
-          : (!baseMaxed ? `đź”’ MAX ${reqLabel} (${btCost} BT)` : `${btCost} BT`);
+          : (!baseMaxed ? `🔒 MAX ${reqLabel} (${btCost} BT)` : `${btCost} BT`);
         btBtnHtml = `
           <div id="wrap-upg-bt-${key}" class="ball-bt-wrap">
             <button class="ball-bt-btn ${btCls}" id="btn-upg-bt-${key}" ${(!canBuyBT || btIsMax) ? 'disabled' : ''}>
-              <div class="btn-top-info">đź‘‘ Ability ${btLvl}/${btMax}</div>
+              <div class="btn-top-info">👑 Ability ${btLvl}/${btMax}</div>
               <div class="btn-cost-bottom" style="font-size:${!baseMaxed && !btIsMax ? '12px' : '15px'};">${bottomLabel}</div>
             </button>
           </div>
@@ -5182,7 +5182,7 @@ class IdleBreakoutGame {
 
       const coinThresholds = isCoinBall ? this.getCoinBallTokenThresholds() : null;
       const coinDescExtra = coinThresholds
-        ? ` â€˘ đź‘‘ ${this.coinBtHitCounter || 0}/${coinThresholds.btHits} | â­ ${this.coinBbHitCounter || 0}/${coinThresholds.bbHits}`
+        ? ` • 👑 ${this.coinBtHitCounter || 0}/${coinThresholds.btHits} | ⭐ ${this.coinBbHitCounter || 0}/${coinThresholds.bbHits}`
         : '';
 
       col.innerHTML = `
@@ -5196,14 +5196,14 @@ class IdleBreakoutGame {
             <div class="ball-dot ball-icon-${key}"></div>
           </div>
 
-          <div class="ball-stat-chart" aria-label="${b.name} statisztikĂˇk">
+          <div class="ball-stat-chart" aria-label="${b.name} statisztikák">
             <div class="stat-col-item">
               <div class="stat-col-val">${displaySpdPct}%</div>
               <div class="stat-col-track">
                 ${!spdMaxed ? `<div class="stat-col-preview speed-preview" style="height: ${spdNextPct}%;"></div>` : ''}
                 <div class="stat-col-fill speed-fill" style="height: ${spdPct}%;"></div>
               </div>
-              <div class="stat-col-label">âšˇ SEB.</div>
+              <div class="stat-col-label">⚡ SEB.</div>
               <div class="stat-col-gain">${spdMaxed ? 'MAX' : `+${displaySpdStep}%`}</div>
             </div>
             <div class="stat-col-item">
@@ -5212,7 +5212,7 @@ class IdleBreakoutGame {
                 ${!pwrMaxed ? `<div class="stat-col-preview ${isCoinBall ? 'coin-preview' : 'power-preview'}" style="height: ${pwrNextPct}%;"></div>` : ''}
                 <div class="stat-col-fill ${isCoinBall ? 'coin-fill' : 'power-fill'}" style="height: ${pwrPct}%;"></div>
               </div>
-              <div class="stat-col-label">${isCoinBall ? 'đźŞ™ PĂ‰NZ/ĂśT' : 'đź’Ą SEBZĂ‰S'}</div>
+              <div class="stat-col-label">${isCoinBall ? '🪙 PÉNZ/ÜT' : '💥 SEBZÉS'}</div>
               <div class="stat-col-gain">${pwrMaxed ? 'MAX' : (isCoinBall ? '+$1' : '+' + displayPwrStepPct + '%')}</div>
             </div>
           </div>
@@ -5226,7 +5226,7 @@ class IdleBreakoutGame {
             </button>
 
             <button class="ball-upgrade-btn ${pwrClass}" id="btn-upg-pwr-${key}" ${pwrMaxed ? 'disabled' : ''}>
-              <div class="btn-top-info">${pwrMaxed ? (isCoinBall ? `Coin MAX ($${b.maxPowerLevel}/ĂĽt)` : `Power MAX (${b.maxPowerLevel})`) : (isCoinBall ? `Coin ${b.powerLevel}/${b.maxPowerLevel} (+$1/ĂĽt)` : `Power ${b.powerLevel}/${b.maxPowerLevel} (+${displayPwrStepPct}%)`)}</div>
+              <div class="btn-top-info">${pwrMaxed ? (isCoinBall ? `Coin MAX ($${b.maxPowerLevel}/üt)` : `Power MAX (${b.maxPowerLevel})`) : (isCoinBall ? `Coin ${b.powerLevel}/${b.maxPowerLevel} (+$1/üt)` : `Power ${b.powerLevel}/${b.maxPowerLevel} (+${displayPwrStepPct}%)`)}</div>
               <div class="btn-cost-bottom">${pwrMaxed ? 'MAX' : (pirateActive ? 'FREE!' : '$' + this.formatNumber(pwrCost))}</div>
             </button>
           </div>
@@ -5247,8 +5247,8 @@ class IdleBreakoutGame {
         const btLvl = this.btUpgrades[key] || 0;
         const lockNote = (!baseMaxed && btLvl < btItem.costs.length)
           ? (isCoinBall
-              ? 'đź”’ ElĹ‘szĂ¶r maxold ki a labda Speed Ă©s Coin/ĂĽtkĂ¶zĂ©s fejlesztĂ©seit!'
-              : 'đź”’ ElĹ‘szĂ¶r maxold ki a labda Speed Ă©s Power fejlesztĂ©seit!')
+              ? '🔒 Először maxold ki a labda Speed és Coin/ütközés fejlesztéseit!'
+              : '🔒 Először maxold ki a labda Speed és Power fejlesztéseit!')
           : null;
         if (btWrap) {
           btWrap.addEventListener('mouseenter', (e) => this.showBBPhaseTooltip(btItem, btLvl, e, 'BT', btItem.costs, lockNote));
@@ -5285,10 +5285,10 @@ class IdleBreakoutGame {
           <div class="ball-card-head">
             <div class="ball-title-label">
               <span class="ball-count-badge" style="color: #b45309;">PIERCE LVL 5 BONUS</span>
-              <span class="ball-card-name">âšˇ PIERCE SPEED</span>
-              <span class="ball-card-desc">KĂĽlĂ¶n ĂˇttĂ¶rĹ‘ sebessĂ©g</span>
+              <span class="ball-card-name">⚡ PIERCE SPEED</span>
+              <span class="ball-card-desc">Külön áttörő sebesség</span>
             </div>
-            <div style="font-size: 20px;">âšˇ</div>
+            <div style="font-size: 20px;">⚡</div>
           </div>
 
           <div class="ball-stat-chart single-col">
@@ -5298,7 +5298,7 @@ class IdleBreakoutGame {
                 ${!pierceMaxed ? `<div class="stat-col-preview speed-preview" style="height: ${pNextPct}%;"></div>` : ''}
                 <div class="stat-col-fill speed-fill" style="height: ${pPct}%;"></div>
               </div>
-              <div class="stat-col-label">âšˇ ĂTTĂ–RĹ</div>
+              <div class="stat-col-label">⚡ ÁTTÖRŐ</div>
               <div class="stat-col-gain">${pierceMaxed ? 'MAX' : '+0.5x'}</div>
             </div>
           </div>
@@ -5311,7 +5311,7 @@ class IdleBreakoutGame {
           </button>
         </div>
       `;
-      builtCards.push({ label: 'âšˇ PIERCE SPEED', el: pierceCol });
+      builtCards.push({ label: '⚡ PIERCE SPEED', el: pierceCol });
       if (!pierceMaxed) pierceCol.querySelector('#btn-upg-pierce-spd').addEventListener('click', () => this.upgradePierceSpeed());
     }
 
@@ -5334,9 +5334,9 @@ class IdleBreakoutGame {
           <div class="ball-title-label">
             <span class="ball-count-badge">MANUAL</span>
             <span class="ball-card-name">CLICK POWER</span>
-            <span class="ball-card-desc">KattintĂˇs sebzĂ©se</span>
+            <span class="ball-card-desc">Kattintás sebzése</span>
           </div>
-          <div style="font-size: 20px;">đź‘†</div>
+          <div style="font-size: 20px;">👆</div>
         </div>
 
         <div class="ball-stat-chart single-col">
@@ -5346,7 +5346,7 @@ class IdleBreakoutGame {
               ${!clickMaxed ? `<div class="stat-col-preview power-preview" style="height: ${clickNextPct}%;"></div>` : ''}
               <div class="stat-col-fill power-fill" style="height: ${clickPct}%;"></div>
             </div>
-            <div class="stat-col-label">đź‘† SEBZĂ‰S</div>
+            <div class="stat-col-label">👆 SEBZÉS</div>
             <div class="stat-col-gain">${clickMaxed ? 'MAX' : '+100%'}</div>
           </div>
         </div>
@@ -5381,7 +5381,7 @@ class IdleBreakoutGame {
       const current = builtCards[this.activeUpgradeCardIndex];
       container.appendChild(current.el);
       if (mobileNav) mobileNav.style.display = 'flex';
-      if (indicatorEl) indicatorEl.textContent = `${this.activeUpgradeCardIndex + 1} / ${builtCards.length} â€˘ ${current.label}`;
+      if (indicatorEl) indicatorEl.textContent = `${this.activeUpgradeCardIndex + 1} / ${builtCards.length} • ${current.label}`;
       const disableNav = builtCards.length <= 1;
       if (prevBtn) prevBtn.disabled = disableNav;
       if (nextBtn) nextBtn.disabled = disableNav;
@@ -5401,7 +5401,7 @@ class IdleBreakoutGame {
     tooltip.innerHTML = `
       <div class="bb-phase-tooltip-header">
         <div class="bb-phase-tooltip-title">${titleHtml}</div>
-        <button class="tooltip-close-x" id="btn-close-tooltip" type="button" aria-label="BezĂˇrĂˇs">âś•</button>
+        <button class="tooltip-close-x" id="btn-close-tooltip" type="button" aria-label="Bezárás">✕</button>
       </div>
       ${bodyHtml}
     `;
@@ -5431,7 +5431,7 @@ class IdleBreakoutGame {
       const isUnlocked = curLvl >= phaseNum;
       const isNext = curLvl + 1 === phaseNum;
       const cls = isUnlocked ? 'unlocked' : (isNext ? 'next-phase' : '');
-      const prefix = isUnlocked ? 'âś… ' : (isNext ? 'âž” ' : 'đź”’ ');
+      const prefix = isUnlocked ? '✅ ' : (isNext ? '➔ ' : '🔒 ');
 
       bodyHtml += `
         <div class="bb-phase-row ${cls}">
@@ -5440,34 +5440,34 @@ class IdleBreakoutGame {
       `;
     }
 
-    this.renderTooltipBox(`${item.icon} ${item.name} â€“ Ă–sszes FĂˇzis`, bodyHtml, mouseEvent);
+    this.renderTooltipBox(`${item.icon} ${item.name} – Összes Fázis`, bodyHtml, mouseEvent);
   }
 
   showCurrencyTooltip(kind, mouseEvent) {
     this.activeTooltipKind = null;
     const infos = {
       money: {
-        title: 'đź’µ PĂ©nz ($)',
+        title: '💵 Pénz ($)',
         body: `
-          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> A jĂˇtĂ©k alap fizetĹ‘eszkĂ¶ze.</div>
-          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhetĹ‘?</strong> Blokkok Ă©s Bossok sebzĂ©sĂ©vel/kiĂĽtĂ©sĂ©vel, valamint kerek coinok begyĹ±jtĂ©sĂ©vel.</div>
-          <div class="bb-phase-row"><strong>Mire jĂł?</strong> Ăšj labdĂˇk vĂˇsĂˇrlĂˇsĂˇra felĂĽl, illetve a labdĂˇk (Speed, Power) Ă©s a Click Power fejlesztĂ©sĂ©re az <strong>UPGRADES</strong> menĂĽben.</div>
+          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> A játék alap fizetőeszköze.</div>
+          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Blokkok és Bossok sebzésével/kiütésével, valamint kerek coinok begyűjtésével.</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> Új labdák vásárlására felül, illetve a labdák (Speed, Power) és a Click Power fejlesztésére az <strong>UPGRADES</strong> menüben.</div>
         `
       },
       bb: {
-        title: 'â­ Breakout Badge (BB)',
+        title: '⭐ Breakout Badge (BB)',
         body: `
-          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Ritka, <strong>Rebirth utĂˇn is megmaradĂł</strong> prĂ©mium valuta.</div>
-          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhetĹ‘?</strong> Rebirth-tel (+1 BB), 5 Boss Token bevĂˇltĂˇsĂˇval (5 BT âž” 1 BB), vagy Lvl 5 Quick Time Money coinokkal.</div>
-          <div class="bb-phase-row"><strong>Mire jĂł?</strong> TartĂłs kattintĂˇs- Ă©s power-up fejlesztĂ©sekre a <strong>âšˇ POWERUP UPGRADES</strong> menĂĽben (1, 3, 5, 7, 10 BB).</div>
+          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Ritka, <strong>Rebirth után is megmaradó</strong> prémium valuta.</div>
+          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Rebirth-tel (+1 BB), 5 Boss Token beváltásával (5 BT ➔ 1 BB), vagy Lvl 5 Quick Time Money coinokkal.</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> Tartós kattintás- és power-up fejlesztésekre a <strong>⚡ POWERUP UPGRADES</strong> menüben (1, 3, 5, 7, 10 BB).</div>
         `
       },
       bt: {
-        title: 'đź‘‘ Boss Token (BT)',
+        title: '👑 Boss Token (BT)',
         body: `
-          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> KĂĽlĂ¶nleges Boss valuta, amely <strong>Rebirth utĂˇn is megmarad</strong>!</div>
-          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhetĹ‘?</strong> Minden Boss blokk legyĹ‘zĂ©se utĂˇn automatikusan kapsz <strong>+1 BT</strong>-t.</div>
-          <div class="bb-phase-row"><strong>Mire jĂł?</strong> BevĂˇlthatĂł BB-re (<strong>5 BT âž” 1 BB</strong>), illetve kimaxolt labdĂˇk (Poison, Ghost, Multiply, Rocket) kĂĽlĂ¶nleges kĂ©pessĂ©geinek fejlesztĂ©sĂ©re az <strong>UPGRADES</strong> menĂĽben!</div>
+          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Különleges Boss valuta, amely <strong>Rebirth után is megmarad</strong>!</div>
+          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Minden Boss blokk legyőzése után automatikusan kapsz <strong>+1 BT</strong>-t.</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
         `
       }
     };
@@ -5486,7 +5486,7 @@ class IdleBreakoutGame {
     if (now >= targetStart && now <= targetEnd) {
       return {
         finished: true,
-        timerStr: 'đźŽ„ DEC. 24. â€” MA VAN A SORSOLĂS!'
+        timerStr: '🎄 DEC. 24. — MA VAN A SORSOLÁS!'
       };
     }
     if (now > targetEnd) {
@@ -5498,7 +5498,7 @@ class IdleBreakoutGame {
     if (!Number.isFinite(diffMs) || diffMs <= 0) {
       return {
         finished: true,
-        timerStr: 'đźŽ„ DEC. 24. â€” ESEMĂ‰NY LEJĂRT (KĂ–VETKEZĹ SZEZON HAMAROSAN)'
+        timerStr: '🎄 DEC. 24. — ESEMÉNY LEJÁRT (KÖVETKEZŐ SZEZON HAMAROSAN)'
       };
     }
 
@@ -5544,15 +5544,15 @@ class IdleBreakoutGame {
     const info = this.getDec24CountdownInfo();
     const bodyHtml = `
       <div class="bb-phase-row next-phase" style="text-align:center; padding:6px;">
-        âŹł <strong>VisszaszĂˇmlĂˇlĂł Dec. 24-ig:</strong><br>
+        ⏳ <strong>Visszaszámláló Dec. 24-ig:</strong><br>
         <strong class="dec24-countdown-text" style="font-size:18px; color:#ffffff;">${info.timerStr}</strong>
       </div>
       <div class="bb-phase-row unlocked" style="margin-top:4px; line-height:1.3;">
-        đźŹ† <strong>A Leaderboard TOP 1</strong> jĂˇtĂ©kosa December 24-Ă©n <strong>INGYEN</strong> megkapja a <strong>PrĂ©mium Breaker Pass-t</strong>!
+        🏆 <strong>A Leaderboard TOP 1</strong> játékosa December 24-én <strong>INGYEN</strong> megkapja a <strong>Prémium Breaker Pass-t</strong>!
       </div>
     `;
     this.activeTooltipKind = sourceId;
-    this.renderTooltipBox('đźŽ„ DECEMBER 24. ESEMĂ‰NY', bodyHtml, mouseEvent);
+    this.renderTooltipBox('🎄 DECEMBER 24. ESEMÉNY', bodyHtml, mouseEvent);
   }
 
   positionBBPhaseTooltip(mouseEvent) {
@@ -5565,8 +5565,8 @@ class IdleBreakoutGame {
 
     let x, y;
     if (isCompactMobile) {
-      // Telefonon fektetve mindig a kattintott oldallal ELLENTĂ‰TES szĂ©lre helyezzĂĽk,
-      // hogy ne takarja ki a kĂ©pernyĹ‘ kĂ¶zepĂ©t Ă©s kĂ©nyelmesen bezĂˇrhatĂł legyen az X-szel!
+      // Telefonon fektetve mindig a kattintott oldallal ELLENTÉTES szélre helyezzük,
+      // hogy ne takarja ki a képernyő közepét és kényelmesen bezárható legyen az X-szel!
       const clickOnLeft = (mouseEvent.clientX || 0) < window.innerWidth / 2;
       x = clickOnLeft ? (window.innerWidth - tipRect.width - pad) : pad;
       y = Math.max(pad, Math.min(window.innerHeight - tipRect.height - pad, 46));
@@ -5675,21 +5675,21 @@ class IdleBreakoutGame {
 
           const currentDesc = curLvl === 0
             ? item.baseDesc
-            : `<strong>AktuĂˇlis (Phase ${curLvl}):</strong> ${item.levels[curLvl - 1]}`;
+            : `<strong>Aktuális (Phase ${curLvl}):</strong> ${item.levels[curLvl - 1]}`;
 
           const nextHtml = isMax
-            ? `<div class="bb-card-next" style="border-left-color:#2cd64e;">âś… MaximĂˇlis szint elĂ©rve!</div>`
-            : `<div class="bb-card-next"><strong>KĂ¶vetkezĹ‘ (Phase ${curLvl + 1}):</strong> ${item.levels[curLvl]}</div>`;
+            ? `<div class="bb-card-next" style="border-left-color:#2cd64e;">✅ Maximális szint elérve!</div>`
+            : `<div class="bb-card-next"><strong>Következő (Phase ${curLvl + 1}):</strong> ${item.levels[curLvl]}</div>`;
 
           const phasesMiniHtml = item.levels.map((txt, idx) => {
             const unlocked = curLvl >= (idx + 1);
-            return `<div>${unlocked ? 'âś…' : 'â€˘'} <strong>P${idx + 1}:</strong> ${txt}</div>`;
+            return `<div>${unlocked ? '✅' : '•'} <strong>P${idx + 1}:</strong> ${txt}</div>`;
           }).join('');
 
           const btnClass = isMax
             ? 'bb-buy-btn maxed-btn'
             : (canAfford ? 'bb-buy-btn affordable' : 'bb-buy-btn');
-          const btnText = isMax ? 'MAX SZINT' : `FEJLESZTĂ‰S (${cost} BB)`;
+          const btnText = isMax ? 'MAX SZINT' : `FEJLESZTÉS (${cost} BB)`;
 
           card.innerHTML = `
             <div class="bb-card-main-col">
@@ -5736,7 +5736,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // ElkĂĽlĂ¶nĂ­tett rĂ©sz: Fix & Nem FejleszthetĹ‘ Power-upok ĂştmutatĂłja
+    // Elkülönített rész: Fix & Nem Fejleszthető Power-upok útmutatója
     const nonUpgGrid = document.getElementById('bb-nonupgradable-grid');
     if (nonUpgGrid) {
       nonUpgGrid.innerHTML = '';
@@ -5756,8 +5756,8 @@ class IdleBreakoutGame {
           const isLockedGold = item.key === 'gold_level' && this.rebirthCount <= 15;
           const isPerm = item.category === 'perm';
           const catBadge = isPerm
-            ? '<div class="bb-fixed-cat-tag is-perm">đź”’ FIX POWER-UP</div>'
-            : '<div class="bb-fixed-cat-tag is-drop">đźŽ˛ ESĂ‰SSEL</div>';
+            ? '<div class="bb-fixed-cat-tag is-perm">🔒 FIX POWER-UP</div>'
+            : '<div class="bb-fixed-cat-tag is-drop">🎲 ESÉSSEL</div>';
 
           card.innerHTML = `
             <div class="bb-card-main-col">
@@ -5782,7 +5782,7 @@ class IdleBreakoutGame {
       const idx = isFixedTab ? this.activeFixedCardIndex : this.activeBBCardIndex;
       const curItem = isFixedTab ? FIXED_POWERUPS_GUIDE[idx] : BB_UPGRADE_CATALOG[idx];
       if (mobileNav) mobileNav.style.display = 'flex';
-      if (indEl && curItem) indEl.textContent = `${idx + 1} / ${total} â€˘ ${curItem.icon} ${curItem.name}`;
+      if (indEl && curItem) indEl.textContent = `${idx + 1} / ${total} • ${curItem.icon} ${curItem.name}`;
       if (prevBtn) prevBtn.disabled = total <= 1;
       if (nextBtn) nextBtn.disabled = total <= 1;
     } else if (mobileNav) {
@@ -5955,7 +5955,7 @@ class IdleBreakoutGame {
       }, { passive: true });
     }
 
-    // Boss Token Exchange Buttons (10 Boss Token âž” +1 BB)
+    // Boss Token Exchange Buttons (10 Boss Token ➔ +1 BB)
     for (const btnId of ['btn-exchange-tokens-upg', 'btn-exchange-tokens-bb']) {
       const exBtn = document.getElementById(btnId);
       if (exBtn) {
@@ -5963,7 +5963,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // Currency Hover / Tap Tooltips ($, BB, BT â€“ mi az Ă©s mire jĂł!)
+    // Currency Hover / Tap Tooltips ($, BB, BT – mi az és mire jó!)
     document.querySelectorAll('[data-currency-tip]').forEach((el) => {
       const kind = el.getAttribute('data-currency-tip');
       el.addEventListener('mouseenter', (e) => this.showCurrencyTooltip(kind, e));
@@ -6004,15 +6004,15 @@ class IdleBreakoutGame {
         document.getElementById('rebirth-current-mult').textContent = curMult.toFixed(2) + 'x';
         document.getElementById('rebirth-next-mult').textContent = nextMult.toFixed(2) + 'x';
         const multStepEl = document.getElementById('rebirth-mult-step');
-        if (multStepEl) multStepEl.textContent = `(+${stepPct}% pĂ©nz!)`;
+        if (multStepEl) multStepEl.textContent = `(+${stepPct}% pénz!)`;
 
         const curSlots = this.getMaxBalls(this.rebirthCount);
         const nextSlots = this.getMaxBalls(this.rebirthCount + 1);
         const slotsEl = document.getElementById('rebirth-slots-info');
         if (slotsEl) {
           slotsEl.textContent = nextSlots > curSlots
-            ? `${curSlots} âž” ${nextSlots} (+${nextSlots - curSlots} hely)`
-            : `${curSlots} db (vĂˇltozatlan)`;
+            ? `${curSlots} ➔ ${nextSlots} (+${nextSlots - curSlots} hely)`
+            : `${curSlots} db (változatlan)`;
         }
 
         const curChanceNum = this.getPowerUpDropChancePercent(this.rebirthCount);
@@ -6020,8 +6020,8 @@ class IdleBreakoutGame {
         const chanceEl = document.getElementById('rebirth-chance-info');
         if (chanceEl) {
           chanceEl.textContent = nextChanceNum > curChanceNum + 0.0001
-            ? `${curChanceNum.toFixed(3)}% âž” ${nextChanceNum.toFixed(3)}%`
-            : `${curChanceNum.toFixed(3)}% (max elĂ©rve)`;
+            ? `${curChanceNum.toFixed(3)}% ➔ ${nextChanceNum.toFixed(3)}%`
+            : `${curChanceNum.toFixed(3)}% (max elérve)`;
         }
 
         const curCrit = Math.min(100, 5 + this.rebirthCount);
@@ -6029,8 +6029,8 @@ class IdleBreakoutGame {
         const critEl = document.getElementById('rebirth-crit-info');
         if (critEl) {
           critEl.textContent = nextCrit > curCrit
-            ? `${curCrit}% âž” ${nextCrit}%`
-            : `${curCrit}% (max elĂ©rve)`;
+            ? `${curCrit}% ➔ ${nextCrit}%`
+            : `${curCrit}% (max elérve)`;
         }
 
         const bannerEl = document.getElementById('rebirth-status-banner');
@@ -6038,35 +6038,35 @@ class IdleBreakoutGame {
           bannerEl.classList.toggle('ready', canDo);
           bannerEl.classList.toggle('locked', !canDo);
           if (canDo) {
-            bannerEl.textContent = `âś… KĂ©szen Ăˇllsz! ElĂ©rted a(z) ${reqLvl}. szintet.`;
+            bannerEl.textContent = `✅ Készen állsz! Elérted a(z) ${reqLvl}. szintet.`;
           } else {
             const missing = Math.max(0, reqLvl - this.level);
-            bannerEl.textContent = `đź”’ MĂ©g zĂˇrolva: min. ${reqLvl}. szint kell (hiĂˇnyzik mĂ©g ${missing} szint).`;
+            bannerEl.textContent = `🔒 Még zárolva: min. ${reqLvl}. szint kell (hiányzik még ${missing} szint).`;
           }
         }
 
         const milestonesEl = document.getElementById('rebirth-milestones-box');
         if (milestonesEl) {
           const milestones = [
-            { req: 3, icon: 'âšˇ', label: 'Reb 3 â€” Auto-Click (1/mp)' },
-            { req: 5, icon: 'â¬†ď¸Ź', label: 'Reb 5 â€” Auto-Upgrade ($)' },
-            { req: 10, icon: 'đźŽ±', label: 'Reb 10 â€” Auto-Buy LabdĂˇk' }
+            { req: 3, icon: '⚡', label: 'Reb 3 — Auto-Click (1/mp)' },
+            { req: 5, icon: '⬆️', label: 'Reb 5 — Auto-Upgrade ($)' },
+            { req: 10, icon: '🎱', label: 'Reb 10 — Auto-Buy Labdák' }
           ];
-          milestonesEl.innerHTML = `<div class="rebirth-milestones-title">đź¤– Rebirth MĂ©rfĂ¶ldkĂ¶vek (BeĂˇllĂ­tĂˇsokban kapcsolhatĂł)</div>` +
+          milestonesEl.innerHTML = `<div class="rebirth-milestones-title">🤖 Rebirth Mérföldkövek (Beállításokban kapcsolható)</div>` +
             milestones.map(m => {
               const unlocked = this.rebirthCount >= m.req;
-              return `<div class="rebirth-milestone-row ${unlocked ? 'unlocked' : 'locked'}"><span>${m.icon} ${m.label}</span><span>${unlocked ? 'âś… FELOLDVA' : `đź”’ Reb ${m.req}`}</span></div>`;
+              return `<div class="rebirth-milestone-row ${unlocked ? 'unlocked' : 'locked'}"><span>${m.icon} ${m.label}</span><span>${unlocked ? '✅ FELOLDVA' : `🔒 Reb ${m.req}`}</span></div>`;
             }).join('');
         }
 
         if (confirmRebirthBtn) {
           confirmRebirthBtn.disabled = !canDo;
           confirmRebirthBtn.textContent = canDo
-            ? 'ĂšJJĂSZĂśLETĂ‰S MOST'
-            : `ZĂROLVA (${this.level}/${reqLvl})`;
+            ? 'ÚJJÁSZÜLETÉS MOST'
+            : `ZÁROLVA (${this.level}/${reqLvl})`;
         }
         if (cancelRebirthBtn) {
-          cancelRebirthBtn.textContent = canDo ? 'MĂ‰GSE' : 'BEZĂRĂS';
+          cancelRebirthBtn.textContent = canDo ? 'MÉGSE' : 'BEZÁRÁS';
         }
 
         this.openModal('rebirth-modal');
@@ -6093,7 +6093,7 @@ class IdleBreakoutGame {
       soundBtn.addEventListener('click', () => {
         const isEnabled = window.soundEngine ? window.soundEngine.toggleMute() : true;
         soundBtn.classList.toggle('muted', !isEnabled);
-        soundBtn.textContent = isEnabled ? 'đź”Š' : 'đź”‡';
+        soundBtn.textContent = isEnabled ? '🔊' : '🔇';
       });
     }
 
@@ -6139,7 +6139,7 @@ class IdleBreakoutGame {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(jsonStr).catch(() => {});
           }
-          this.showToast('đź“‹ JSON mentĂ©s mĂˇsolva!', 3200);
+          this.showToast('📋 JSON mentés másolva!', 3200);
         }
       });
     }
@@ -6160,7 +6160,7 @@ class IdleBreakoutGame {
     const factoryResetBtn = document.getElementById('btn-settings-factory-reset');
     if (factoryResetBtn) {
       factoryResetBtn.addEventListener('click', () => {
-        if (confirm('Biztosan ĂşjraindĂ­tod a jĂˇtĂ©kot elĂ¶lrĹ‘l (Factory Reset)? Minden helyi elĹ‘rehaladĂˇs tĂ¶rlĹ‘dik!')) {
+        if (confirm('Biztosan újraindítod a játékot elölről (Factory Reset)? Minden helyi előrehaladás törlődik!')) {
           this.isResetting = true;
           if (this.bgWorker) this.bgWorker.terminate();
           if (this.bgInterval) clearInterval(this.bgInterval);
@@ -6390,11 +6390,11 @@ class IdleBreakoutGame {
     if (bEl) bEl.textContent = `+${this.formatNumber(summary.bricks || 0)}`;
     if (tokWrap && tokEl) {
       const parts = [];
-      if (summary.bt > 0) parts.push(`+${summary.bt} đź‘‘ BT`);
-      if (summary.bb > 0) parts.push(`+${summary.bb} â­ BB`);
+      if (summary.bt > 0) parts.push(`+${summary.bt} 👑 BT`);
+      if (summary.bb > 0) parts.push(`+${summary.bb} ⭐ BB`);
       if (parts.length > 0) {
         tokWrap.style.display = 'flex';
-        tokEl.textContent = parts.join(' â€˘ ');
+        tokEl.textContent = parts.join(' • ');
       } else {
         tokWrap.style.display = 'none';
       }
@@ -6624,7 +6624,7 @@ class IdleBreakoutGame {
     }
     if (notify && typeof this.showToast === 'function') {
       setTimeout(() => {
-        this.showToast('đź“˘ Szezon 2 tiszta ĂşjrakezdĂ©s! KĂˇrpĂłtlĂˇs: +5 đź‘‘ BT Ă©s +1 â­ BB jĂłvĂˇĂ­rva â€” nĂ©zd meg a âś‰ď¸Ź levelet!', 6500);
+        this.showToast('📢 Szezon 2 tiszta újrakezdés! Kárpótlás: +5 👑 BT és +1 ⭐ BB jóváírva — nézd meg a ✉️ levelet!', 6500);
       }, 350);
     }
   }
@@ -6731,7 +6731,7 @@ class IdleBreakoutGame {
       this.save();
       this.updateGuestRetentionUI();
       if (showAlertToast) {
-        this.showToast('đź—‘ď¸Ź A regisztrĂˇciĂł nĂ©lkĂĽli haladĂˇsod 3 napos hatĂˇrideje lejĂˇrt, ezĂ©rt tĂ¶rĂ¶lve lett az adatbĂˇzisbĂłl! RegisztrĂˇlj a vĂ©gleges mentĂ©shez.', 6000);
+        this.showToast('🗑️ A regisztráció nélküli haladásod 3 napos határideje lejárt, ezért törölve lett az adatbázisból! Regisztrálj a végleges mentéshez.', 6000);
       }
       return true;
     }
@@ -6747,11 +6747,11 @@ class IdleBreakoutGame {
     const hours = Math.floor((totalMin % 1440) / 60);
     const mins = totalMin % 60;
     const longStr = days > 0
-      ? (hours > 0 ? `${days} nap ${hours} Ăłra` : `${days} nap`)
-      : (hours > 0 ? `${hours} Ăłra ${mins} perc` : `${mins} perc`);
+      ? (hours > 0 ? `${days} nap ${hours} óra` : `${days} nap`)
+      : (hours > 0 ? `${hours} óra ${mins} perc` : `${mins} perc`);
     const shortStr = days > 0
-      ? (hours > 0 ? `${days} nap ${hours} Ăłra` : `${days} nap`)
-      : (hours > 0 ? `${hours} Ăłra ${mins} perc` : `${mins} perc`);
+      ? (hours > 0 ? `${days} nap ${hours} óra` : `${days} nap`)
+      : (hours > 0 ? `${hours} óra ${mins} perc` : `${mins} perc`);
     return { remMs, longStr, shortStr };
   }
 
@@ -6777,9 +6777,9 @@ class IdleBreakoutGame {
         note.classList.toggle('is-guest', !loggedIn);
         note.classList.toggle('is-protected', loggedIn);
         if (loggedIn) {
-          note.innerHTML = 'đź›ˇď¸Ź VĂ©dett fiĂłk â€˘ Csak te tĂ¶rĂ¶lheted';
+          note.innerHTML = '🛡️ Védett fiók • Csak te törölheted';
         } else {
-          note.innerHTML = `âŹł <strong>${rem.shortStr}</strong> mĂşlva tĂ¶rlĹ‘dik â€˘ KĂłd / RegisztrĂˇciĂł`;
+          note.innerHTML = `⏳ <strong>${rem.shortStr}</strong> múlva törlődik • Kód / Regisztráció`;
         }
       }
     }
@@ -6789,10 +6789,10 @@ class IdleBreakoutGame {
       authNotice.classList.toggle('is-guest', !loggedIn);
       authNotice.classList.toggle('is-protected', loggedIn);
       if (loggedIn) {
-        authNotice.innerHTML = 'đź›ˇď¸Ź <strong>RegisztrĂˇlt fiĂłk aktĂ­v:</strong> A rendszer nem tĂ¶rli a haladĂˇsod â€” <strong>kizĂˇrĂłlag te tĂ¶rĂ¶lheted</strong>.';
+        authNotice.innerHTML = '🛡️ <strong>Regisztrált fiók aktív:</strong> A rendszer nem törli a haladásod — <strong>kizárólag te törölheted</strong>.';
       } else {
-        const extTag = this.guestExtendedByManual ? ' <em>(kĂłddal hosszabbĂ­tva)</em>' : '';
-        authNotice.innerHTML = `âŹł <strong>VendĂ©g korlĂˇt (3 nap):</strong> HaladĂˇsod <strong>${rem.longStr}</strong> mĂşlva tĂ¶rlĹ‘dik${extTag}. <strong>MĂˇsolĂˇs</strong> = +3 nap (inaktĂ­van tĂ¶rlĹ‘dik). <strong>RegisztrĂˇciĂł</strong> = vĂ©dett fiĂłk, csak te tĂ¶rĂ¶lheted!`;
+        const extTag = this.guestExtendedByManual ? ' <em>(kóddal hosszabbítva)</em>' : '';
+        authNotice.innerHTML = `⏳ <strong>Vendég korlát (3 nap):</strong> Haladásod <strong>${rem.longStr}</strong> múlva törlődik${extTag}. <strong>Másolás</strong> = +3 nap (inaktívan törlődik). <strong>Regisztráció</strong> = védett fiók, csak te törölheted!`;
       }
     }
   }
@@ -6802,7 +6802,7 @@ class IdleBreakoutGame {
       if (!data || typeof data !== 'object') return;
 
       if (isLiveReload) {
-        // Ă‰lĹ‘ fiĂłkvĂˇltĂˇskor / felhĹ‘betĂ¶ltĂ©skor minden futĂł entitĂˇst tisztĂˇn lenullĂˇzunk
+        // Élő fiókváltáskor / felhőbetöltéskor minden futó entitást tisztán lenullázunk
         this.balls = [];
         this.activePowerUps = {};
         this.nextBossIsGold = false;
@@ -6862,7 +6862,7 @@ class IdleBreakoutGame {
       if (data.preservedCosmetics && typeof data.preservedCosmetics === 'object') {
         this.collectLegacyCosmeticsFromSave(data);
       }
-      // A PrĂ©mium Battle Pass nem aktivĂˇlhatĂł mentĂ©sbĹ‘l sem: mindig zĂˇrolva marad!
+      // A Prémium Battle Pass nem aktiválható mentésből sem: mindig zárolva marad!
       this.battlePassClaimedPaid = {};
       if (data.battlePassClaimedFree) this.battlePassClaimedFree = { ...data.battlePassClaimedFree };
       if (this.appliedSeasonResetId !== SEASON_RESET_ID) {
@@ -6926,7 +6926,7 @@ class IdleBreakoutGame {
 
       if (data.persistedPowerUps && typeof data.persistedPowerUps === 'object') {
         for (const key in data.persistedPowerUps) {
-          if (key === 'ball_army') continue; // EltĂˇvolĂ­tott power-up figyelmen kĂ­vĂĽl hagyĂˇsa
+          if (key === 'ball_army') continue; // Eltávolított power-up figyelmen kívül hagyása
           const p = data.persistedPowerUps[key];
           if (p && (p.mode === 'until_rebirth' || p.mode === 'forever' || (p.mode === 'rounds' && p.roundsLeft > 0))) {
             this.activePowerUps[key] = p;
@@ -6990,7 +6990,7 @@ class IdleBreakoutGame {
 
       if (data.hasPermanentPierce && this.bbUpgrades.piercing >= 4) {
         this.spawnPiercingBall({ permanent: true, speedMult: this.getPermanentPierceSpeedMult() });
-        this.activatePowerUp('piercing', 'âšˇ', 'Pierce Ball', '1 ĂˇttĂ¶rĹ‘ labda Rebirthig aktĂ­v!', { mode: 'until_rebirth' });
+        this.activatePowerUp('piercing', '⚡', 'Pierce Ball', '1 áttörő labda Rebirthig aktív!', { mode: 'until_rebirth' });
       }
 
       if (isLiveReload) {
@@ -7052,12 +7052,12 @@ class IdleBreakoutGame {
     this.guestDeadlineAt = now + this.GUEST_RETENTION_MS;
     this.guestLastActiveAt = now;
     this.guestExtendedByManual = false;
-    this.playerName = 'JĂˇtĂ©kos';
+    this.playerName = 'Játékos';
     try { localStorage.removeItem('idle_breakout_player_name'); } catch (e) {}
     const pcIn = document.getElementById('player-name-input-pc');
     const mobIn = document.getElementById('player-name-input-mobile');
-    if (pcIn) pcIn.value = 'JĂˇtĂ©kos';
-    if (mobIn) mobIn.value = 'JĂˇtĂ©kos';
+    if (pcIn) pcIn.value = 'Játékos';
+    if (mobIn) mobIn.value = 'Játékos';
     this.money = 0;
     this.level = 1;
     this.bb = 0;
@@ -7195,7 +7195,7 @@ class IdleBreakoutGame {
 
     // 1. Draw Custom Effect (Background / Aura / Particle Layers)
     if (effectId === 'fx_cosmic_rare') {
-      // RITKA: Kozmikus SzingularitĂˇs - Fekete lyuk Ă¶rvĂ©ny & csillagpor
+      // RITKA: Kozmikus Szingularitás - Fekete lyuk örvény & csillagpor
       ctx.save();
       const rot = this.animTime * 3;
       ctx.beginPath();
@@ -7268,7 +7268,7 @@ class IdleBreakoutGame {
       ctx.translate(x, y);
       ctx.rotate(tilt);
 
-      // KeringĹ‘ mini-hold a labda mĂ¶gĂ¶tti fĂ©lpĂˇlyĂˇn
+      // Keringő mini-hold a labda mögötti félpályán
       if (Math.sin(orbitAngle) < 0) {
         const mx = Math.cos(orbitAngle) * (r * 2.15);
         const my = Math.sin(orbitAngle) * (r * 0.62);
@@ -7281,7 +7281,7 @@ class IdleBreakoutGame {
         ctx.stroke();
       }
 
-      // HĂˇtsĂł Szaturnusz gyĹ±rĹ±Ă­v (Math.PI .. 2*Math.PI)
+      // Hátsó Szaturnusz gyűrűív (Math.PI .. 2*Math.PI)
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 2.15, r * 0.62, 0, Math.PI, Math.PI * 2);
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.82)';
@@ -7296,7 +7296,7 @@ class IdleBreakoutGame {
       ctx.restore();
     } else if (effectId === 'fx_p_godcrown') {
       ctx.save();
-      // GlĂłria
+      // Glória
       ctx.beginPath();
       ctx.ellipse(x, y - r - 5, r * 0.9, 3, 0, 0, Math.PI * 2);
       ctx.strokeStyle = '#fde047';
@@ -7378,7 +7378,7 @@ class IdleBreakoutGame {
       ctx.translate(x, y);
       ctx.rotate(tilt);
 
-      // ElĂĽlsĹ‘ Szaturnusz gyĹ±rĹ±Ă­v (0 .. Math.PI) a labda elĹ‘tt Ăˇthaladva
+      // Elülső Szaturnusz gyűrűív (0 .. Math.PI) a labda előtt áthaladva
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 2.15, r * 0.62, 0, 0, Math.PI);
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)';
@@ -7391,7 +7391,7 @@ class IdleBreakoutGame {
       ctx.lineWidth = 1.7;
       ctx.stroke();
 
-      // KeringĹ‘ mini-hold a labda elĹ‘tti fĂ©lpĂˇlyĂˇn
+      // Keringő mini-hold a labda előtti félpályán
       if (Math.sin(orbitAngle) >= 0) {
         const mx = Math.cos(orbitAngle) * (r * 2.15);
         const my = Math.sin(orbitAngle) * (r * 0.62);
@@ -7443,18 +7443,18 @@ class IdleBreakoutGame {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.fill();
 
-    // 3. Draw Unique Animated Skin Layer (A skineken is legyen egyedi animĂˇlt effekt!)
+    // 3. Draw Unique Animated Skin Layer (A skineken is legyen egyedi animált effekt!)
     this.drawSkinAnimatedEffect(ctx, x, y, r, skinId);
 
     ctx.restore();
   }
 
-  // --- Animated Skin Effects (Minden skinhez tartozik egyedi pulzĂˇlĂł / lebegĹ‘ animĂˇciĂł) ---
+  // --- Animated Skin Effects (Minden skinhez tartozik egyedi pulzáló / lebegő animáció) ---
   drawSkinAnimatedEffect(ctx, x, y, r, skinId) {
     if (!skinId || skinId === 'default') return;
 
     if (skinId === 'skin_emerald') {
-      // Smaragd: Ă‰lĂ©nkzĂ¶ld pulzĂˇlĂł auragyĹ±rĹ± Ă©s keringĹ‘ kristĂˇlyszikra
+      // Smaragd: Élénkzöld pulzáló auragyűrű és keringő kristályszikra
       ctx.beginPath();
       ctx.arc(x, y, r + 2.5 + Math.sin(this.animTime * 7) * 1.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
@@ -7465,7 +7465,7 @@ class IdleBreakoutGame {
       ctx.fillStyle = '#6ee7b7';
       ctx.fillRect(x + Math.cos(ang) * (r + 3.5) - 1.5, y + Math.sin(ang) * (r + 3.5) - 1.5, 3, 3);
     } else if (skinId === 'skin_p_ruby') {
-      // KirĂˇlyi Rubin: MĂ©lyvĂ¶rĂ¶s kristĂˇlycsillogĂˇs Ă©s 4-ĂˇgĂş gyĂ©mĂˇntcsillag
+      // Királyi Rubin: Mélyvörös kristálycsillogás és 4-ágú gyémántcsillag
       ctx.beginPath();
       ctx.arc(x, y, r + 2 + Math.sin(this.animTime * 9) * 1.2, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
@@ -7476,14 +7476,14 @@ class IdleBreakoutGame {
       ctx.fillStyle = `rgba(255, 255, 255, ${glint})`;
       ctx.fillRect(x - 2, y - 2, 4, 4);
     } else if (skinId === 'skin_p_obsidian') {
-      // ObszidiĂˇn: LopakodĂł sĂ¶tĂ©tlila fĂĽstgyĹ±rĹ± Ă©s ĂˇrnyĂ©kaura
+      // Obszidián: Lopakodó sötétlila füstgyűrű és árnyékaura
       ctx.beginPath();
       ctx.arc(x, y, r + 2 + Math.sin(this.animTime * 5) * 1, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(126, 34, 206, 0.7)';
       ctx.lineWidth = 2;
       ctx.stroke();
     } else if (skinId === 'skin_p_matrix') {
-      // Neon MĂˇtrix: DigitĂˇlis zĂ¶ld pĂˇsztĂˇzĂł kĂłdcsĂ­k Ă©s keringĹ‘ binĂˇris pixel
+      // Neon Mátrix: Digitális zöld pásztázó kódcsík és keringő bináris pixel
       const scanY = y + Math.sin(this.animTime * 7) * (r * 0.65);
       ctx.beginPath();
       ctx.moveTo(x - r * 0.65, scanY);
@@ -7496,28 +7496,28 @@ class IdleBreakoutGame {
       ctx.fillStyle = '#22c55e';
       ctx.fillRect(x + Math.cos(bitA) * (r + 3) - 1, y + Math.sin(bitA) * (r + 3) - 1, 2.5, 2.5);
     } else if (skinId === 'skin_violet') {
-      // Neon Ibolya: Elektromos ibolya villĂˇmkorona pulzus
+      // Neon Ibolya: Elektromos ibolya villámkorona pulzus
       ctx.beginPath();
       ctx.arc(x, y, r + 3 + Math.sin(this.animTime * 11) * 1.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(168, 85, 247, 0.85)';
       ctx.lineWidth = 1.8;
       ctx.stroke();
     } else if (skinId === 'skin_p_solar') {
-      // Napvihar: TĂĽzes napkitĂ¶rĂ©s plazmaĂ­v Ă©s keringĹ‘ naplĂˇng szikrĂˇk
+      // Napvihar: Tüzes napkitörés plazmaív és keringő napláng szikrák
       for (let i = 0; i < 3; i++) {
         const ang = this.animTime * 4 + i * (Math.PI * 2 / 3);
         ctx.fillStyle = '#fdba74';
         ctx.fillRect(x + Math.cos(ang) * (r + 3.5) - 1.5, y + Math.sin(ang) * (r + 3.5) - 1.5, 3, 3);
       }
     } else if (skinId === 'skin_p_sapphire') {
-      // Ă“ceĂˇni ZafĂ­r: KristĂˇlytiszta mĂ©lykĂ©k zafĂ­r fĂ©nytĂ¶rĂ©s
+      // Óceáni Zafír: Kristálytiszta mélykék zafír fénytörés
       ctx.beginPath();
       ctx.arc(x, y, r + 2.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
     } else if (skinId === 'skin_gold') {
-      // 24K Arany: FĂ©mes arany ragyogĂˇs Ă©s fĂ©nyudvar
+      // 24K Arany: Fémes arany ragyogás és fényudvar
       ctx.beginPath();
       ctx.arc(x, y, r + 2 + Math.sin(this.animTime * 6) * 1.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
@@ -7528,7 +7528,7 @@ class IdleBreakoutGame {
       ctx.fillStyle = '#fef08a';
       ctx.fillRect(x + Math.cos(starA) * (r + 3) - 1.5, y + Math.sin(starA) * (r + 3) - 1.5, 3, 3);
     } else if (skinId === 'skin_cyber') {
-      // Cyberpunk: KettĹ‘s ciĂˇn Ă©s magenta neon split-rim villĂłdzĂˇs
+      // Cyberpunk: Kettős cián és magenta neon split-rim villódzás
       ctx.beginPath();
       ctx.arc(x, y, r + 2.5, 0, Math.PI);
       ctx.strokeStyle = '#06b6d4';
@@ -7541,14 +7541,14 @@ class IdleBreakoutGame {
       ctx.lineWidth = 2;
       ctx.stroke();
     } else if (skinId === 'skin_blood') {
-      // VĂ©rhold: MĂ©lyvĂ©rvĂ¶rĂ¶s napfogyatkozĂˇs pulzus
+      // Vérhold: Mélyvérvörös napfogyatkozás pulzus
       ctx.beginPath();
       ctx.arc(x, y, r + 2.5 + Math.sin(this.animTime * 7) * 1.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
       ctx.lineWidth = 2;
       ctx.stroke();
     } else if (skinId === 'skin_p_dragon') {
-      // SĂˇrkĂˇnytĹ±z: IzzĂł magma perem Ă©s felszĂˇllĂł parĂˇzs szikra
+      // Sárkánytűz: Izzó magma perem és felszálló parázs szikra
       ctx.beginPath();
       ctx.arc(x, y, r + 2.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(249, 115, 22, 0.85)';
@@ -7559,7 +7559,7 @@ class IdleBreakoutGame {
       ctx.fillStyle = '#fde047';
       ctx.fillRect(x - 1, emberY, 2, 2);
     } else if (skinId === 'skin_p_godlight') {
-      // IstenfĂ©ny: KeringĹ‘ aranyszĂ­nĹ± Ă©gi fĂ©nysugarak
+      // Istenfény: Keringő aranyszínű égi fénysugarak
       const rot = this.animTime * 2.2;
       ctx.save();
       ctx.strokeStyle = '#fef08a';
@@ -7637,13 +7637,13 @@ class IdleBreakoutGame {
   validatePlayerName(rawName, { allowDefault = false } = {}) {
     const trimmed = String(rawName || '').trim().replace(/\s+/g, ' ');
     if (!trimmed) {
-      return { ok: false, reason: 'empty', error: 'âš ď¸Ź KĂ¶telezĹ‘ jĂˇtĂ©kosnevet megadni (1â€“12 karakter)!' };
+      return { ok: false, reason: 'empty', error: '⚠️ Kötelező játékosnevet megadni (1–12 karakter)!' };
     }
-    if (!allowDefault && trimmed.toLowerCase() === 'jĂˇtĂ©kos') {
-      return { ok: false, reason: 'default', error: 'âš ď¸Ź KĂ©rlek adj meg egy egyedi jĂˇtĂ©kosnevet (ne maradjon â€žJĂˇtĂ©kosâ€ť)!' };
+    if (!allowDefault && trimmed.toLowerCase() === 'játékos') {
+      return { ok: false, reason: 'default', error: '⚠️ Kérlek adj meg egy egyedi játékosnevet (ne maradjon „Játékos”)!' };
     }
     if (trimmed.length > 12) {
-      return { ok: false, reason: 'too_long', error: 'âš ď¸Ź A jĂˇtĂ©kosnĂ©v legfeljebb 12 karakter lehet!' };
+      return { ok: false, reason: 'too_long', error: '⚠️ A játékosnév legfeljebb 12 karakter lehet!' };
     }
     return { ok: true, value: trimmed };
   }
@@ -7653,8 +7653,8 @@ class IdleBreakoutGame {
     let storedName = '';
     try { storedName = (localStorage.getItem('idle_breakout_player_name') || '').trim(); } catch (e) {}
     const curName = (this.playerName || '').trim();
-    if (!storedName && (!curName || curName.toLowerCase() === 'jĂˇtĂ©kos')) return true;
-    if (!curName || curName.toLowerCase() === 'jĂˇtĂ©kos') return true;
+    if (!storedName && (!curName || curName.toLowerCase() === 'játékos')) return true;
+    if (!curName || curName.toLowerCase() === 'játékos') return true;
     return false;
   }
 
@@ -7669,7 +7669,7 @@ class IdleBreakoutGame {
     if (input) {
       input.classList.remove('input-over-limit');
       const cur = (this.playerName || '').trim();
-      if (cur && cur.toLowerCase() !== 'jĂˇtĂ©kos') input.value = cur;
+      if (cur && cur.toLowerCase() !== 'játékos') input.value = cur;
     }
     if (modal) modal.classList.add('open');
     if (input) setTimeout(() => input.focus(), 60);
@@ -7707,7 +7707,7 @@ class IdleBreakoutGame {
       nameInput.addEventListener('input', () => {
         const val = nameInput.value.trim();
         if (val.length > 12) {
-          showNameWarn('âš ď¸Ź A nĂ©v legfeljebb 12 karakter lehet!');
+          showNameWarn('⚠️ A név legfeljebb 12 karakter lehet!');
         } else {
           clearNameWarn();
         }
@@ -7739,7 +7739,7 @@ class IdleBreakoutGame {
         if (this.cloud) this.cloud.syncLeaderboardToCloud(true);
         this.closeWelcomeMenu();
         if (window.soundEngine) window.soundEngine.playCoin();
-        this.showToast(`đź‘‹ ĂśdvĂ¶zlĂĽnk, <strong>${this.escapeHtml(this.playerName)}</strong>!`, 3200);
+        this.showToast(`👋 Üdvözlünk, <strong>${this.escapeHtml(this.playerName)}</strong>!`, 3200);
       });
     }
 
@@ -7809,8 +7809,8 @@ class IdleBreakoutGame {
       if (pcInput) pcInput.value = this.playerName;
       if (mobileInput) mobileInput.value = this.playerName;
       this.renderLeaderboard();
-      this.broadcastMyStatus(); // Azonnali hĂˇlĂłzati nĂ©vfrissĂ­tĂ©s mindenkinĂ©l!
-      this.showToast(`âś… JĂˇtĂ©kosnĂ©v mentve: <strong>${this.playerName}</strong>!`, 3000);
+      this.broadcastMyStatus(); // Azonnali hálózati névfrissítés mindenkinél!
+      this.showToast(`✅ Játékosnév mentve: <strong>${this.playerName}</strong>!`, 3000);
       this.save();
       if (this.cloud) {
         this.cloud.updateAuthUI();
@@ -7843,7 +7843,7 @@ class IdleBreakoutGame {
       mobileSaveBtn.addEventListener('click', () => saveName(mobileInput, 'name-limit-warn-mobile'));
     }
 
-    // Piros '!' vendĂ©g figyelmeztetĹ‘ jelvĂ©ny kattintĂˇs / koppintĂˇs magyarĂˇzat (PC + Mobil)
+    // Piros '!' vendég figyelmeztető jelvény kattintás / koppintás magyarázat (PC + Mobil)
     for (const listId of ['leaderboard-list-pc', 'leaderboard-list-mobile']) {
       const listEl = document.getElementById(listId);
       if (listEl) {
@@ -7851,19 +7851,19 @@ class IdleBreakoutGame {
           const badge = e.target.closest('.guest-warn-badge');
           if (!badge) return;
           e.stopPropagation();
-          const gName = badge.getAttribute('data-guest-name') || 'Ez a jĂˇtĂ©kos';
-          this.showToast(`âť— â€ž${gName}â€ť nincs regisztrĂˇlva â€” a vendĂ©g fiĂłk 3 nap utĂˇn automatikusan tĂ¶rlĹ‘dik az egĂ©sz adatbĂˇzisbĂłl!`, 5200);
+          const gName = badge.getAttribute('data-guest-name') || 'Ez a játékos';
+          this.showToast(`❗ „${gName}” nincs regisztrálva — a vendég fiók 3 nap után automatikusan törlődik az egész adatbázisból!`, 5200);
         });
       }
     }
 
-    // ValĂłs idejĹ± multiplayer kapcsolat inicializĂˇlĂˇsa
+    // Valós idejű multiplayer kapcsolat inicializálása
     this.initRealtimeLeaderboard();
   }
 
   initRealtimeLeaderboard() {
     if (typeof mqtt === 'undefined' || !mqtt.connect) {
-      console.warn('MQTT library nem elĂ©rhetĹ‘; offline Ăˇllapot.');
+      console.warn('MQTT library nem elérhető; offline állapot.');
       this.updateLeaderboardConnUI(false);
       return;
     }
@@ -7891,23 +7891,23 @@ class IdleBreakoutGame {
           this.mqttConnected = true;
           this.updateLeaderboardConnUI(true);
 
-          // FeliratkozĂˇs az Ă¶sszes jĂˇtĂ©kos ĂˇllapotĂˇra, szinkron kĂ©rĂ©sekre Ă©s fejlesztĹ‘i szabĂˇlyokra
+          // Feliratkozás az összes játékos állapotára, szinkron kérésekre és fejlesztői szabályokra
           client.subscribe('shirelix/idle_breakout_v4/players/+', { qos: 0 });
           client.subscribe('shirelix/idle_breakout_v4/sync', { qos: 0 });
           client.subscribe('shirelix/idle_breakout_v4/admin/rules', { qos: 0 });
 
-          // Ha mĂˇr be van jelentkezve, takarĂ­tsuk le az esetleges korĂˇbbi vendĂ©g/duplikĂˇlt MQTT topicokat:
+          // Ha már be van jelentkezve, takarítsuk le az esetleges korábbi vendég/duplikált MQTT topicokat:
           if (this.cloud && this.cloud.currentUser) {
             this.cleanupDuplicateMqttForUid(this.cloud.currentUser.uid);
           }
 
-          // LejĂˇrt vendĂ©gek MQTT + Firestore maradvĂˇnyainak azonnali takarĂ­tĂˇsa:
+          // Lejárt vendégek MQTT + Firestore maradványainak azonnali takarítása:
           this.flushPendingExpiredGuestCleanups();
 
-          // SajĂˇt Ăˇllapot azonnali kĂ¶zzĂ©tĂ©tele (retain: true, hogy az Ăşjonnan Ă©rkezĹ‘k azonnal megkapjĂˇk!)
+          // Saját állapot azonnali közzététele (retain: true, hogy az újonnan érkezők azonnal megkapják!)
           this.broadcastMyStatus();
 
-          // Szinkron kĂ©rĂ©s kĂĽldĂ©se a mĂˇr online lĂ©vĹ‘ tĂ¶bbi jĂˇtĂ©kos felĂ©
+          // Szinkron kérés küldése a már online lévő többi játékos felé
           try {
             client.publish('shirelix/idle_breakout_v4/sync', JSON.stringify({
               type: 'ping',
@@ -7961,7 +7961,7 @@ class IdleBreakoutGame {
                   guestCreatedAt: dGuestCreatedAt,
                   guestDeadlineAt: dGuestDeadlineAt
                 }, nowMs)) {
-                  // Minden 3 napnĂˇl idĹ‘sebb / lejĂˇrt vendĂ©g azonnal tĂ¶rlĹ‘djĂ¶n MQTT-rĹ‘l, cache-bĹ‘l Ă©s adatbĂˇzisbĂłl!
+                  // Minden 3 napnál idősebb / lejárt vendég azonnal törlődjön MQTT-ről, cache-ből és adatbázisból!
                   const delDocId = (existing && existing.docId) || (topicId !== '__admin_rules__' ? topicId : null);
                   this.purgeExpiredGuestRecord([canonKey, topicId, data.id], delDocId);
                   this.renderLeaderboard();
@@ -7992,8 +7992,8 @@ class IdleBreakoutGame {
                   const existingStrictlyHigher = !incomingNewerAdmin && ((exReb > dReb) || (exReb === dReb && exLvl > dLvl));
                   const existingNewerAdmin = !isSeasonResetTransition && exAdminTs > dAdminTs && dTs <= exAdminTs + 5000;
 
-                  // Egy normĂˇl jĂˇtĂ©kos sosem esik vissza alacsonyabb Rebirth-re vagy ugyanazon Rebirth-en alacsonyabb szintre
-                  // (kivĂ©ve Ăşjabb admin szerkesztĂ©s vagy globĂˇlis Szezon Reset).
+                  // Egy normál játékos sosem esik vissza alacsonyabb Rebirth-re vagy ugyanazon Rebirth-en alacsonyabb szintre
+                  // (kivéve újabb admin szerkesztés vagy globális Szezon Reset).
                   if (incomingStalePreReset || existingNewerAdmin || existingStrictlyHigher) {
                     keepReb = exReb;
                     keepLvl = exLvl;
@@ -8008,9 +8008,9 @@ class IdleBreakoutGame {
 
                 const incomingName = (data.name || '').trim().slice(0, 12);
                 const prevName = (existing && existing.name || '').trim().slice(0, 12);
-                const resolvedName = (incomingName && incomingName !== 'JĂˇtĂ©kos')
+                const resolvedName = (incomingName && incomingName !== 'Játékos')
                   ? incomingName
-                  : ((prevName && prevName !== 'JĂˇtĂ©kos') ? prevName : (incomingName || prevName || 'JĂˇtĂ©kos'));
+                  : ((prevName && prevName !== 'Játékos') ? prevName : (incomingName || prevName || 'Játékos'));
 
                 const prevLocalSeen = (existing && existing.lastSeenLocalMs) ? Number(existing.lastSeenLocalMs) : 0;
                 const mqttChangedProgressOrTs = !!(existing && (
@@ -8047,7 +8047,7 @@ class IdleBreakoutGame {
                   adminUpdatedAt: Math.max((existing && existing.adminUpdatedAt) || 0, dAdminTs)
                 };
 
-                // Ha kĂĽlĂ¶n kliens-ID alatt is bent volt ugyanez az UID, tĂ¶rĂ¶ljĂĽk a duplikĂˇlt kulcsot
+                // Ha külön kliens-ID alatt is bent volt ugyanez az UID, töröljük a duplikált kulcsot
                 if (data.id && data.id !== canonKey && this.remotePlayers[data.id]) {
                   delete this.remotePlayers[data.id];
                 }
@@ -8060,13 +8060,13 @@ class IdleBreakoutGame {
                 } catch (e) {}
                 this.renderLeaderboard();
               } else if (myUid && data && data.uid === myUid && topicId && topicId !== myUid) {
-                // SajĂˇt fiĂłk rĂ©gebbi bĂ¶ngĂ©szĹ‘s duplikĂˇlt MQTT ĂĽzenetĂ©nek automatikus eltĂĽntetĂ©se a brĂłkerrĹ‘l!
+                // Saját fiók régebbi böngészős duplikált MQTT üzenetének automatikus eltüntetése a brókerről!
                 this.clearRetainedMqttPlayer(topicId);
               }
             } else if (topic === 'shirelix/idle_breakout_v4/sync') {
               const ping = JSON.parse(str);
               if (ping && ping.sender && ping.sender !== this.myPlayerId) {
-                // Ăšj jĂˇtĂ©kos csatlakozott a hĂˇlĂłzathoz vagy a fejlesztĹ‘ Ă©lĹ‘ szinkront kĂ©rt! KĂĽldjĂĽk el azonnal az Ăˇllapotunkat:
+                // Új játékos csatlakozott a hálózathoz vagy a fejlesztő élő szinkront kért! Küldjük el azonnal az állapotunkat:
                 this.broadcastMyStatus();
                 if (ping.reason === 'dev_sync' && this.cloud) {
                   this.cloud.syncLeaderboardToCloud(true);
@@ -8092,7 +8092,7 @@ class IdleBreakoutGame {
           console.warn('MQTT connection error on ' + url + ':', err);
           this.mqttConnected = false;
           this.updateLeaderboardConnUI(false);
-          // Ha nem sikerĂĽlt, prĂłbĂˇljuk a tartalĂ©k brĂłkert
+          // Ha nem sikerült, próbáljuk a tartalék brókert
           try { client.end(true); } catch (e) {}
           currentBrokerIdx = (currentBrokerIdx + 1) % brokerUrls.length;
           setTimeout(connectToBroker, 5000);
@@ -8118,13 +8118,13 @@ class IdleBreakoutGame {
     document.querySelectorAll('[data-dev-cloud-action="1"]').forEach((btn) => {
       btn.disabled = !liveOk;
       if (!liveOk) {
-        btn.title = 'Helyi / Offline mĂłdban nem kĂĽldhetĹ‘ ki (nincs aktĂ­v Firestore/MQTT kapcsolat).';
+        btn.title = 'Helyi / Offline módban nem küldhető ki (nincs aktív Firestore/MQTT kapcsolat).';
       } else if (btn.id === 'btn-dev-sync-now') {
         btn.title = fbReady && mqttOk
-          ? '[MQTT + Firestore] SzabĂˇlyok azonnali kikĂĽldĂ©se minden online kliensnek'
-          : (fbReady ? '[Firestore] SzabĂˇlyok mentĂ©se felhĹ‘be' : '[MQTT] SzabĂˇlyok kikĂĽldĂ©se Ă©lĹ‘ klienseknek');
+          ? '[MQTT + Firestore] Szabályok azonnali kiküldése minden online kliensnek'
+          : (fbReady ? '[Firestore] Szabályok mentése felhőbe' : '[MQTT] Szabályok kiküldése élő klienseknek');
       } else if (btn.id === 'btn-dev-force-reload') {
-        btn.title = 'TĂˇvoli online jĂˇtĂ©kosok frissĂ­tĂ©se (aktĂ­v szerverkapcsolattal)';
+        btn.title = 'Távoli online játékosok frissítése (aktív szerverkapcsolattal)';
       }
     });
   }
@@ -8137,16 +8137,16 @@ class IdleBreakoutGame {
       if (el) {
         if (mqttOk && fbReady) {
           el.classList.add('connected');
-          el.innerHTML = '<span class="conn-dot"></span> Ă‰LĹ MULTIPLAYER';
+          el.innerHTML = '<span class="conn-dot"></span> ÉLŐ MULTIPLAYER';
         } else if (mqttOk) {
           el.classList.add('connected');
-          el.innerHTML = '<span class="conn-dot"></span> MQTT Ă‰LĹ (FELHĹ NĂ‰LKĂśL)';
+          el.innerHTML = '<span class="conn-dot"></span> MQTT ÉLŐ (FELHŐ NÉLKÜL)';
         } else if (fbReady) {
           el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> FELHĹ OK (MQTT VĂR...)';
+          el.innerHTML = '<span class="conn-dot"></span> FELHŐ OK (MQTT VÁR...)';
         } else {
           el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> đź’ľ HELYI / OFFLINE MĂ“D';
+          el.innerHTML = '<span class="conn-dot"></span> 💾 HELYI / OFFLINE MÓD';
         }
       }
     }
@@ -8154,41 +8154,41 @@ class IdleBreakoutGame {
     const mobFooterHint = document.getElementById('lb-mobile-footer-hint');
     if (mobFooterHint) {
       mobFooterHint.textContent = (mqttOk && fbReady)
-        ? 'đźŚ MQTT + Firestore Ă©lĹ‘ szinkron aktĂ­v â€˘ DuplikĂˇciĂłmentes toplista'
+        ? '🌐 MQTT + Firestore élő szinkron aktív • Duplikációmentes toplista'
         : (fbReady
-          ? 'âď¸Ź Firestore felhĹ‘szinkron aktĂ­v â€˘ DuplikĂˇciĂłmentes toplista'
+          ? '☁️ Firestore felhőszinkron aktív • Duplikációmentes toplista'
           : (mqttOk
-            ? 'đź“ˇ MQTT Ă©lĹ‘ ranglista (Firebase nincs beĂˇllĂ­tva)'
-            : 'đź’ľ Helyi / Offline mĂłd aktĂ­v â€˘ FelhĹ‘szinkron nincs beĂˇllĂ­tva'));
+            ? '📡 MQTT élő ranglista (Firebase nincs beállítva)'
+            : '💾 Helyi / Offline mód aktív • Felhőszinkron nincs beállítva'));
     }
 
     const devBadge = document.getElementById('dev-sync-badge');
     if (devBadge) {
       devBadge.textContent = (mqttOk && fbReady)
-        ? `đźŚŤ GLOBĂLIS KEZELĹ â€˘ v${APP_VERSION}`
+        ? `🌍 GLOBÁLIS KEZELŐ • v${APP_VERSION}`
         : (fbReady
-          ? `âď¸Ź FIRESTORE KEZELĹ â€˘ v${APP_VERSION}`
+          ? `☁️ FIRESTORE KEZELŐ • v${APP_VERSION}`
           : (mqttOk
-            ? `đź“ˇ MQTT KEZELĹ â€˘ v${APP_VERSION}`
-            : `đź’ľ HELYI MĂ“D â€˘ v${APP_VERSION}`));
+            ? `📡 MQTT KEZELŐ • v${APP_VERSION}`
+            : `💾 HELYI MÓD • v${APP_VERSION}`));
     }
 
     const devFooterHint = document.getElementById('dev-modal-footer-hint');
     if (devFooterHint) {
       devFooterHint.textContent = (mqttOk && fbReady)
-        ? 'đźŚŤ A tiltĂˇsok, nevek Ă©s szĹ±rĹ‘k MQTT + Firestore ĂştjĂˇn szinkronizĂˇlĂłdnak'
+        ? '🌍 A tiltások, nevek és szűrők MQTT + Firestore útján szinkronizálódnak'
         : (fbReady
-          ? 'âď¸Ź A szabĂˇlyok Firestore-ba mentĹ‘dnek (MQTT offline)'
+          ? '☁️ A szabályok Firestore-ba mentődnek (MQTT offline)'
           : (mqttOk
-            ? 'đź“ˇ A szabĂˇlyok MQTT-n szinkronizĂˇlĂłdnak (Firestore nincs beĂˇllĂ­tva)'
-            : 'đź’ľ Helyi teszt mĂłd: a mĹ±veletek csak helyben futnak, tĂˇvoli ĂşjratĂ¶ltĂ©s letiltva'));
+            ? '📡 A szabályok MQTT-n szinkronizálódnak (Firestore nincs beállítva)'
+            : '💾 Helyi teszt mód: a műveletek csak helyben futnak, távoli újratöltés letiltva'));
     }
 
     const maintPill = document.getElementById('maintenance-live-pill');
     if (maintPill) {
       maintPill.innerHTML = (mqttOk || fbReady)
-        ? '<span class="maint-pulse-dot"></span> Ă‰lĹ‘ kapcsolat aktĂ­v â€˘ Amint elkĂ©szĂĽltĂĽnk, visszatĂ¶lt!'
-        : '<span class="maint-pulse-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span> Helyi / Offline karbantartĂˇs aktĂ­v';
+        ? '<span class="maint-pulse-dot"></span> Élő kapcsolat aktív • Amint elkészültünk, visszatölt!'
+        : '<span class="maint-pulse-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span> Helyi / Offline karbantartás aktív';
     }
 
     this.updateDevCloudControlsState();
@@ -8251,7 +8251,7 @@ class IdleBreakoutGame {
         isGuest: !myUid,
         guestCreatedAt: myUid ? null : (this.guestCreatedAt || null),
         guestDeadlineAt: myUid ? null : (this.guestDeadlineAt || null),
-        name: this.playerName || 'JĂˇtĂ©kos',
+        name: this.playerName || 'Játékos',
         rebirths: this.rebirthCount || 0,
         level: this.level || 1,
         bricks: this.totalBricksDestroyed || 0,
@@ -8349,7 +8349,7 @@ class IdleBreakoutGame {
     } catch (e) {}
 
     this._autoUpdateTriggered = true;
-    this.showToast(`đź”„ <strong>Ăšj frissĂ­tĂ©s Ă©rkezett (v${this.escapeHtml(targetVersion)})!</strong> HaladĂˇs mentĂ©se Ă©s automatikus ĂşjratĂ¶ltĂ©s...`, 3500);
+    this.showToast(`🔄 <strong>Új frissítés érkezett (v${this.escapeHtml(targetVersion)})!</strong> Haladás mentése és automatikus újratöltés...`, 3500);
 
     try {
       this.save();
@@ -8391,7 +8391,7 @@ class IdleBreakoutGame {
       seasonResetAt: 0,
       seasonResetToken: '',
       maintenanceMode: false,
-      maintenanceMessage: 'Technikai karbantartĂˇs zajlik. KĂ©rjĂĽk, vĂˇrj egy pillanatot â€” amint elkĂ©szĂĽltĂĽnk, a jĂˇtĂ©k automatikusan visszatĂ¶lt!',
+      maintenanceMessage: 'Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!',
       maintenanceUpdatedAt: 0,
       hideDefaultName: false,
       hideGuests: false,
@@ -8420,7 +8420,7 @@ class IdleBreakoutGame {
           .filter(cp => cp && cp.id)
           .map(cp => ({
             id: String(cp.id),
-            name: String(cp.name || 'JĂˇtĂ©kos').slice(0, 12),
+            name: String(cp.name || 'Játékos').slice(0, 12),
             rebirths: Math.max(0, Number(cp.rebirths) || 0),
             level: Math.max(1, Number(cp.level) || 1),
             bricks: Math.max(0, Number(cp.bricks) || 0),
@@ -8514,7 +8514,7 @@ class IdleBreakoutGame {
           .filter(m => m && typeof m === 'object' && m.id && (m.title || m.body))
           .map(m => ({
             id: String(m.id),
-            title: String(m.title || 'Admin ĂĽzenet').trim().slice(0, 60),
+            title: String(m.title || 'Admin üzenet').trim().slice(0, 60),
             body: String(m.body || '').trim().slice(0, 500),
             targetMode: m.targetMode === 'player' ? 'player' : 'all',
             targetIds: normList(m.targetIds),
@@ -8604,7 +8604,7 @@ class IdleBreakoutGame {
       }
 
       const idMatch = Array.isArray(cmd.targetIds) && cmd.targetIds.some(id => myIds.includes(String(id)));
-      const nameMatch = !!cmd.targetNameLower && cmd.targetNameLower !== 'jĂˇtĂ©kos' && myNameLower === cmd.targetNameLower;
+      const nameMatch = !!cmd.targetNameLower && cmd.targetNameLower !== 'játékos' && myNameLower === cmd.targetNameLower;
       if (!idMatch && !nameMatch) continue;
 
       if (!this.appliedAdminCmdIds.includes(cmd.cmdId)) {
@@ -8687,13 +8687,13 @@ class IdleBreakoutGame {
       if (window.soundEngine) window.soundEngine.playCoin();
       const parts = [];
       if (statEdited) parts.push(`Rebirth ${this.rebirthCount} | Szint ${this.level}`);
-      if (setBBVal !== null) parts.push(`â­ BB = ${setBBVal.toLocaleString('hu-HU')}`);
-      else if (giftedBB !== 0) parts.push(`${giftedBB > 0 ? '+' : ''}${this.formatNumber(giftedBB)} â­ BB`);
-      if (setBTVal !== null) parts.push(`đź‘‘ BT = ${setBTVal.toLocaleString('hu-HU')}`);
-      else if (giftedBT !== 0) parts.push(`${giftedBT > 0 ? '+' : ''}${this.formatNumber(giftedBT)} đź‘‘ BT`);
-      if (setMoneyVal !== null) parts.push(`đź’µ PĂ©nz = $${this.formatNumber(setMoneyVal)}`);
+      if (setBBVal !== null) parts.push(`⭐ BB = ${setBBVal.toLocaleString('hu-HU')}`);
+      else if (giftedBB !== 0) parts.push(`${giftedBB > 0 ? '+' : ''}${this.formatNumber(giftedBB)} ⭐ BB`);
+      if (setBTVal !== null) parts.push(`👑 BT = ${setBTVal.toLocaleString('hu-HU')}`);
+      else if (giftedBT !== 0) parts.push(`${giftedBT > 0 ? '+' : ''}${this.formatNumber(giftedBT)} 👑 BT`);
+      if (setMoneyVal !== null) parts.push(`💵 Pénz = $${this.formatNumber(setMoneyVal)}`);
       else if (giftedMoney !== 0) parts.push(`${giftedMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(giftedMoney))}`);
-      this.showToast(`đź› ď¸Ź FejlesztĹ‘ frissĂ­tette az Ăˇllapotod: ${parts.join(' â€˘ ')}!`, 5000);
+      this.showToast(`🛠️ Fejlesztő frissítette az állapotod: ${parts.join(' • ')}!`, 5000);
     }
     return changed;
   }
@@ -8819,9 +8819,9 @@ class IdleBreakoutGame {
     if (showToast) {
       if (cloudRes.ok || mqttSent) {
         const dest = [mqttSent ? 'MQTT' : null, cloudRes.ok ? 'Firestore' : null].filter(Boolean).join(' + ');
-        this.showToast(`đź› ď¸Ź SzabĂˇlyok alkalmazva Ă©s szinkronizĂˇlva (${dest})!`, 2600);
+        this.showToast(`🛠️ Szabályok alkalmazva és szinkronizálva (${dest})!`, 2600);
       } else {
-        this.showToast('đź› ď¸Ź SzabĂˇlyok elmentve helyben! (KapcsolĂłdĂˇs utĂˇn szinkronizĂˇlĂłdik)', 2600);
+        this.showToast('🛠️ Szabályok elmentve helyben! (Kapcsolódás után szinkronizálódik)', 2600);
       }
     }
   }
@@ -8854,7 +8854,7 @@ class IdleBreakoutGame {
           fromFirestore: !!rp.fromFirestore,
           keepInTop10: rp.uid ? !!rp.keepInTop10 : false,
           rawKeys: [...new Set(keysToAdd)],
-          name: rp.name || 'JĂˇtĂ©kos',
+          name: rp.name || 'Játékos',
           rebirths: Number(rp.rebirths) || 0,
           level: Number(rp.level) || 1,
           bricks: Number(rp.bricks) || 0,
@@ -8922,7 +8922,7 @@ class IdleBreakoutGame {
         if (rBt !== null) existing.bt = rBt;
         if (rBpStage !== null) existing.bpStage = rBpStage;
         const rn = (rp.name || '').trim().slice(0, 12);
-        if (rn && (rn !== 'JĂˇtĂ©kos' || !existing.name || existing.name === 'JĂˇtĂ©kos')) {
+        if (rn && (rn !== 'Játékos' || !existing.name || existing.name === 'Játékos')) {
           existing.name = rn;
         }
       } else {
@@ -8966,12 +8966,12 @@ class IdleBreakoutGame {
       if (pid === this.myPlayerId || rp.id === this.myPlayerId || rp.clientId === this.myPlayerId) continue;
       if (myUid && (pid === myUid || resolvedUid === myUid)) continue;
 
-      const cleanName = (rp.name || 'JĂˇtĂ©kos').trim();
+      const cleanName = (rp.name || 'Játékos').trim();
       const lowerName = cleanName.toLowerCase();
       let groupKey;
       if (resolvedUid) {
         groupKey = `uid:${resolvedUid}`;
-      } else if (lowerName && lowerName !== 'jĂˇtĂ©kos') {
+      } else if (lowerName && lowerName !== 'játékos') {
         groupKey = `name:${lowerName}`;
       } else {
         groupKey = `id:${rp.id || pid}`;
@@ -8979,12 +8979,12 @@ class IdleBreakoutGame {
       mergeInto(groupKey, { ...rp, uid: resolvedUid }, pid);
     }
 
-    // Ha ugyanahhoz az egyĂ©ni nĂ©vhez lĂ©tezik UID-s Ă©s rĂ©gi UID nĂ©lkĂĽli bejegyzĂ©s is, vonjuk Ă¶ssze Ĺ‘ket:
+    // Ha ugyanahhoz az egyéni névhez létezik UID-s és régi UID nélküli bejegyzés is, vonjuk össze őket:
     const nameToUidKey = new Map();
     for (const [k, v] of byKey.entries()) {
       if (k.startsWith('uid:')) {
         const ln = (v.name || '').trim().toLowerCase();
-        if (ln && ln !== 'jĂˇtĂ©kos' && !nameToUidKey.has(ln)) {
+        if (ln && ln !== 'játékos' && !nameToUidKey.has(ln)) {
           nameToUidKey.set(ln, k);
         }
       }
@@ -9000,7 +9000,7 @@ class IdleBreakoutGame {
     }
 
     const myLower = (this.playerName || '').trim().toLowerCase();
-    if (myLower && myLower !== 'jĂˇtĂ©kos') {
+    if (myLower && myLower !== 'játékos') {
       byKey.delete(`name:${myLower}`);
     }
 
@@ -9024,8 +9024,8 @@ class IdleBreakoutGame {
       }
     }
 
-    // Alkalmazzuk a mĂ©g le nem futott (tĂˇvoli/offline) admin parancsokat a ranglista-nĂ©zetre is,
-    // hogy az ĂşjratĂ¶ltĂ©s utĂˇn se essen vissza a retained MQTT / korĂˇbbi felhĹ‘ Ăˇllapotra:
+    // Alkalmazzuk a még le nem futott (távoli/offline) admin parancsokat a ranglista-nézetre is,
+    // hogy az újratöltés után se essen vissza a retained MQTT / korábbi felhő állapotra:
     const pendingCmds = Object.values((this.lbAdminRules && this.lbAdminRules.playerCommands) || {})
       .filter(c => c && typeof c === 'object' && (c.issuedAt || 0) > 0)
       .sort((a, b) => (a.issuedAt || 0) - (b.issuedAt || 0));
@@ -9039,7 +9039,7 @@ class IdleBreakoutGame {
         const entryNameLower = (e.name || '').trim().toLowerCase();
         const matchesRule = (rule) => {
           const idHit = Array.isArray(rule.targetIds) && rule.targetIds.some(id => entryIds.includes(String(id)));
-          const nameHit = !!rule.targetNameLower && rule.targetNameLower !== 'jĂˇtĂ©kos' && entryNameLower === rule.targetNameLower;
+          const nameHit = !!rule.targetNameLower && rule.targetNameLower !== 'játékos' && entryNameLower === rule.targetNameLower;
           return idHit || nameHit;
         };
         const baseEffBaseline = Math.max(Number(e.ts) || 0, Number(e.adminUpdatedAt) || 0);
@@ -9079,8 +9079,8 @@ class IdleBreakoutGame {
   }
 
   applyEntryOverride(entry) {
-    // A rĂ©gi fagyasztott kliensoldali felĂĽlĂ­rĂˇsok helyett minden szerkesztĂ©s valĂłs idĹ‘ben
-    // a jĂˇtĂ©kos adatĂˇt Ă©s a Firestore ranglistĂˇt frissĂ­ti (playerCommands + adminUpdateLeaderboardDoc).
+    // A régi fagyasztott kliensoldali felülírások helyett minden szerkesztés valós időben
+    // a játékos adatát és a Firestore ranglistát frissíti (playerCommands + adminUpdateLeaderboardDoc).
     return entry;
   }
 
@@ -9095,20 +9095,20 @@ class IdleBreakoutGame {
       if (rules.bannedIds.includes(id)) return 'Tiltott ID/UID';
     }
     if (rules.bannedNames.includes(cleanLower) || rules.bannedNames.includes(origLower)) {
-      return 'Tiltott nĂ©v';
+      return 'Tiltott név';
     }
 
     if (entry.isPlayer && !rules.filterLocalSelf) {
       return null;
     }
 
-    if (rules.hideDefaultName && (!cleanLower || cleanLower === 'jĂˇtĂ©kos')) {
-      return 'Alap â€žJĂˇtĂ©kosâ€ť';
+    if (rules.hideDefaultName && (!cleanLower || cleanLower === 'játékos')) {
+      return 'Alap „Játékos”';
     }
 
     if (rules.hideGuests) {
       const isCloudAcc = !!(entry.uid || entry.fromFirestore || entry.isCustom || (entry.isPlayer && myUid));
-      if (!isCloudAcc) return 'VendĂ©g fiĂłk';
+      if (!isCloudAcc) return 'Vendég fiók';
     }
 
     if (rules.hideOffline && !entry.isOnline && !entry.isCustom) {
@@ -9136,8 +9136,8 @@ class IdleBreakoutGame {
       clientId: this.myPlayerId,
       fromFirestore: !!myUid,
       rawKeys: [this.myPlayerId, myUid].filter(Boolean),
-      name: this.playerName || 'JĂˇtĂ©kos',
-      _origName: this.playerName || 'JĂˇtĂ©kos',
+      name: this.playerName || 'Játékos',
+      _origName: this.playerName || 'Játékos',
       rebirths: this.rebirthCount,
       level: this.level,
       bricks: this.totalBricksDestroyed,
@@ -9217,7 +9217,7 @@ class IdleBreakoutGame {
     const roster = this.getRawLeaderboardRoster();
     const entries = roster.filter(e => !e._filterReason);
 
-    // RangsorolĂˇs: Rebirth csĂ¶kkenĹ‘, azon belĂĽl Szint csĂ¶kkenĹ‘, azon belĂĽl KiĂĽtĂ¶tt blokkok csĂ¶kkenĹ‘, majd determinisztikus nĂ©v/ID
+    // Rangsorolás: Rebirth csökkenő, azon belül Szint csökkenő, azon belül Kiütött blokkok csökkenő, majd determinisztikus név/ID
     entries.sort((a, b) => {
       if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
       if (b.level !== a.level) return b.level - a.level;
@@ -9228,7 +9228,7 @@ class IdleBreakoutGame {
     const selfEntry = roster.find(e => e.isPlayer);
     const selfFilterReason = (selfEntry && selfEntry._filterReason) ? selfEntry._filterReason : null;
     const playerIdx = entries.findIndex(e => e.isPlayer);
-    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : (selfFilterReason ? '#-- (szĹ±rve)' : '#--');
+    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : (selfFilterReason ? '#-- (szűrve)' : '#--');
 
     for (const prefix of ['', '-mobile']) {
       const rebEl = document.getElementById(`lb-player-rebirths${prefix}`);
@@ -9239,8 +9239,8 @@ class IdleBreakoutGame {
       if (rnkEl) rnkEl.textContent = playerRank;
     }
 
-    // A TOP 10 regisztrĂˇlt jĂˇtĂ©kosokat megjelĂ¶ljĂĽk, hogy offline Ăˇllapotban Ă©s ĂşjratĂ¶ltĂ©skor se tĹ±njenek el!
-    // (VendĂ©g / nem regisztrĂˇlt jĂˇtĂ©kos sosem kap Top 10 mentessĂ©get: 3 nap utĂˇn automatikusan tĂ¶rlĹ‘dik!)
+    // A TOP 10 regisztrált játékosokat megjelöljük, hogy offline állapotban és újratöltéskor se tűnjenek el!
+    // (Vendég / nem regisztrált játékos sosem kap Top 10 mentességet: 3 nap után automatikusan törlődik!)
     let top10Dirty = false;
     const top10Ids = new Set();
     for (const e of entries.slice(0, 10)) {
@@ -9266,7 +9266,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // Mindig csak a TOP 10 lĂˇtszik + ha a helyi jĂˇtĂ©kos nincs a TOP 10-ben, kĂ¶zvetlenĂĽl utĂˇna Ĺ‘ (pl. #16, #50, #163)
+    // Mindig csak a TOP 10 látszik + ha a helyi játékos nincs a TOP 10-ben, közvetlenül utána ő (pl. #16, #50, #163)
     const displayRows = entries.slice(0, 10).map((entry, idx) => ({
       entry,
       rank: idx + 1,
@@ -9285,19 +9285,19 @@ class IdleBreakoutGame {
     let rowsHtml = displayRows.map(({ entry, rank, pinnedAfterTop10 }) => {
       let medal = `#${rank}`;
       let rankClass = '';
-      if (rank === 1) { medal = 'đźĄ‡ 1'; rankClass = 'rank-top1'; }
-      else if (rank === 2) { medal = 'đźĄ 2'; rankClass = 'rank-top2'; }
-      else if (rank === 3) { medal = 'đźĄ‰ 3'; rankClass = 'rank-top3'; }
+      if (rank === 1) { medal = '🥇 1'; rankClass = 'rank-top1'; }
+      else if (rank === 2) { medal = '🥈 2'; rankClass = 'rank-top2'; }
+      else if (rank === 3) { medal = '🥉 3'; rankClass = 'rank-top3'; }
 
       const meClass = entry.isPlayer ? 'player-row-me' : '';
       const pinnedClass = pinnedAfterTop10 ? 'player-pinned-after-top10' : '';
       const isGuestEntry = !entry.isCustom && !entry.uid && !(entry.isPlayer && myLoggedUid);
       const guestWarnBadge = isGuestEntry
-        ? `<button type="button" class="guest-warn-badge" data-guest-name="${this.escapeHtml(entry.name)}" title="Nem regisztrĂˇlt jĂˇtĂ©kos â€” 3 nap utĂˇn automatikusan tĂ¶rlĹ‘dik az adatbĂˇzisbĂłl!" aria-label="Nem regisztrĂˇlt fiĂłk: 3 nap utĂˇn automatikusan tĂ¶rlĹ‘dik">!</button>`
+        ? `<button type="button" class="guest-warn-badge" data-guest-name="${this.escapeHtml(entry.name)}" title="Nem regisztrált játékos — 3 nap után automatikusan törlődik az adatbázisból!" aria-label="Nem regisztrált fiók: 3 nap után automatikusan törlődik">!</button>`
         : '';
       const meBadge = entry.isPlayer ? '<span class="badge-me">TE</span>' : '';
 
-      // Online stĂˇtusz: ha 45 mp-en belĂĽl jĂ¶tt Ă©lĹ‘ jel (vagy Ă©lĹ‘ Firestore/MQTT frissĂ­tĂ©s), kĂĽlĂ¶nben utoljĂˇra online idĹ‘
+      // Online státusz: ha 45 mp-en belül jött élő jel (vagy élő Firestore/MQTT frissítés), különben utoljára online idő
       const effTs = Math.max(Number(entry.ts) || 0, Number(entry.lastSeenLocalMs) || 0);
       const isOnline = entry.isPlayer || entry.isOnline || (effTs > 0 && (now - effTs) < 45000);
       const ageSec = isOnline ? 0 : (effTs > 0 ? Math.max(0, Math.floor((now - effTs) / 1000)) : null);
@@ -9305,14 +9305,14 @@ class IdleBreakoutGame {
         ? 'Online'
         : (ageSec !== null ? this.formatLastSeenAgo(ageSec) : 'Offline');
       const dotTitle = isOnline
-        ? 'Ă‰lĹ‘ben online'
-        : (ageSec !== null ? `UtoljĂˇra online: ${this.formatLastSeenAgo(ageSec)}` : 'Offline (mentett pontszĂˇm)');
+        ? 'Élőben online'
+        : (ageSec !== null ? `Utoljára online: ${this.formatLastSeenAgo(ageSec)}` : 'Offline (mentett pontszám)');
       const dotHtml = isOnline
-        ? `<span class="live-dot online" title="${dotTitle}">đźź˘</span>`
-        : `<span class="live-dot offline" title="${dotTitle}">âšŞ</span>`;
+        ? `<span class="live-dot online" title="${dotTitle}">🟢</span>`
+        : `<span class="live-dot offline" title="${dotTitle}">⚪</span>`;
 
       const dividerHtml = (pinnedAfterTop10 && rank > 11)
-        ? '<div class="leaderboard-gap-divider">â€˘ â€˘ â€˘</div>'
+        ? '<div class="leaderboard-gap-divider">• • •</div>'
         : '';
 
       return `${dividerHtml}
@@ -9331,7 +9331,7 @@ class IdleBreakoutGame {
     if (selfFilterReason) {
       rowsHtml = `
         <div class="leaderboard-self-filtered-notice">
-          đźŞž SajĂˇt sorod (<strong>TE</strong>) jelenleg szĹ±rve / elrejtve van: <u>${this.escapeHtml(selfFilterReason)}</u>
+          🪞 Saját sorod (<strong>TE</strong>) jelenleg szűrve / elrejtve van: <u>${this.escapeHtml(selfFilterReason)}</u>
         </div>
       ` + rowsHtml;
     }
@@ -9341,14 +9341,14 @@ class IdleBreakoutGame {
       rowsHtml += hasLiveNet
         ? `
           <div class="leaderboard-empty-hint">
-            đźŚ <strong>ValĂłs idejĹ± ranglista aktĂ­v!</strong><br>
-            KĂĽldd el a jĂˇtĂ©k linkjĂ©t barĂˇtaidnak: amint megnyitjĂˇk, automatikusan megjelennek itt Ă©s Ă©lĹ‘ben frissĂĽl a pontszĂˇmuk!
+            🌐 <strong>Valós idejű ranglista aktív!</strong><br>
+            Küldd el a játék linkjét barátaidnak: amint megnyitják, automatikusan megjelennek itt és élőben frissül a pontszámuk!
           </div>
         `
         : `
           <div class="leaderboard-empty-hint">
-            đź’ľ <strong>Helyi / Offline mĂłd aktĂ­v</strong><br>
-            Jelenleg nincs aktĂ­v felhĹ‘- vagy szerverkapcsolat; a haladĂˇsod helyben Ă©s JSON / mentĂ©si kĂłddal menthetĹ‘.
+            💾 <strong>Helyi / Offline mód aktív</strong><br>
+            Jelenleg nincs aktív felhő- vagy szerverkapcsolat; a haladásod helyben és JSON / mentési kóddal menthető.
           </div>
         `;
     }
@@ -9364,7 +9364,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- FejlesztĹ‘i Ranglista KezelĹ‘ FelĂĽlet ---
+  // --- Fejlesztői Ranglista Kezelő Felület ---
   isDevUnlocked() {
     try {
       return sessionStorage.getItem('idle_breakout_dev_unlocked') === '1';
@@ -9409,7 +9409,7 @@ class IdleBreakoutGame {
     const blocked = active && !this.isDevUnlocked();
     const overlay = document.getElementById('maintenance-overlay');
     const msgEl = document.getElementById('maintenance-message-text');
-    const defaultMsg = 'Technikai karbantartĂˇs zajlik. KĂ©rjĂĽk, vĂˇrj egy pillanatot â€” amint elkĂ©szĂĽltĂĽnk, a jĂˇtĂ©k automatikusan visszatĂ¶lt!';
+    const defaultMsg = 'Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!';
 
     if (msgEl) {
       msgEl.textContent = (this.lbAdminRules && this.lbAdminRules.maintenanceMessage) || defaultMsg;
@@ -9422,7 +9422,7 @@ class IdleBreakoutGame {
       this.lastTime = performance.now();
       this.lastTickMs = Date.now();
       if (announceResume) {
-        this.showToast('âś… A technikai karbantartĂˇs vĂ©get Ă©rt! JĂł jĂˇtĂ©kot!', 4500);
+        this.showToast('✅ A technikai karbantartás véget ért! Jó játékot!', 4500);
       }
     }
     this._wasMaintenanceBlocked = blocked;
@@ -9430,35 +9430,35 @@ class IdleBreakoutGame {
     const btn = document.getElementById('btn-dev-maintenance-toggle');
     if (btn) {
       btn.classList.toggle('is-active', active);
-      btn.textContent = active ? 'âś… KARBANTARTĂS VĂ‰GE' : 'đź› ď¸Ź KARBANTARTĂS';
+      btn.textContent = active ? '✅ KARBANTARTÁS VÉGE' : '🛠️ KARBANTARTÁS';
       btn.title = active
-        ? 'Kattints a pipĂˇra: minden jĂˇtĂ©kos azonnal visszakerĂĽl a jĂˇtĂ©kba!'
-        : 'Azonnali technikai karbantartĂˇs bekapcsolĂˇsa minden mĂˇs jĂˇtĂ©kosnĂˇl';
+        ? 'Kattints a pipára: minden játékos azonnal visszakerül a játékba!'
+        : 'Azonnali technikai karbantartás bekapcsolása minden más játékosnál';
     }
   }
 
   async devToggleMaintenanceMode() {
     if (!this.hasLiveServerTransport()) {
-      this.showToast('đź’ľ Helyi/Offline mĂłdban nincs tĂˇvoli kapcsolat â€” a globĂˇlis karbantartĂˇs nem kĂĽldhetĹ‘ ki.', 3500);
+      this.showToast('💾 Helyi/Offline módban nincs távoli kapcsolat — a globális karbantartás nem küldhető ki.', 3500);
       return;
     }
     if (!this.lbAdminRules) this.lbAdminRules = this.getDefaultAdminRules();
     const currentlyActive = !!this.lbAdminRules.maintenanceMode;
     if (!currentlyActive) {
-      if (!confirm('Biztosan bekapcsolod a TECHNIKAI KARBANTARTĂS mĂłdot?\n\nMinden mĂˇs jĂˇtĂ©kosnĂˇl AZONNAL eltĹ±nik a jĂˇtĂ©k, Ă©s csak a karbantartĂˇs ĂĽzenet lĂˇtszik. Ha kĂ©sz vagy, nyomj a zĂ¶ld âś… pipĂˇra!')) {
+      if (!confirm('Biztosan bekapcsolod a TECHNIKAI KARBANTARTÁS módot?\n\nMinden más játékosnál AZONNAL eltűnik a játék, és csak a karbantartás üzenet látszik. Ha kész vagy, nyomj a zöld ✅ pipára!')) {
         return;
       }
       this.lbAdminRules.maintenanceMode = true;
       this.lbAdminRules.maintenanceUpdatedAt = Date.now();
       this.updateMaintenanceOverlay(false);
       await this.syncAdminRulesGlobally(false);
-      this.showToast('đź› ď¸Ź Technikai karbantartĂˇs AKTIVĂLVA minden mĂˇs jĂˇtĂ©kosnĂˇl! Ha vĂ©geztĂ©l, kattints a zĂ¶ld âś… pipĂˇra!', 4500);
+      this.showToast('🛠️ Technikai karbantartás AKTIVÁLVA minden más játékosnál! Ha végeztél, kattints a zöld ✅ pipára!', 4500);
     } else {
       this.lbAdminRules.maintenanceMode = false;
       this.lbAdminRules.maintenanceUpdatedAt = Date.now();
       this.updateMaintenanceOverlay(false);
       await this.syncAdminRulesGlobally(false);
-      this.showToast('âś… KarbantartĂˇs leĂˇllĂ­tva â€” minden jĂˇtĂ©kos azonnal visszakerĂĽlt a jĂˇtĂ©kba!', 4000);
+      this.showToast('✅ Karbantartás leállítva — minden játékos azonnal visszakerült a játékba!', 4000);
     }
   }
 
@@ -9524,7 +9524,7 @@ class IdleBreakoutGame {
           if (window.soundEngine) window.soundEngine.playLevelUp();
         } else {
           if (pinErr) {
-            pinErr.textContent = 'HibĂˇs fejlesztĹ‘i kĂłd!';
+            pinErr.textContent = 'Hibás fejlesztői kód!';
             pinErr.style.display = 'block';
           }
         }
@@ -9573,7 +9573,7 @@ class IdleBreakoutGame {
     if (syncBtn) {
       syncBtn.addEventListener('click', () => {
         if (!this.hasLiveServerTransport()) {
-          this.showToast('đź’ľ Helyi/Offline mĂłdban nincs aktĂ­v szerverkapcsolat a szinkronhoz.', 3200);
+          this.showToast('💾 Helyi/Offline módban nincs aktív szerverkapcsolat a szinkronhoz.', 3200);
           return;
         }
         this.requestLivePeersSync();
@@ -9583,13 +9583,13 @@ class IdleBreakoutGame {
     if (forceReloadBtn) {
       forceReloadBtn.addEventListener('click', async () => {
         if (!this.hasLiveServerTransport()) {
-          this.showToast('đź’ľ Helyi/Offline mĂłdban a tĂˇvoli ĂşjratĂ¶ltĂ©s nem kĂĽldhetĹ‘ ki.', 3200);
+          this.showToast('💾 Helyi/Offline módban a távoli újratöltés nem küldhető ki.', 3200);
           return;
         }
         this.lbAdminRules.minClientVersion = APP_VERSION;
         this.lbAdminRules.forceReloadToken = Date.now();
         await this.syncAdminRulesGlobally(false);
-        this.showToast(`đź”„ <strong>FrissĂ­tĂ©si parancs kikĂĽldve (v${APP_VERSION})!</strong> Minden online jĂˇtĂ©kos pĂˇr mĂˇsodpercen belĂĽl automatikusan ĂşjratĂ¶lt.`, 4500);
+        this.showToast(`🔄 <strong>Frissítési parancs kiküldve (v${APP_VERSION})!</strong> Minden online játékos pár másodpercen belül automatikusan újratölt.`, 4500);
       });
     }
     const seasonWipeBtn = document.getElementById('btn-dev-season-wipe');
@@ -9645,7 +9645,7 @@ class IdleBreakoutGame {
           this.lbAdminRules[prop] = !!cb.checked;
           if (prop === 'whitelistOnly' && cb.checked && this.lbAdminRules.whitelistNames.length === 0) {
             const myClean = (this.playerName || '').trim().toLowerCase();
-            if (myClean && myClean !== 'jĂˇtĂ©kos') {
+            if (myClean && myClean !== 'játékos') {
               this.lbAdminRules.whitelistNames.push(myClean);
             }
           }
@@ -9696,7 +9696,7 @@ class IdleBreakoutGame {
     const resetRulesBtn = document.getElementById('btn-dev-reset-rules');
     if (resetRulesBtn) {
       resetRulesBtn.addEventListener('click', () => {
-        if (!confirm('Biztosan tĂ¶rlĂ¶d az Ă¶sszes tiltĂˇst, engedĂ©lyezĹ‘listĂˇt Ă©s parancsot?')) return;
+        if (!confirm('Biztosan törlöd az összes tiltást, engedélyezőlistát és parancsot?')) return;
         this.lbAdminRules = this.getDefaultAdminRules();
         this.syncAdminRulesGlobally(true);
       });
@@ -9709,11 +9709,11 @@ class IdleBreakoutGame {
     const lvlIn = document.getElementById('dev-add-lvl');
     const rawName = (nameIn ? nameIn.value : '').trim();
     if (!rawName) {
-      this.showToast('âš ď¸Ź Adj meg egy jĂˇtĂ©kosnevet!', 2200);
+      this.showToast('⚠️ Adj meg egy játékosnevet!', 2200);
       return;
     }
     if (rawName.length > 12) {
-      this.showToast('âš ď¸Ź A nĂ©v legfeljebb 12 karakter lehet!', 2400);
+      this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
       return;
     }
     const name = rawName.slice(0, 12);
@@ -9734,7 +9734,7 @@ class IdleBreakoutGame {
   devOpenEditDrawer(entry) {
     this.devEditTarget = entry;
     this.devEditInitial = {
-      name: entry.name || 'JĂˇtĂ©kos',
+      name: entry.name || 'Játékos',
       rebirths: Number(entry.rebirths) || 0,
       level: Number(entry.level) || 1
     };
@@ -9748,8 +9748,8 @@ class IdleBreakoutGame {
     const moneyIn = document.getElementById('dev-edit-add-money');
     const currRow = document.getElementById('dev-edit-currency-row');
 
-    if (lbl) lbl.textContent = `${entry.name} (${entry.isPlayer ? 'TE' : (entry.isCustom ? 'KĂ©zi' : 'TĂˇvoli')})`;
-    if (nIn) nIn.value = entry.name || 'JĂˇtĂ©kos';
+    if (lbl) lbl.textContent = `${entry.name} (${entry.isPlayer ? 'TE' : (entry.isCustom ? 'Kézi' : 'Távoli')})`;
+    if (nIn) nIn.value = entry.name || 'Játékos';
     if (rIn) rIn.value = entry.rebirths ?? 0;
     if (lIn) lIn.value = entry.level ?? 1;
     if (bbIn) bbIn.value = '0';
@@ -9770,17 +9770,17 @@ class IdleBreakoutGame {
     const moneyIn = document.getElementById('dev-edit-add-money');
 
     const init = this.devEditInitial || {
-      name: entry.name || 'JĂˇtĂ©kos',
+      name: entry.name || 'Játékos',
       rebirths: Number(entry.rebirths) || 0,
       level: Number(entry.level) || 1
     };
 
     const rawName = (nIn ? nIn.value : entry.name).trim();
     if (rawName.length > 12) {
-      this.showToast('âš ď¸Ź A nĂ©v legfeljebb 12 karakter lehet!', 2400);
+      this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
       return;
     }
-    const newName = rawName.slice(0, 12) || String(init.name || entry.name || 'JĂˇtĂ©kos').slice(0, 12);
+    const newName = rawName.slice(0, 12) || String(init.name || entry.name || 'Játékos').slice(0, 12);
     const parsedReb = rIn ? parseInt(rIn.value, 10) : NaN;
     const parsedLvl = lIn ? parseInt(lIn.value, 10) : NaN;
     const newReb = Number.isNaN(parsedReb) ? init.rebirths : Math.max(0, Math.min(999999, parsedReb));
@@ -9794,7 +9794,7 @@ class IdleBreakoutGame {
     const lvlChanged = newLvl !== init.level;
     const hasCurrencyGift = addBB !== 0 || addBT !== 0 || addMoney !== 0;
 
-    // RĂ©gi statikus felĂĽlĂ­rĂˇsok tĂ¶rlĂ©se, hogy a jĂˇtĂ©kos ne ragadjon be fix szĂˇmra:
+    // Régi statikus felülírások törlése, hogy a játékos ne ragadjon be fix számra:
     if (this.lbAdminRules && this.lbAdminRules.overrides) {
       for (const k of [
         entry.uid,
@@ -9840,10 +9840,10 @@ class IdleBreakoutGame {
       if (hasCurrencyGift) {
         if (window.soundEngine) window.soundEngine.playCoin();
         const giftParts = [];
-        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} â­ BB`);
-        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} đź‘‘ BT`);
+        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} ⭐ BB`);
+        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} 👑 BT`);
         if (addMoney !== 0) giftParts.push(`${addMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(addMoney))}`);
-        this.showToast(`đźŽ SajĂˇt jĂłvĂˇĂ­rĂˇs: ${giftParts.join(' â€˘ ')}!`, 3500);
+        this.showToast(`🎁 Saját jóváírás: ${giftParts.join(' • ')}!`, 3500);
       }
     } else if (entry.isCustom) {
       const cp = this.lbAdminRules.customPlayers.find(c => c.id === entry.id);
@@ -9926,10 +9926,10 @@ class IdleBreakoutGame {
         }
 
         const giftParts = [];
-        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} â­ BB`);
-        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} đź‘‘ BT`);
+        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} ⭐ BB`);
+        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} 👑 BT`);
         if (addMoney !== 0) giftParts.push(`${addMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(addMoney))}`);
-        this.showToast(`đźŽ KikĂĽldve ${this.escapeHtml(entry.name)} szĂˇmĂˇra: ${giftParts.join(' â€˘ ')}!`, 3800);
+        this.showToast(`🎁 Kiküldve ${this.escapeHtml(entry.name)} számára: ${giftParts.join(' • ')}!`, 3800);
       }
     }
 
@@ -9989,8 +9989,8 @@ class IdleBreakoutGame {
     let placeholder = '';
     let maxLenAttr = '';
     if (field === 'name') {
-      initVal = entry.name || 'JĂˇtĂ©kos';
-      placeholder = 'NĂ©v (max 12)';
+      initVal = entry.name || 'Játékos';
+      placeholder = 'Név (max 12)';
       maxLenAttr = 'maxlength="12"';
     } else if (field === 'bb') {
       initVal = (entry.bb !== null && entry.bb !== undefined) ? String(Math.max(0, Math.floor(Number(entry.bb) || 0))) : '';
@@ -10003,10 +10003,10 @@ class IdleBreakoutGame {
       placeholder = 'pl. 500k / -100k';
     } else if (field === 'rebirths') {
       initVal = String(Math.max(0, Math.floor(Number(entry.rebirths) || 0)));
-      placeholder = 'pontos szĂˇm (pl. 4)';
+      placeholder = 'pontos szám (pl. 4)';
     } else if (field === 'level') {
       initVal = String(Math.max(1, Math.floor(Number(entry.level) || 1)));
-      placeholder = 'pontos szĂˇm (pl. 50)';
+      placeholder = 'pontos szám (pl. 50)';
     }
 
     let finished = false;
@@ -10031,8 +10031,8 @@ class IdleBreakoutGame {
     hostEl.innerHTML = `
       <span class="dev-inline-edit-wrap ${isName ? 'is-name-edit' : ''}">
         <input type="text" class="dev-inline-input" ${maxLenAttr} placeholder="${this.escapeHtml(placeholder)}" />
-        <button type="button" class="dev-inline-btn ok" title="MentĂ©s (Enter)">âś“</button>
-        <button type="button" class="dev-inline-btn cancel" title="MĂ©gse (Esc)">âś•</button>
+        <button type="button" class="dev-inline-btn ok" title="Mentés (Enter)">✓</button>
+        <button type="button" class="dev-inline-btn cancel" title="Mégse (Esc)">✕</button>
       </span>
     `;
 
@@ -10105,7 +10105,7 @@ class IdleBreakoutGame {
       return;
     }
 
-    const curName = String(entry.name || 'JĂˇtĂ©kos').slice(0, 12);
+    const curName = String(entry.name || 'Játékos').slice(0, 12);
     const curReb = Math.max(0, Math.floor(Number(entry.rebirths) || 0));
     const curLvl = Math.max(1, Math.floor(Number(entry.level) || 1));
 
@@ -10121,7 +10121,7 @@ class IdleBreakoutGame {
         return;
       }
       if (trimmed.length > 12) {
-        this.showToast('âš ď¸Ź A nĂ©v legfeljebb 12 karakter lehet!', 2400);
+        this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
         this.renderDevLeaderboardPanel();
         return;
       }
@@ -10133,7 +10133,7 @@ class IdleBreakoutGame {
     } else if (field === 'rebirths') {
       parsedNum = this.parseDevNumericInput(rawValue, true);
       if (!parsedNum) {
-        this.showToast('âš ď¸Ź Ă‰rvĂ©nytelen szĂˇm! (pl. 10 vagy +2)', 2400);
+        this.showToast('⚠️ Érvénytelen szám! (pl. 10 vagy +2)', 2400);
         this.renderDevLeaderboardPanel();
         return;
       }
@@ -10147,7 +10147,7 @@ class IdleBreakoutGame {
     } else if (field === 'level') {
       parsedNum = this.parseDevNumericInput(rawValue, true);
       if (!parsedNum) {
-        this.showToast('âš ď¸Ź Ă‰rvĂ©nytelen szĂˇm! (pl. 100 vagy +10)', 2400);
+        this.showToast('⚠️ Érvénytelen szám! (pl. 100 vagy +10)', 2400);
         this.renderDevLeaderboardPanel();
         return;
       }
@@ -10161,7 +10161,7 @@ class IdleBreakoutGame {
     } else if (field === 'bb' || field === 'bt' || field === 'money') {
       parsedNum = this.parseDevNumericInput(rawValue, true);
       if (!parsedNum) {
-        this.showToast('âš ď¸Ź Ă‰rvĂ©nytelen Ă¶sszeg! (pl. 50, +10, 500k)', 2600);
+        this.showToast('⚠️ Érvénytelen összeg! (pl. 50, +10, 500k)', 2600);
         this.renderDevLeaderboardPanel();
         return;
       }
@@ -10174,7 +10174,7 @@ class IdleBreakoutGame {
       return;
     }
 
-    // RĂ©gi statikus felĂĽlĂ­rĂˇsok tĂ¶rlĂ©se, hogy ne akadĂˇlyozzĂˇk az Ăşj Ă©rtĂ©ket:
+    // Régi statikus felülírások törlése, hogy ne akadályozzák az új értéket:
     if (this.lbAdminRules && this.lbAdminRules.overrides) {
       for (const k of [
         entry.uid,
@@ -10192,25 +10192,25 @@ class IdleBreakoutGame {
       let toastMsg = '';
       if (field === 'name') {
         this.setPlayerNameDirect(newName);
-        toastMsg = `âśŹď¸Ź SajĂˇt nĂ©v mĂłdosĂ­tva: <strong>${this.escapeHtml(newName)}</strong>`;
+        toastMsg = `✏️ Saját név módosítva: <strong>${this.escapeHtml(newName)}</strong>`;
       } else if (field === 'rebirths') {
         this.rebirthCount = newReb;
         this.rebirthMultiplier = this.getRebirthMultiplier();
-        toastMsg = `đź”„ SajĂˇt Rebirth: <strong>${newReb}</strong>`;
+        toastMsg = `🔄 Saját Rebirth: <strong>${newReb}</strong>`;
       } else if (field === 'level') {
         const differs = newLvl !== this.level;
         this.level = newLvl;
         if (differs) this.generateLevel(this.level);
-        toastMsg = `đźš© SajĂˇt Szint: <strong>${newLvl}</strong>`;
+        toastMsg = `🚩 Saját Szint: <strong>${newLvl}</strong>`;
       } else if (field === 'bb') {
         this.bb = parsedNum.mode === 'delta' ? Math.max(0, this.bb + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `â­ SajĂˇt BB = <strong>${this.bb.toLocaleString('hu-HU')}</strong>`;
+        toastMsg = `⭐ Saját BB = <strong>${this.bb.toLocaleString('hu-HU')}</strong>`;
       } else if (field === 'bt') {
         this.bossTokens = parsedNum.mode === 'delta' ? Math.max(0, this.bossTokens + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `đź‘‘ SajĂˇt BT = <strong>${this.bossTokens.toLocaleString('hu-HU')}</strong>`;
+        toastMsg = `👑 Saját BT = <strong>${this.bossTokens.toLocaleString('hu-HU')}</strong>`;
       } else if (field === 'money') {
         this.money = parsedNum.mode === 'delta' ? Math.max(0, this.money + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `đź’µ SajĂˇt PĂ©nz = <strong>$${this.formatNumber(this.money)}</strong>`;
+        toastMsg = `💵 Saját Pénz = <strong>$${this.formatNumber(this.money)}</strong>`;
       }
 
       this.lastAdminEditAt = Date.now();
@@ -10241,7 +10241,7 @@ class IdleBreakoutGame {
       return;
     }
 
-    // TĂˇvoli jĂˇtĂ©kos szerkesztĂ©se
+    // Távoli játékos szerkesztése
     const now = Date.now();
     const matchIds = this.getEntryMatchIds(entry);
     const origLower = (entry._origName || entry.name || '').trim().toLowerCase();
@@ -10288,13 +10288,13 @@ class IdleBreakoutGame {
         });
       }
 
-      this.showToast(`âś… ${this.escapeHtml(entry.name)} frissĂ­tve!`, 2800);
+      this.showToast(`✅ ${this.escapeHtml(entry.name)} frissítve!`, 2800);
       await this.syncAdminRulesGlobally(false);
       this.renderDevLeaderboardPanel(true);
       return;
     }
 
-    // BB / BT / PĂ©nz kĂ¶zvetlen beĂˇllĂ­tĂˇsa vagy mĂłdosĂ­tĂˇsa (kĂĽlĂ¶n currencyGifts Ăˇgban â€” nem nullĂˇz semmilyen statot!)
+    // BB / BT / Pénz közvetlen beállítása vagy módosítása (külön currencyGifts ágban — nem nulláz semmilyen statot!)
     if (!this.lbAdminRules.currencyGifts || typeof this.lbAdminRules.currencyGifts !== 'object') {
       this.lbAdminRules.currencyGifts = {};
     }
@@ -10318,37 +10318,37 @@ class IdleBreakoutGame {
       if (parsedNum.mode === 'set') {
         giftPayload.setBB = parsedNum.value;
         resolvedVal = parsedNum.value;
-        toastMsg = `â­ ${this.escapeHtml(entry.name)} BB beĂˇllĂ­tva: ${resolvedVal.toLocaleString('hu-HU')}!`;
+        toastMsg = `⭐ ${this.escapeHtml(entry.name)} BB beállítva: ${resolvedVal.toLocaleString('hu-HU')}!`;
       } else {
         giftPayload.addBB = parsedNum.value;
         if (entry.bb !== null && entry.bb !== undefined) {
           resolvedVal = Math.max(0, Math.floor(Number(entry.bb) || 0) + parsedNum.value);
         }
-        toastMsg = `đźŽ ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} â­ BB!`;
+        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} ⭐ BB!`;
       }
     } else if (field === 'bt') {
       if (parsedNum.mode === 'set') {
         giftPayload.setBT = parsedNum.value;
         resolvedVal = parsedNum.value;
-        toastMsg = `đź‘‘ ${this.escapeHtml(entry.name)} BT beĂˇllĂ­tva: ${resolvedVal.toLocaleString('hu-HU')}!`;
+        toastMsg = `👑 ${this.escapeHtml(entry.name)} BT beállítva: ${resolvedVal.toLocaleString('hu-HU')}!`;
       } else {
         giftPayload.addBT = parsedNum.value;
         if (entry.bt !== null && entry.bt !== undefined) {
           resolvedVal = Math.max(0, Math.floor(Number(entry.bt) || 0) + parsedNum.value);
         }
-        toastMsg = `đźŽ ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} đź‘‘ BT!`;
+        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} 👑 BT!`;
       }
     } else if (field === 'money') {
       if (parsedNum.mode === 'set') {
         giftPayload.setMoney = parsedNum.value;
         resolvedVal = parsedNum.value;
-        toastMsg = `đź’µ ${this.escapeHtml(entry.name)} pĂ©nze beĂˇllĂ­tva: $${this.formatNumber(resolvedVal)}!`;
+        toastMsg = `💵 ${this.escapeHtml(entry.name)} pénze beállítva: $${this.formatNumber(resolvedVal)}!`;
       } else {
         giftPayload.addMoney = parsedNum.value;
         if (entry.money !== null && entry.money !== undefined) {
           resolvedVal = Math.max(0, Math.floor(Number(entry.money) || 0) + parsedNum.value);
         }
-        toastMsg = `đźŽ ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(parsedNum.value))}!`;
+        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(parsedNum.value))}!`;
       }
     }
 
@@ -10385,7 +10385,7 @@ class IdleBreakoutGame {
   }
 
   async devBanOrUnbanEntry(entry) {
-    const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott nĂ©v';
+    const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott név';
     const matchIds = this.getEntryMatchIds(entry);
     const cleanLower = (entry._origName || entry.name || '').trim().toLowerCase();
 
@@ -10396,7 +10396,7 @@ class IdleBreakoutGame {
       for (const id of matchIds) {
         if (!this.lbAdminRules.bannedIds.includes(id)) this.lbAdminRules.bannedIds.push(id);
       }
-      if (cleanLower && cleanLower !== 'jĂˇtĂ©kos' && !this.lbAdminRules.bannedNames.includes(cleanLower)) {
+      if (cleanLower && cleanLower !== 'játékos' && !this.lbAdminRules.bannedNames.includes(cleanLower)) {
         this.lbAdminRules.bannedNames.push(cleanLower);
       }
       if (!entry.isPlayer && !entry.isCustom) {
@@ -10410,7 +10410,7 @@ class IdleBreakoutGame {
 
   async devToggleWhitelistEntry(entry) {
     const cleanLower = (entry._origName || entry.name || '').trim().toLowerCase();
-    const targetKey = (cleanLower && cleanLower !== 'jĂˇtĂ©kos') ? cleanLower : String(entry.uid || entry.id || '').toLowerCase();
+    const targetKey = (cleanLower && cleanLower !== 'játékos') ? cleanLower : String(entry.uid || entry.id || '').toLowerCase();
     if (!targetKey) return;
     const idx = this.lbAdminRules.whitelistNames.indexOf(targetKey);
     if (idx >= 0) {
@@ -10423,7 +10423,7 @@ class IdleBreakoutGame {
 
   async devDeleteEntry(entry) {
     if (entry.isPlayer) {
-      this.showToast('â„ąď¸Ź A sajĂˇt (TE) sorodat TiltĂˇssal vagy â€žSajĂˇt sorom szĹ±rĂ©seâ€ť kapcsolĂłval tudod elrejteni.', 3200);
+      this.showToast('ℹ️ A saját (TE) sorodat Tiltással vagy „Saját sorom szűrése” kapcsolóval tudod elrejteni.', 3200);
       return;
     }
     if (entry.isCustom) {
@@ -10452,20 +10452,20 @@ class IdleBreakoutGame {
     let cloudNote = '';
     if (this.cloud && this.cloud.db) {
       const res = await this.cloud.adminDeleteLeaderboardDocs([entry.docId, entry.uid, entry.id].filter(Boolean));
-      if (res.deleted > 0) cloudNote = ' (+ Firestore tĂ¶rĂ¶lve)';
+      if (res.deleted > 0) cloudNote = ' (+ Firestore törölve)';
       else if (res.permissionDenied) {
-        // Ha a Firestore szabĂˇly tiltja mĂˇs dokumentumĂˇnak tĂ¶rlĂ©sĂ©t, automatikusan ID-tiltĂˇssal biztosĂ­tjuk, hogy ne jĂ¶jjĂ¶n vissza!
+        // Ha a Firestore szabály tiltja más dokumentumának törlését, automatikusan ID-tiltással biztosítjuk, hogy ne jöjjön vissza!
         for (const k of keys) {
           if (!this.lbAdminRules.bannedIds.includes(k)) this.lbAdminRules.bannedIds.push(k);
         }
-        cloudNote = ' (Firestore jogosultsĂˇg hiĂˇnyĂˇban globĂˇlis elrejtĂ©s aktivĂˇlva!)';
+        cloudNote = ' (Firestore jogosultság hiányában globális elrejtés aktiválva!)';
         await this.syncAdminRulesGlobally(false);
       }
     }
 
     this.renderLeaderboard();
     this.renderDevLeaderboardPanel();
-    this.showToast(`đź—‘ď¸Ź â€ž${this.escapeHtml(entry.name)}â€ť eltĂˇvolĂ­tva${cloudNote}`, 3200);
+    this.showToast(`🗑️ „${this.escapeHtml(entry.name)}” eltávolítva${cloudNote}`, 3200);
   }
 
   async devPruneStaleEntries() {
@@ -10480,7 +10480,7 @@ class IdleBreakoutGame {
         pruned++;
         continue;
       }
-      const isUnnamed = (rp.name || '').trim().toLowerCase() === 'jĂˇtĂ©kos';
+      const isUnnamed = (rp.name || '').trim().toLowerCase() === 'játékos';
       const isExpiredGuest = this.isGuestRecordExpired(rp, now);
       const isStaleUnnamedGhost = isUnnamed && !rp.uid && !rp.fromFirestore && (now - (rp.ts || 0) > 25000);
       if (isExpiredGuest || isStaleUnnamedGhost) {
@@ -10497,10 +10497,10 @@ class IdleBreakoutGame {
     }
     this.renderLeaderboard();
     this.renderDevLeaderboardPanel();
-    this.showToast(`đź§ą ${pruned} lejĂˇrt / nĂ©vtelen cache bejegyzĂ©s megtisztĂ­tva!`, 3000);
+    this.showToast(`🧹 ${pruned} lejárt / névtelen cache bejegyzés megtisztítva!`, 3000);
   }
 
-  // --- Admin Mail System (JĂˇtĂ©kos PostafiĂłk + FejlesztĹ‘i LevĂ©lkĂĽldĹ‘) ---
+  // --- Admin Mail System (Játékos Postafiók + Fejlesztői Levélküldő) ---
   initMailSystem() {
     const openBtn = document.getElementById('btn-open-mail');
     const modal = document.getElementById('mail-modal');
@@ -10537,13 +10537,13 @@ class IdleBreakoutGame {
       if (!m) return false;
       if (m.targetMode !== 'player') return true;
       const idMatch = Array.isArray(m.targetIds) && m.targetIds.some(id => myIds.includes(String(id)));
-      const nameMatch = !!m.targetNameLower && m.targetNameLower !== 'jĂˇtĂ©kos' && myNameLower === m.targetNameLower;
+      const nameMatch = !!m.targetNameLower && m.targetNameLower !== 'játékos' && myNameLower === m.targetNameLower;
       return idMatch || nameMatch;
     }).sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0));
   }
 
   async devExecuteGlobalSeasonWipe() {
-    if (!confirm('Biztosan nullĂˇzod MINDENKI statjĂˇt (Szint 1, Rebirth 0, +5 BT Ă©s +1 BB kĂˇrpĂłtlĂˇs), Ă©s kikĂĽldĂ¶d a globĂˇlis Szezon 2 levelet? (A skinek megmaradnak!)')) {
+    if (!confirm('Biztosan nullázod MINDENKI statját (Szint 1, Rebirth 0, +5 BT és +1 BB kárpótlás), és kiküldöd a globális Szezon 2 levelet? (A skinek megmaradnak!)')) {
       return;
     }
     const now = Date.now();
@@ -10580,7 +10580,7 @@ class IdleBreakoutGame {
     for (const entry of roster) {
       const matchIds = this.getEntryMatchIds(entry);
       const nameLower = (entry._origName || entry.name || '').trim().toLowerCase();
-      if (matchIds.length === 0 && (!nameLower || nameLower === 'jĂˇtĂ©kos')) continue;
+      if (matchIds.length === 0 && (!nameLower || nameLower === 'játékos')) continue;
       cmdIdx++;
       const statCmdId = 'sr_stat_' + now.toString(36) + '_' + cmdIdx;
       const curCmdId = 'sr_cur_' + now.toString(36) + '_' + cmdIdx;
@@ -10665,9 +10665,9 @@ class IdleBreakoutGame {
     this.renderDevLeaderboardPanel(true);
 
     const fsNote = fsDeniedCount > 0 && fsOkCount === 0
-      ? ' (GlobĂˇlis szabĂˇly + Ă©lĹ‘ parancsok aktĂ­vak mindenkinek!)'
+      ? ' (Globális szabály + élő parancsok aktívak mindenkinek!)'
       : '';
-    this.showToast(`đź§ą Szezon 2 GlobĂˇlis Reset + 5 BT & 1 BB kĂˇrpĂłtlĂˇs + LevĂ©l kikĂĽldve!${fsNote}`, 5500);
+    this.showToast(`🧹 Szezon 2 Globális Reset + 5 BT & 1 BB kárpótlás + Levél kiküldve!${fsNote}`, 5500);
   }
 
   updateMailUnreadBadge(notifyNew = false) {
@@ -10686,7 +10686,7 @@ class IdleBreakoutGame {
       if (!this._toastedMailIds.has(newest.id) && (newest.sentAt || 0) >= ((this._sessionStartedAt || Date.now()) - 120000)) {
         this._toastedMailIds.add(newest.id);
         if (window.soundEngine) window.soundEngine.playCoin();
-        this.showToast(`đź“© <strong>Ăšj admin levĂ©l:</strong> ${this.escapeHtml(newest.title)} â€” nĂ©zd meg a âś‰ď¸Ź gombon!`, 5000);
+        this.showToast(`📩 <strong>Új admin levél:</strong> ${this.escapeHtml(newest.title)} — nézd meg a ✉️ gombon!`, 5000);
       }
     }
   }
@@ -10720,7 +10720,7 @@ class IdleBreakoutGame {
     if (!listEl) return;
     const mails = this.getPlayerInboxMails();
     if (mails.length === 0) {
-      listEl.innerHTML = '<div class="mail-empty-state">đź“­ MĂ©g nincs ĂĽzeneted az admintĂłl.</div>';
+      listEl.innerHTML = '<div class="mail-empty-state">📭 Még nincs üzeneted az admintól.</div>';
       return;
     }
 
@@ -10731,16 +10731,16 @@ class IdleBreakoutGame {
       const agoTxt = secAgo !== null ? this.formatLastSeenAgo(secAgo) : '';
       const dateTxt = m.sentAt ? new Date(m.sentAt).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       const scopePill = m.targetMode === 'player'
-        ? '<span class="mail-pill-scope is-personal">đźŽŻ SzemĂ©lyes</span>'
-        : '<span class="mail-pill-scope">đźŚŤ Mindenkinek</span>';
-      const newPill = isUnreadHighlight ? '<span class="mail-pill-new">ĂšJ</span>' : '';
+        ? '<span class="mail-pill-scope is-personal">🎯 Személyes</span>'
+        : '<span class="mail-pill-scope">🌍 Mindenkinek</span>';
+      const newPill = isUnreadHighlight ? '<span class="mail-pill-new">ÚJ</span>' : '';
       return `
         <div class="mail-card ${isUnreadHighlight ? 'is-unread' : ''}">
           <div class="mail-card-head">
             <span class="mail-card-title">${this.escapeHtml(m.title)}</span>
             <span class="mail-card-badges">${newPill}${scopePill}</span>
           </div>
-          <div class="mail-card-meta">đź› ď¸Ź Admin â€˘ ${dateTxt}${agoTxt ? ` (${agoTxt})` : ''}</div>
+          <div class="mail-card-meta">🛠️ Admin • ${dateTxt}${agoTxt ? ` (${agoTxt})` : ''}</div>
           <div class="mail-card-body">${this.escapeHtml(m.body)}</div>
         </div>
       `;
@@ -10762,9 +10762,9 @@ class IdleBreakoutGame {
         .map(e => {
           const val = e.uid || e.id || '';
           const tag = e.isPlayer ? ' (TE)' : '';
-          return `<option value="${this.escapeHtml(val)}">đź‘¤ ${this.escapeHtml(e.name)}${tag}</option>`;
+          return `<option value="${this.escapeHtml(val)}">👤 ${this.escapeHtml(e.name)}${tag}</option>`;
         }).join('');
-      sel.innerHTML = `<option value="__ALL__">đźŚŤ Minden jĂˇtĂ©kosnak (GlobĂˇlis)</option>${playerOpts}`;
+      sel.innerHTML = `<option value="__ALL__">🌍 Minden játékosnak (Globális)</option>${playerOpts}`;
       if ([...sel.options].some(o => o.value === prevVal)) {
         sel.value = prevVal;
       }
@@ -10773,20 +10773,20 @@ class IdleBreakoutGame {
     const sentEl = document.getElementById('dev-sent-mails-list');
     if (sentEl) {
       if (allMails.length === 0) {
-        sentEl.innerHTML = '<div class="leaderboard-empty-hint">MĂ©g nem kĂĽldtĂ©l levelet.</div>';
+        sentEl.innerHTML = '<div class="leaderboard-empty-hint">Még nem küldtél levelet.</div>';
       } else {
         const now = Date.now();
         sentEl.innerHTML = [...allMails].sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0)).map(m => {
           const secAgo = m.sentAt ? Math.max(0, Math.floor((now - m.sentAt) / 1000)) : null;
           const agoTxt = secAgo !== null ? this.formatLastSeenAgo(secAgo) : '';
-          const scopeLabel = m.targetMode === 'player' ? `đźŽŻ ${m.targetName}` : 'đźŚŤ Mindenkinek';
+          const scopeLabel = m.targetMode === 'player' ? `🎯 ${m.targetName}` : '🌍 Mindenkinek';
           return `
             <div class="dev-sent-mail-item">
               <div class="dev-sent-mail-head">
                 <span class="dev-sent-mail-title">${this.escapeHtml(m.title)}</span>
                 <span class="dev-sent-mail-meta">
-                  <span>${this.escapeHtml(scopeLabel)}${agoTxt ? ` â€˘ ${agoTxt}` : ''}</span>
-                  <button type="button" class="dev-act-btn act-del" data-del-mail="${this.escapeHtml(m.id)}" title="LevĂ©l visszavonĂˇsa / tĂ¶rlĂ©se">đź—‘ď¸Ź</button>
+                  <span>${this.escapeHtml(scopeLabel)}${agoTxt ? ` • ${agoTxt}` : ''}</span>
+                  <button type="button" class="dev-act-btn act-del" data-del-mail="${this.escapeHtml(m.id)}" title="Levél visszavonása / törlése">🗑️</button>
                 </span>
               </div>
               <div class="dev-sent-mail-body">${this.escapeHtml(m.body)}</div>
@@ -10811,7 +10811,7 @@ class IdleBreakoutGame {
     const title = (titleEl ? titleEl.value : '').trim().slice(0, 60);
     const body = (bodyEl ? bodyEl.value : '').trim().slice(0, 500);
     if (!title || !body) {
-      this.showToast('âš ď¸Ź Add meg a levĂ©l cĂ­mĂ©t Ă©s szĂ¶vegĂ©t!', 2500);
+      this.showToast('⚠️ Add meg a levél címét és szövegét!', 2500);
       return;
     }
 
@@ -10827,7 +10827,7 @@ class IdleBreakoutGame {
       if (targetEntry) {
         targetMode = 'player';
         targetIds = this.getEntryMatchIds(targetEntry);
-        targetName = targetEntry.name || 'JĂˇtĂ©kos';
+        targetName = targetEntry.name || 'Játékos';
         targetNameLower = (targetEntry._origName || targetEntry.name || '').trim().toLowerCase();
       }
     }
@@ -10855,7 +10855,7 @@ class IdleBreakoutGame {
     await this.syncAdminRulesGlobally(false);
     this.updateMailUnreadBadge(false);
     this.renderDevLeaderboardPanel();
-    this.showToast(`đź“¨ LevĂ©l elkĂĽldve (${this.escapeHtml(targetName)})!`, 3200);
+    this.showToast(`📨 Levél elküldve (${this.escapeHtml(targetName)})!`, 3200);
   }
 
   async devDeleteAdminMail(mailId) {
@@ -10864,7 +10864,7 @@ class IdleBreakoutGame {
     await this.syncAdminRulesGlobally(false);
     this.updateMailUnreadBadge(false);
     this.renderDevLeaderboardPanel();
-    this.showToast('đź—‘ď¸Ź LevĂ©l tĂ¶rĂ¶lve!', 2500);
+    this.showToast('🗑️ Levél törölve!', 2500);
   }
 
   renderDevLeaderboardPanel(forceRender = false) {
@@ -10880,7 +10880,7 @@ class IdleBreakoutGame {
     const countEl = document.getElementById('dev-count-summary');
     if (countEl) countEl.textContent = `${visibleCount}/${roster.length}`;
 
-    // Players list (ne Ă­rjuk felĂĽl a DOM-ot, amĂ­g egy kĂˇrtyĂˇn belĂĽli mezĹ‘t Ă©pp Ă­r a fejlesztĹ‘)
+    // Players list (ne írjuk felül a DOM-ot, amíg egy kártyán belüli mezőt épp ír a fejlesztő)
     const listEl = document.getElementById('dev-players-list');
     const isInlineEditing = !forceRender && !!(listEl && (this._devInlineEditActive || listEl.querySelector('.dev-inline-input')));
     if (listEl && !isInlineEditing) {
@@ -10888,37 +10888,37 @@ class IdleBreakoutGame {
         const srcBadge = entry.isPlayer
           ? '<span class="dev-src-tag src-te">TE</span>'
           : (entry.isCustom
-              ? '<span class="dev-src-tag src-custom">KĂ‰ZI</span>'
+              ? '<span class="dev-src-tag src-custom">KÉZI</span>'
               : (entry.fromFirestore
-                  ? '<span class="dev-src-tag src-cloud">âď¸Ź FELHĹ</span>'
-                  : '<span class="dev-src-tag src-mqtt">đź“ˇ MQTT</span>'));
-        const dot = entry.isOnline ? 'đźź˘' : 'âšŞ';
+                  ? '<span class="dev-src-tag src-cloud">☁️ FELHŐ</span>'
+                  : '<span class="dev-src-tag src-mqtt">📡 MQTT</span>'));
+        const dot = entry.isOnline ? '🟢' : '⚪';
         const statusBadge = entry._filterReason
-          ? `<span class="dev-vis-tag vis-hidden">đźš« ${this.escapeHtml(entry._filterReason)}</span>`
-          : '<span class="dev-vis-tag vis-shown">âś… LĂˇthatĂł</span>';
+          ? `<span class="dev-vis-tag vis-hidden">🚫 ${this.escapeHtml(entry._filterReason)}</span>`
+          : '<span class="dev-vis-tag vis-shown">✅ Látható</span>';
         const wlCheckKey = (entry._origName || entry.name || '').trim().toLowerCase();
         const inWl = (this.lbAdminRules.whitelistNames || []).includes(wlCheckKey);
-        const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott nĂ©v';
+        const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott név';
         const idText = entry.uid || entry.id || '-';
         const hasSyncedMoney = (entry.money !== null && entry.money !== undefined);
         const moneyAmount = hasSyncedMoney ? entry.money : this.estimateApproxMoney(entry.level, entry.rebirths);
         const moneyTxt = this.formatApproxMoney(moneyAmount);
         const moneyTitle = (hasSyncedMoney
-          ? 'KĂ¶zelĂ­tĹ‘ pĂ©nz (szinkronizĂˇlva)'
-          : 'BecsĂĽlt kĂ¶zelĂ­tĹ‘ pĂ©nz (szint + rebirth alapjĂˇn)')
-          + (entry.isCustom ? '' : ' â€˘ Kattints az ĂˇtĂ­rĂˇshoz (pl. 500k vagy +100k)');
+          ? 'Közelítő pénz (szinkronizálva)'
+          : 'Becsült közelítő pénz (szint + rebirth alapján)')
+          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 500k vagy +100k)');
         const hasExactBb = (entry.bb !== null && entry.bb !== undefined);
         const hasExactBt = (entry.bt !== null && entry.bt !== undefined);
-        const bbTxt = hasExactBb ? Math.max(0, Math.floor(Number(entry.bb) || 0)).toLocaleString('hu-HU') : 'â€”';
-        const btTxt = hasExactBt ? Math.max(0, Math.floor(Number(entry.bt) || 0)).toLocaleString('hu-HU') : 'â€”';
+        const bbTxt = hasExactBb ? Math.max(0, Math.floor(Number(entry.bb) || 0)).toLocaleString('hu-HU') : '—';
+        const btTxt = hasExactBt ? Math.max(0, Math.floor(Number(entry.bt) || 0)).toLocaleString('hu-HU') : '—';
         const bbTitle = (hasExactBb
-          ? 'Pontos szinkronizĂˇlt BB egyenleg'
-          : 'Pontos BB â€” frissĂ­tĂ©s utĂˇn szinkronizĂˇl')
-          + (entry.isCustom ? '' : ' â€˘ Kattints az ĂˇtĂ­rĂˇshoz (pl. 50 vagy +10)');
+          ? 'Pontos szinkronizált BB egyenleg'
+          : 'Pontos BB — frissítés után szinkronizál')
+          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 50 vagy +10)');
         const btTitle = (hasExactBt
-          ? 'Pontos szinkronizĂˇlt BT egyenleg'
-          : 'Pontos BT â€” frissĂ­tĂ©s utĂˇn szinkronizĂˇl')
-          + (entry.isCustom ? '' : ' â€˘ Kattints az ĂˇtĂ­rĂˇshoz (pl. 25 vagy +5)');
+          ? 'Pontos szinkronizált BT egyenleg'
+          : 'Pontos BT — frissítés után szinkronizál')
+          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 25 vagy +5)');
         const rebMultTxt = this.getRebirthMultiplier(entry.rebirths || 0).toFixed(2);
         const brkTxt = this.formatNumber(entry.bricks || 0);
         const bpStg = entry.bpStage || this.getCurrentBattlePassStage(entry.bricks || 0);
@@ -10930,33 +10930,33 @@ class IdleBreakoutGame {
         return `
           <div class="dev-player-card ${entry._filterReason ? 'is-filtered' : ''}" data-dev-idx="${idx}">
             <div class="dev-pc-top">
-              <span class="dev-pc-name">${dot} <strong class="dev-pc-name-editable" data-edit-field="name" title="Kattints a nĂ©v ĂˇtĂ­rĂˇsĂˇhoz">${this.escapeHtml(entry.name)}</strong> ${srcBadge}</span>
+              <span class="dev-pc-name">${dot} <strong class="dev-pc-name-editable" data-edit-field="name" title="Kattints a név átírásához">${this.escapeHtml(entry.name)}</strong> ${srcBadge}</span>
               ${statusBadge}
             </div>
             <div class="dev-pc-stat-grid">
               <div class="dev-stat-chip chip-money ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="money"'} title="${moneyTitle}">
-                <span class="dev-stat-lbl">đź’µ PĂ‰NZ</span>
+                <span class="dev-stat-lbl">💵 PÉNZ</span>
                 <span class="dev-stat-val"${hasSyncedMoney ? '' : ' style="opacity:0.85;"'}>${moneyTxt}</span>
               </div>
               <div class="dev-stat-chip chip-bb ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="bb"'} title="${bbTitle}">
-                <span class="dev-stat-lbl">â­ BB</span>
+                <span class="dev-stat-lbl">⭐ BB</span>
                 <span class="dev-stat-val">${bbTxt}</span>
               </div>
               <div class="dev-stat-chip chip-bt ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="bt"'} title="${btTitle}">
-                <span class="dev-stat-lbl">đź‘‘ BT</span>
+                <span class="dev-stat-lbl">👑 BT</span>
                 <span class="dev-stat-val">${btTxt}</span>
               </div>
-              <div class="dev-stat-chip chip-reb is-editable" data-edit-field="rebirths" title="Kattints a pontos Rebirth beĂˇllĂ­tĂˇsĂˇhoz (pl. 4 vagy 1, csĂ¶kkentĂ©shez is)">
-                <span class="dev-stat-lbl">đź”„ REB (${rebMultTxt}x)</span>
+              <div class="dev-stat-chip chip-reb is-editable" data-edit-field="rebirths" title="Kattints a pontos Rebirth beállításához (pl. 4 vagy 1, csökkentéshez is)">
+                <span class="dev-stat-lbl">🔄 REB (${rebMultTxt}x)</span>
                 <span class="dev-stat-val">${this.formatLeaderboardStat(entry.rebirths)}</span>
               </div>
-              <div class="dev-stat-chip chip-lvl is-editable" data-edit-field="level" title="Kattints a pontos Szint beĂˇllĂ­tĂˇsĂˇhoz (pl. 100 vagy 1)">
-                <span class="dev-stat-lbl">đźš© SZINT</span>
+              <div class="dev-stat-chip chip-lvl is-editable" data-edit-field="level" title="Kattints a pontos Szint beállításához (pl. 100 vagy 1)">
+                <span class="dev-stat-lbl">🚩 SZINT</span>
                 <span class="dev-stat-val">${this.formatLeaderboardStat(entry.level)}</span>
               </div>
               <div class="dev-stat-chip chip-brk">
-                <span class="dev-stat-lbl">đź§± BLOKK â€˘ BP</span>
-                <span class="dev-stat-val">${brkTxt} â€˘ Stg ${bpStg}</span>
+                <span class="dev-stat-lbl">🧱 BLOKK • BP</span>
+                <span class="dev-stat-val">${brkTxt} • Stg ${bpStg}</span>
               </div>
             </div>
             <div class="dev-pc-id">
@@ -10964,15 +10964,15 @@ class IdleBreakoutGame {
               <span>${seenTxt}</span>
             </div>
             <div class="dev-pc-actions">
-              <button type="button" class="dev-act-btn act-edit" data-act="edit" title="Ă–sszes mezĹ‘ egyszerre">âśŹď¸Ź Szerk</button>
-              ${!entry.isCustom ? '<button type="button" class="dev-act-btn act-mail" data-act="mail" title="LevĂ©l Ă­rĂˇsa ennek a jĂˇtĂ©kosnak">âś‰ď¸Ź</button>' : ''}
-              <button type="button" class="dev-act-btn ${inWl ? 'act-wl-on' : 'act-wl'}" data-act="wl" title="EngedĂ©lyezĹ‘listĂˇra tesz / levesz">${inWl ? 'âś… WL' : '+ WL'}</button>
-              <button type="button" class="dev-act-btn ${isBanned ? 'act-unban' : 'act-ban'}" data-act="ban" title="${isBanned ? 'TiltĂˇs feloldĂˇsa' : 'TiltĂˇs Ă©s elrejtĂ©s'}">${isBanned ? 'đź”“ Felold' : 'đźš« Tilt'}</button>
-              ${!entry.isPlayer ? '<button type="button" class="dev-act-btn act-del" data-act="del" title="TĂ¶rlĂ©s (MQTT/Cache/Firestore)">đź—‘ď¸Ź</button>' : ''}
+              <button type="button" class="dev-act-btn act-edit" data-act="edit" title="Összes mező egyszerre">✏️ Szerk</button>
+              ${!entry.isCustom ? '<button type="button" class="dev-act-btn act-mail" data-act="mail" title="Levél írása ennek a játékosnak">✉️</button>' : ''}
+              <button type="button" class="dev-act-btn ${inWl ? 'act-wl-on' : 'act-wl'}" data-act="wl" title="Engedélyezőlistára tesz / levesz">${inWl ? '✅ WL' : '+ WL'}</button>
+              <button type="button" class="dev-act-btn ${isBanned ? 'act-unban' : 'act-ban'}" data-act="ban" title="${isBanned ? 'Tiltás feloldása' : 'Tiltás és elrejtés'}">${isBanned ? '🔓 Felold' : '🚫 Tilt'}</button>
+              ${!entry.isPlayer ? '<button type="button" class="dev-act-btn act-del" data-act="del" title="Törlés (MQTT/Cache/Firestore)">🗑️</button>' : ''}
             </div>
           </div>
         `;
-      }).join('') || '<div class="leaderboard-empty-hint">Nincs Ă©szlelt jĂˇtĂ©kos.</div>';
+      }).join('') || '<div class="leaderboard-empty-hint">Nincs észlelt játékos.</div>';
 
       listEl.querySelectorAll('.dev-player-card').forEach((card) => {
         const idx = parseInt(card.getAttribute('data-dev-idx'), 10);
@@ -11020,8 +11020,8 @@ class IdleBreakoutGame {
     const wlWrap = document.getElementById('dev-whitelist-chips');
     if (wlWrap) {
       wlWrap.innerHTML = (rules.whitelistNames || []).map((w) =>
-        `<span class="dev-chip wl-chip">${this.escapeHtml(w)} <button type="button" class="dev-chip-x" data-wl="${this.escapeHtml(w)}">âś•</button></span>`
-      ).join('') || '<span class="dev-empty-chips">Ăśres engedĂ©lyezĹ‘lista</span>';
+        `<span class="dev-chip wl-chip">${this.escapeHtml(w)} <button type="button" class="dev-chip-x" data-wl="${this.escapeHtml(w)}">✕</button></span>`
+      ).join('') || '<span class="dev-empty-chips">Üres engedélyezőlista</span>';
       wlWrap.querySelectorAll('.dev-chip-x').forEach((btn) => {
         btn.addEventListener('click', () => {
           const val = btn.getAttribute('data-wl');
@@ -11035,12 +11035,12 @@ class IdleBreakoutGame {
     const banWrap = document.getElementById('dev-ban-chips');
     if (banWrap) {
       const chips = [
-        ...(rules.bannedNames || []).map(n => ({ kind: 'name', val: n, label: `NĂ©v: ${n}` })),
+        ...(rules.bannedNames || []).map(n => ({ kind: 'name', val: n, label: `Név: ${n}` })),
         ...(rules.bannedIds || []).map(id => ({ kind: 'id', val: id, label: `ID: ${String(id).slice(0, 14)}` }))
       ];
       banWrap.innerHTML = chips.map((c) =>
-        `<span class="dev-chip ban-chip">${this.escapeHtml(c.label)} <button type="button" class="dev-chip-x" data-kind="${c.kind}" data-val="${this.escapeHtml(c.val)}">âś•</button></span>`
-      ).join('') || '<span class="dev-empty-chips">Nincs tiltott nĂ©v vagy ID</span>';
+        `<span class="dev-chip ban-chip">${this.escapeHtml(c.label)} <button type="button" class="dev-chip-x" data-kind="${c.kind}" data-val="${this.escapeHtml(c.val)}">✕</button></span>`
+      ).join('') || '<span class="dev-empty-chips">Nincs tiltott név vagy ID</span>';
       banWrap.querySelectorAll('.dev-chip-x').forEach((btn) => {
         btn.addEventListener('click', () => {
           const kind = btn.getAttribute('data-kind');
@@ -11099,7 +11099,7 @@ class IdleBreakoutGame {
     if (tabArmoryMob) tabArmoryMob.addEventListener('click', () => switchTab('armory'));
 
     const triggerPayPalCheckout = () => {
-      // Ăšj ablakban / lapon megnyitja a PayPalt, de a PrĂ©mium NEM aktivĂˇlhatĂł a kliensben!
+      // Új ablakban / lapon megnyitja a PayPalt, de a Prémium NEM aktiválható a kliensben!
       try {
         window.open(PAYPAL_CHECKOUT_URL, '_blank', 'noopener,noreferrer');
       } catch (e) {
@@ -11108,7 +11108,7 @@ class IdleBreakoutGame {
 
       this.closeModal('premium-checkout-modal');
 
-      this.showToast('đź’ł PayPal megnyitva Ăşj ablakban! (A PrĂ©mium Breaker Pass manuĂˇlisan nem aktivĂˇlhatĂł.)', 4000);
+      this.showToast('💳 PayPal megnyitva új ablakban! (A Prémium Breaker Pass manuálisan nem aktiválható.)', 4000);
     };
 
     const unlockPc = document.getElementById('btn-unlock-premium-pc');
@@ -11127,17 +11127,17 @@ class IdleBreakoutGame {
     }
   }
 
-  // A PrĂ©mium Battle Pass semmilyen mĂłdon nem aktivĂˇlhatĂł kliensoldalrĂłl
+  // A Prémium Battle Pass semmilyen módon nem aktiválható kliensoldalról
   get battlePassPremium() {
     return false;
   }
 
   set battlePassPremium(_val) {
-    // Tiltott aktivĂˇlĂˇs: szĂˇndĂ©kosan figyelmen kĂ­vĂĽl hagyva
+    // Tiltott aktiválás: szándékosan figyelmen kívül hagyva
   }
 
   unlockBattlePassPremium() {
-    this.showToast('đź”’ A PrĂ©mium Breaker Pass kĂ¶zvetlenĂĽl nem aktivĂˇlhatĂł!', 3500);
+    this.showToast('🔒 A Prémium Breaker Pass közvetlenül nem aktiválható!', 3500);
     this.renderBattlePass();
   }
 
@@ -11183,8 +11183,8 @@ class IdleBreakoutGame {
     if (!skipStageRender && prevStage !== null && curStage.stage !== prevStage) {
       this.renderBattlePass();
       if (curStage.stage > prevStage && !this.suppressAudioAndVisuals) {
-        const rewardNote = curStage.free ? ` Ătveheted: ${curStage.free.name}` : '';
-        this.showToast(`đźŽ–ď¸Ź <strong>BREAKER PASS STAGE ${curStage.stage} ELĂ‰RVE!</strong>${rewardNote}`, 4500);
+        const rewardNote = curStage.free ? ` Átveheted: ${curStage.free.name}` : '';
+        this.showToast(`🎖️ <strong>BREAKER PASS STAGE ${curStage.stage} ELÉRVE!</strong>${rewardNote}`, 4500);
         if (window.soundEngine) window.soundEngine.playLevelUp();
       }
     }
@@ -11220,10 +11220,10 @@ class IdleBreakoutGame {
       const btn = document.getElementById(`btn-unlock-premium${suffix}`);
       if (btn) {
         if (this.battlePassPremium) {
-          btn.textContent = 'âś… PRĂ‰MIUM AKTĂŤV';
+          btn.textContent = '✅ PRÉMIUM AKTÍV';
           btn.classList.add('premium-unlocked');
         } else {
-          btn.textContent = 'đź’ł PRĂ‰MIUM VĂSĂRLĂSA (4 999 FT)';
+          btn.textContent = '💳 PRÉMIUM VÁSÁRLÁSA (4 999 FT)';
           btn.classList.remove('premium-unlocked');
         }
       }
@@ -11237,16 +11237,16 @@ class IdleBreakoutGame {
         const isFreeClaimed = !!this.battlePassClaimedFree[stage.stage];
         let freeActionHtml = '';
         if (isFreeClaimed) {
-          freeActionHtml = '<span class="badge-claimed">âś“ ĂTVĂ‰VE</span>';
+          freeActionHtml = '<span class="badge-claimed">✓ ÁTVÉVE</span>';
         } else if (isReached) {
-          freeActionHtml = `<button class="btn-claim-reward" data-bp-stage="${stage.stage}" data-bp-track="free">ĂTVĂ‰TEL</button>`;
+          freeActionHtml = `<button class="btn-claim-reward" data-bp-stage="${stage.stage}" data-bp-track="free">ÁTVÉTEL</button>`;
         } else {
           freeActionHtml = `<button class="btn-claim-reward" disabled>${this.formatNumber(stage.bricks)} BLOKK</button>`;
         }
         const multiTag = (stage.free.maxEquip && stage.free.maxEquip > 1)
-          ? ` <span class="armory-multi-badge">đź”— ${stage.free.maxEquip}Ă—</span>`
+          ? ` <span class="armory-multi-badge">🔗 ${stage.free.maxEquip}×</span>`
           : '';
-        const freeLabel = stage.free.name + (stage.free.isRare ? ' â­' : '') + multiTag;
+        const freeLabel = stage.free.name + (stage.free.isRare ? ' ⭐' : '') + multiTag;
         freeTrackHtml = `
           <div class="bp-track-row">
             <span class="track-pill pill-free">FREE</span>
@@ -11261,13 +11261,13 @@ class IdleBreakoutGame {
           <div class="bp-track-row empty-free-row">
             <span class="track-pill pill-free pill-muted">FREE</span>
             <div class="reward-info-box">
-              <span class="bp-empty-text">â€” ĂśRES SZINT â€” Haladj a kĂ¶vetkezĹ‘ mĂ©rfĂ¶ldkĹ‘ig!</span>
+              <span class="bp-empty-text">— ÜRES SZINT — Haladj a következő mérföldkőig!</span>
             </div>
-            <span class="bp-empty-lock">â€”</span>
+            <span class="bp-empty-lock">—</span>
           </div>`;
       }
 
-      const paidActionHtml = '<span class="badge-locked">đź”’ PRĂ‰MIUM</span>';
+      const paidActionHtml = '<span class="badge-locked">🔒 PRÉMIUM</span>';
       const paidLabel = stage.paid ? stage.paid.name : '';
 
       return `
@@ -11278,7 +11278,7 @@ class IdleBreakoutGame {
           </div>
           ${freeTrackHtml}
           <div class="bp-track-row premium-row">
-            <span class="track-pill pill-paid">PRĂ‰MIUM</span>
+            <span class="track-pill pill-paid">PRÉMIUM</span>
             <div class="reward-info-box">
               <span class="reward-name">${paidLabel}</span>
               <span class="reward-tag">${(stage.paid && stage.paid.desc) || ''}</span>
@@ -11306,9 +11306,9 @@ class IdleBreakoutGame {
     }
 
     const unlocked = this.getUnlockedCosmetics();
-    const allSkins = [{ id: 'default', name: 'AlapĂ©rtelmezett' }];
+    const allSkins = [{ id: 'default', name: 'Alapértelmezett' }];
     const allEffects = [{ id: 'none', name: 'Nincs effekt' }];
-    const allBreakEffects = [{ id: 'none', name: 'Nincs tĂ¶rĂ©s effekt' }];
+    const allBreakEffects = [{ id: 'none', name: 'Nincs törés effekt' }];
     const addedSkins = new Set(['default']);
     const addedEffects = new Set(['none']);
     const addedBreakEffects = new Set(['none']);
@@ -11340,7 +11340,7 @@ class IdleBreakoutGame {
       }
     }
 
-    // RĂ©gi Szezon 1 skinek & effektek hozzĂˇadĂˇsa (megĹ‘rzĂ©s ĂşjrakezdĂ©s utĂˇn!)
+    // Régi Szezon 1 skinek & effektek hozzáadása (megőrzés újrakezdés után!)
     for (const sId of unlocked.skins) {
       if (!addedSkins.has(sId)) {
         addedSkins.add(sId);
@@ -11361,16 +11361,16 @@ class IdleBreakoutGame {
     }
 
     const armoryLabels = {
-      normal: { one: 'NormĂˇl labda', many: 'NormĂˇl labdĂˇk' },
-      speedy: { one: 'Speedy labda', many: 'Speedy labdĂˇk' },
-      heavy: { one: 'Heavy labda', many: 'Heavy labdĂˇk' },
-      smasher: { one: 'Smasher labda', many: 'Smasher labdĂˇk' },
-      poison: { one: 'Poison labda', many: 'Poison labdĂˇk' },
-      coin: { one: 'Coin labda', many: 'Coin labdĂˇk' },
-      rocket: { one: 'Rocket labda', many: 'Rocket labdĂˇk' },
-      ghost: { one: 'Ghost labda', many: 'Ghost labdĂˇk' },
-      multiply: { one: 'Multiply labda', many: 'Multiply labdĂˇk' },
-      symbiot: { one: 'Symbiot labda', many: 'Symbiot labdĂˇk' }
+      normal: { one: 'Normál labda', many: 'Normál labdák' },
+      speedy: { one: 'Speedy labda', many: 'Speedy labdák' },
+      heavy: { one: 'Heavy labda', many: 'Heavy labdák' },
+      smasher: { one: 'Smasher labda', many: 'Smasher labdák' },
+      poison: { one: 'Poison labda', many: 'Poison labdák' },
+      coin: { one: 'Coin labda', many: 'Coin labdák' },
+      rocket: { one: 'Rocket labda', many: 'Rocket labdák' },
+      ghost: { one: 'Ghost labda', many: 'Ghost labdák' },
+      multiply: { one: 'Multiply labda', many: 'Multiply labdák' },
+      symbiot: { one: 'Symbiot labda', many: 'Symbiot labdák' }
     };
 
     const ownedBallTypes = Object.keys(this.ballTypes).filter(k => this.ballTypes[k].count > 0);
@@ -11378,13 +11378,13 @@ class IdleBreakoutGame {
     if (ownedBallTypes.length === 0) {
       armoryHtml = `
         <div style="padding: 16px; text-align: center; color: #555; line-height: 1.4;">
-          đźŽ± <strong>MĂ©g nincs egyetlen labdĂˇd sem!</strong><br><br>
-          VĂˇsĂˇrolj legalĂˇbb 1 labdĂˇt a fenti menĂĽbĹ‘l ($25-tĂłl), hogy felruhĂˇzhasd a Breaker Pass-bĹ‘l feloldott egyedi skinekkel Ă©s vizuĂˇlis effektekkel!
+          🎱 <strong>Még nincs egyetlen labdád sem!</strong><br><br>
+          Vásárolj legalább 1 labdát a fenti menüből ($25-tól), hogy felruházhasd a Breaker Pass-ből feloldott egyedi skinekkel és vizuális effektekkel!
         </div>
       `;
     } else {
       armoryHtml = `<div style="font-size:12px; color:#555; margin-bottom:4px; line-height:1.25;">
-        â„ąď¸Ź Alap kozmetikĂˇk <strong>1 labdĂˇra</strong> tehetĹ‘k, de a <strong>đź”— 2Ă— / 3Ă—</strong> jelĹ± Szezon 2 skinek Ă©s effektek egyszerre akĂˇr <strong>2â€“3 labdatĂ­puson Ă©s tĂ¶bb labdĂˇn</strong> is aktĂ­vak lehetnek!
+        ℹ️ Alap kozmetikák <strong>1 labdára</strong> tehetők, de a <strong>🔗 2× / 3×</strong> jelű Szezon 2 skinek és effektek egyszerre akár <strong>2–3 labdatípuson és több labdán</strong> is aktívak lehetnek!
       </div>`;
 
       for (const typeKey of ownedBallTypes) {
@@ -11398,7 +11398,7 @@ class IdleBreakoutGame {
           const usedBy = Object.keys(this.ballTypeEquips)
             .filter(ok => ok !== typeKey && this.ballTypeEquips[ok] && this.ballTypeEquips[ok][propName] === cosId);
           if (maxEq > 1) {
-            return usedBy.length > 0 ? ` [${usedBy.length}/${maxEq} mĂˇsikon]` : ` [đź”— ${maxEq}Ă—]`;
+            return usedBy.length > 0 ? ` [${usedBy.length}/${maxEq} másikon]` : ` [🔗 ${maxEq}×]`;
           }
           if (usedBy.length > 0) {
             const otherLbl = armoryLabels[usedBy[0]] ? armoryLabels[usedBy[0]].one : usedBy[0];
@@ -11430,7 +11430,7 @@ class IdleBreakoutGame {
           <div class="armory-ball-card">
             <div class="armory-ball-header">
               <span class="armory-ball-title"><span class="ball-dot ball-icon-${typeKey}"></span> ${typeDisplay} (${cnt}x)</span>
-              <span class="armory-ball-sub">${visSlots > 1 ? `akĂˇr ${visSlots} db-on` : '1 db-on'}</span>
+              <span class="armory-ball-sub">${visSlots > 1 ? `akár ${visSlots} db-on` : '1 db-on'}</span>
             </div>
             <div class="armory-select-row">
               <label>Skin:</label>
@@ -11445,7 +11445,7 @@ class IdleBreakoutGame {
               </select>
             </div>
             <div class="armory-select-row">
-              <label>TĂ¶rĂ©s:</label>
+              <label>Törés:</label>
               <select class="armory-select" data-ball-type="${typeKey}" data-cosmetic-type="break_effect">
                 ${breakEffectOptions}
               </select>
@@ -11476,7 +11476,7 @@ class IdleBreakoutGame {
       this.ballTypeEquips[typeKey] = { skinId: 'default', effectId: 'none', breakEffectId: 'none' };
     }
     const labelMap = {
-      normal: 'NormĂˇl labda',
+      normal: 'Normál labda',
       speedy: 'Speedy labda',
       heavy: 'Heavy labda',
       smasher: 'Smasher labda',
@@ -11507,16 +11507,16 @@ class IdleBreakoutGame {
 
     if (type === 'skin') {
       const info = enforceMaxEquip('skin', 'skinId', 'default', cosmeticId);
-      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} tĂ­puson aktĂ­v` : '1 db-on aktĂ­v';
-      this.showToast(`đźŽ¨ ${friendly} skin frissĂ­tve (${capTxt})!`, 2400);
+      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} típuson aktív` : '1 db-on aktív';
+      this.showToast(`🎨 ${friendly} skin frissítve (${capTxt})!`, 2400);
     } else if (type === 'effect') {
       const info = enforceMaxEquip('effect', 'effectId', 'none', cosmeticId);
-      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} tĂ­puson aktĂ­v` : '1 db-on aktĂ­v';
-      this.showToast(`âś¨ ${friendly} effekt beĂˇllĂ­tva (${capTxt})!`, 2400);
+      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} típuson aktív` : '1 db-on aktív';
+      this.showToast(`✨ ${friendly} effekt beállítva (${capTxt})!`, 2400);
     } else if (type === 'break_effect') {
       const info = enforceMaxEquip('break_effect', 'breakEffectId', 'none', cosmeticId);
-      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} tĂ­puson aktĂ­v` : '1 db-on aktĂ­v';
-      this.showToast(`đź’Ą ${friendly} tĂ¶rĂ©s effekt beĂˇllĂ­tva (${capTxt})!`, 2400);
+      const capTxt = info.maxEq > 1 ? `${info.activeCnt}/${info.maxEq} típuson aktív` : '1 db-on aktív';
+      this.showToast(`💥 ${friendly} törés effekt beállítva (${capTxt})!`, 2400);
     }
     if (window.soundEngine) window.soundEngine.playCosmeticEquip();
     this.renderBattlePass();
@@ -11540,12 +11540,12 @@ class IdleBreakoutGame {
           this.bb += (rew.bb || 0);
           this.bossTokens += (rew.bt || 0);
         }
-        this.showToast(`đźŽ <strong>Jutalom ĂˇtvĂ©ve:</strong> ${rew.name}!`, 3500);
+        this.showToast(`🎁 <strong>Jutalom átvéve:</strong> ${rew.name}!`, 3500);
       } else {
-        this.showToast(`đźŽ‰ <strong>Ăšj Kozmetika Feloldva:</strong> ${rew.name}! HĂşzd rĂˇ bĂˇrmelyik labdĂˇdra a Labda Skinek fĂĽlĂ¶n!`, 4500);
+        this.showToast(`🎉 <strong>Új Kozmetika Feloldva:</strong> ${rew.name}! Húzd rá bármelyik labdádra a Labda Skinek fülön!`, 4500);
       }
     } else if (track === 'paid') {
-      // A PrĂ©mium Battle Pass sĂˇv semmilyen mĂłdon nem aktivĂˇlhatĂł / nem vehetĹ‘ Ăˇt!
+      // A Prémium Battle Pass sáv semmilyen módon nem aktiválható / nem vehető át!
       return;
     }
 
