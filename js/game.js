@@ -5,7 +5,7 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.5';
+const APP_VERSION = '9.5.1';
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
@@ -3636,7 +3636,7 @@ class IdleBreakoutGame {
       return;
     }
 
-    const maxRealSimSec = 120;
+    const maxRealSimSec = 10;
     const realSimSec = Math.min(elapsedSec, maxRealSimSec);
     const fixedDt = 1 / 30;
 
@@ -3659,105 +3659,119 @@ class IdleBreakoutGame {
 
   // --- Offline Progress (when closed) ---
   applyOfflineProgress(seconds, showToast = true) {
-    const cappedSec = Math.min(seconds, 86400);
+    const MAX_OFFLINE_SEC = 8 * 3600;
+    const OFFLINE_EFFICIENCY = 0.15;
+    const MAX_OFFLINE_LEVELS = 15;
+    const MAX_OFFLINE_BT = 3;
+    const MAX_OFFLINE_BB = 1;
+
+    const cappedSec = Math.min(seconds, MAX_OFFLINE_SEC);
     if (cappedSec < 5 || (this.getTotalBalls() === 0 && this.bbUpgrades.autoClicker < 1)) return;
 
+    const effectiveSec = cappedSec * OFFLINE_EFFICIENCY;
     const startMoney = this.money;
     const startLevel = this.level;
     const startBB = this.bb;
     const startBT = this.bossTokens;
     const startBricks = this.totalBricksDestroyed;
 
-    if (cappedSec <= 120) {
-      const fixedDt = 1 / 30;
-      this.suppressAudioAndVisuals = true;
-      let rem = cappedSec;
-      while (rem > 0.0001) {
-        const step = Math.min(fixedDt, rem);
-        this.stepSimulation(step, true);
-        rem -= step;
+    let totalDps = 0;
+    let offlineCoinBonus = 0;
+    let offlineCoinHits = 0;
+    for (const key in this.ballTypes) {
+      const b = this.ballTypes[key];
+      if (b.count <= 0) continue;
+      const speed = this.getBallSpeed(key);
+      const power = this.getBallPower(key);
+      let hitRate = speed * 0.25;
+      if (key === 'ghost') hitRate = speed * 0.45;
+      if (key === 'multiply') hitRate = speed * 0.35;
+      if (key === 'symbiot') hitRate = speed * 1.8;
+      if (key === 'coin') {
+        hitRate = speed * 0.25;
+        const hits = b.count * hitRate * effectiveSec;
+        offlineCoinHits += Math.floor(hits);
+        offlineCoinBonus += hits * this.getCoinBallRewardPerHit() * this.rebirthMultiplier * 0.5;
       }
-      this.suppressAudioAndVisuals = false;
-    } else {
-      let totalDps = 0;
-      let offlineCoinBonus = 0;
-      let offlineCoinHits = 0;
-      for (const key in this.ballTypes) {
-        const b = this.ballTypes[key];
-        if (b.count <= 0) continue;
-        const speed = this.getBallSpeed(key);
-        const power = this.getBallPower(key);
-        let hitRate = speed * 0.42;
-        if (key === 'ghost') hitRate = speed * 0.85;
-        if (key === 'multiply') hitRate = speed * 0.65;
-        if (key === 'symbiot') hitRate = speed * 5.5;
-        if (key === 'coin') {
-          hitRate = speed * 0.45;
-          const hits = b.count * hitRate * cappedSec;
-          offlineCoinHits += Math.floor(hits);
-          offlineCoinBonus += hits * this.getCoinBallRewardPerHit() * this.rebirthMultiplier;
-        }
-        totalDps += b.count * power * hitRate;
-      }
-
-      if (this.bbUpgrades.autoClicker >= 1) {
-        const acCfg = this.getAutoClickerConfig();
-        const acAreaFactor = acCfg.areaRadius > 0 ? 2.2 : 1.0;
-        totalDps += (this.clickPower * acCfg.dmgMult * acAreaFactor) / Math.max(0.1, acCfg.interval);
-      }
-
-      if (offlineCoinHits > 0) {
-        const coinThresholds = this.getCoinBallTokenThresholds();
-        if (coinThresholds) {
-          this.coinBtHitCounter = (this.coinBtHitCounter || 0) + offlineCoinHits;
-          this.coinBbHitCounter = (this.coinBbHitCounter || 0) + offlineCoinHits;
-          while (this.coinBtHitCounter >= coinThresholds.btHits) {
-            this.coinBtHitCounter -= coinThresholds.btHits;
-            this.bossTokens += 1;
-          }
-          while (this.coinBbHitCounter >= coinThresholds.bbHits) {
-            this.coinBbHitCounter -= coinThresholds.bbHits;
-            this.bb += 1;
-          }
-        }
-      }
-
-      let remainingDamage = totalDps * cappedSec;
-      let earned = offlineCoinBonus;
-      let offlineBricks = 0;
-
-      while (remainingDamage > 0) {
-        const isBoss = this.isBossLevel(this.level);
-        const levelTotalHp = isBoss ? this.getBossHpForLevel(this.level) : Math.max(1, Math.round(this.level * 85 * this.getLateGameHpMultiplier()));
-        const dmgOnLevel = Math.min(remainingDamage, levelTotalHp);
-        const rewardMult = isBoss ? this.getBossRewardPerDamage(this.level) : 1;
-
-        earned += dmgOnLevel * rewardMult * this.rebirthMultiplier;
-        remainingDamage -= dmgOnLevel;
-
-        if (dmgOnLevel >= levelTotalHp) {
-          offlineBricks += isBoss ? 1 : 38;
-          if (isBoss) {
-            earned += this.getBossKillBonus(this.level) * this.rebirthMultiplier;
-            this.bossTokens += 1;
-          }
-          this.level++;
-        } else {
-          if (!isBoss && levelTotalHp > 0) {
-            offlineBricks += Math.floor((dmgOnLevel / levelTotalHp) * 38);
-          }
-          break;
-        }
-      }
-
-      if (offlineBricks > 0) {
-        this.totalBricksDestroyed += offlineBricks;
-        this.updateBattlePassHUD();
-      }
-
-      this.money += earned;
-      this.generateLevel(this.level);
+      totalDps += b.count * power * hitRate;
     }
+
+    if (this.bbUpgrades.autoClicker >= 1) {
+      const acCfg = this.getAutoClickerConfig();
+      const acAreaFactor = acCfg.areaRadius > 0 ? 1.6 : 1.0;
+      totalDps += (this.clickPower * acCfg.dmgMult * acAreaFactor) / Math.max(0.1, acCfg.interval);
+    }
+
+    let gainedBtSession = 0;
+    let gainedBbSession = 0;
+    if (offlineCoinHits > 0) {
+      const coinThresholds = this.getCoinBallTokenThresholds();
+      if (coinThresholds) {
+        this.coinBtHitCounter = (this.coinBtHitCounter || 0) + offlineCoinHits;
+        this.coinBbHitCounter = (this.coinBbHitCounter || 0) + offlineCoinHits;
+        while (this.coinBtHitCounter >= coinThresholds.btHits) {
+          this.coinBtHitCounter -= coinThresholds.btHits;
+          if (gainedBtSession < MAX_OFFLINE_BT) {
+            this.bossTokens += 1;
+            gainedBtSession += 1;
+          }
+        }
+        while (this.coinBbHitCounter >= coinThresholds.bbHits) {
+          this.coinBbHitCounter -= coinThresholds.bbHits;
+          if (gainedBbSession < MAX_OFFLINE_BB) {
+            this.bb += 1;
+            gainedBbSession += 1;
+          }
+        }
+      }
+    }
+
+    let remainingDamage = totalDps * effectiveSec;
+    let earned = offlineCoinBonus;
+    let offlineBricks = 0;
+    let levelsGained = 0;
+
+    while (remainingDamage > 0) {
+      const isBoss = this.isBossLevel(this.level);
+      const levelTotalHp = isBoss ? this.getBossHpForLevel(this.level) : Math.max(1, Math.round(this.level * 85 * this.getLateGameHpMultiplier()));
+      const rewardMult = isBoss ? this.getBossRewardPerDamage(this.level) : 1;
+
+      if (levelsGained >= MAX_OFFLINE_LEVELS) {
+        const cappedRemainder = Math.min(remainingDamage, levelTotalHp * 2);
+        earned += cappedRemainder * rewardMult * this.rebirthMultiplier * 0.25;
+        break;
+      }
+
+      const dmgOnLevel = Math.min(remainingDamage, levelTotalHp);
+      earned += dmgOnLevel * rewardMult * this.rebirthMultiplier * 0.5;
+      remainingDamage -= dmgOnLevel;
+
+      if (dmgOnLevel >= levelTotalHp) {
+        offlineBricks += isBoss ? 1 : 38;
+        if (isBoss) {
+          earned += this.getBossKillBonus(this.level) * this.rebirthMultiplier * 0.5;
+          if (gainedBtSession < MAX_OFFLINE_BT) {
+            this.bossTokens += 1;
+            gainedBtSession += 1;
+          }
+        }
+        this.level++;
+        levelsGained++;
+      } else {
+        if (!isBoss && levelTotalHp > 0) {
+          offlineBricks += Math.floor((dmgOnLevel / levelTotalHp) * 38);
+        }
+        break;
+      }
+    }
+
+    if (offlineBricks > 0) {
+      this.totalBricksDestroyed += offlineBricks;
+      this.updateBattlePassHUD();
+    }
+
+    this.money += earned;
+    this.generateLevel(this.level);
 
     if (this.level > startLevel || this.money > startMoney) {
       this.offlineProgressAppliedAt = Date.now();
