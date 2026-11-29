@@ -198,6 +198,11 @@ class CloudAuthManager {
       });
     }
 
+    const forgotBtn = document.getElementById('btn-auth-forgot-password');
+    if (forgotBtn) {
+      forgotBtn.addEventListener('click', () => this.sendPasswordReset());
+    }
+
     const regForm = document.getElementById('auth-register-form');
     if (regForm) {
       regForm.addEventListener('submit', (e) => {
@@ -245,10 +250,28 @@ class CloudAuthManager {
   }
 
   showError(msg) {
+    const okBox = document.getElementById('auth-success-box');
+    if (okBox) {
+      okBox.textContent = '';
+      okBox.style.display = 'none';
+    }
     const box = document.getElementById('auth-error-box');
     if (box) {
       box.textContent = msg;
       box.style.display = 'block';
+    }
+  }
+
+  showSuccess(msg) {
+    const errBox = document.getElementById('auth-error-box');
+    if (errBox) {
+      errBox.textContent = '';
+      errBox.style.display = 'none';
+    }
+    const okBox = document.getElementById('auth-success-box');
+    if (okBox) {
+      okBox.textContent = msg;
+      okBox.style.display = 'block';
     }
   }
 
@@ -258,6 +281,11 @@ class CloudAuthManager {
       box.textContent = '';
       box.style.display = 'none';
     }
+    const okBox = document.getElementById('auth-success-box');
+    if (okBox) {
+      okBox.textContent = '';
+      okBox.style.display = 'none';
+    }
   }
 
   setBusy(busy) {
@@ -266,6 +294,7 @@ class CloudAuthManager {
     const cloudUnavailable = !this.isConfigured || !this.isReady;
     for (const id of [
       'btn-auth-submit-login',
+      'btn-auth-forgot-password',
       'btn-auth-submit-register',
       'btn-cloud-save-now',
       'btn-cloud-load-now',
@@ -472,6 +501,54 @@ class CloudAuthManager {
     } catch (err) {
       this.suppressNextAuthLoad = false;
       this.showError(this.translateFirebaseError(err));
+    } finally {
+      this.setBusy(false);
+    }
+  }
+
+  async sendPasswordReset() {
+    this.clearError();
+    if (!this.isReady || !this.auth) {
+      this.showError('A felhőszolgáltatás jelenleg nem érhető el (ellenőrizd az internetkapcsolatot).');
+      return;
+    }
+
+    const emailEl = document.getElementById('auth-login-email');
+    const email = (emailEl ? emailEl.value : '').trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      this.showError('Írd be fent a regisztrált e-mail címedet, majd kattints újra a jelszó-visszaállítás gombra!');
+      if (emailEl) emailEl.focus();
+      return;
+    }
+
+    const nowMs = Date.now();
+    if (this._lastResetSentAt && (nowMs - this._lastResetSentAt) < 45000) {
+      const waitSec = Math.ceil((45000 - (nowMs - this._lastResetSentAt)) / 1000);
+      this.showError(`Kérlek várj még ${waitSec} másodpercet az újabb visszaállító e-mail kéréséig!`);
+      return;
+    }
+
+    this.setBusy(true);
+    try {
+      this.auth.languageCode = 'hu';
+      await this.withTimeout(
+        this.auth.sendPasswordResetEmail(email),
+        8000,
+        'A jelszó-visszaállító kérés túllépte az időkorlátot. Próbáld újra!'
+      );
+      this._lastResetSentAt = Date.now();
+      this.showSuccess(`✅ Jelszó-visszaállító e-mail elküldve ide: ${email}! Ellenőrizd a beérkező leveleket és a Spam / Promóciók mappát is!`);
+      if (window.soundEngine) window.soundEngine.playCoin();
+      if (this.game && typeof this.game.showToast === 'function') {
+        this.game.showToast(`📧 <strong>Jelszó-visszaállító levél elküldve!</strong> (${this.game.escapeHtml(email)})`, 5000);
+      }
+    } catch (err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/user-not-found') {
+        this.showError('Ezzel az e-mail címmel nem található regisztrált fiók!');
+      } else {
+        this.showError(this.translateFirebaseError(err));
+      }
     } finally {
       this.setBusy(false);
     }

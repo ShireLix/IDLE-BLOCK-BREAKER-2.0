@@ -5,7 +5,7 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.8';
+const APP_VERSION = '9.8.1';
 
 // 30 Napos Breaker Pass Szezon Visszaszámláló bázis (automatikusan megújuló 30 napos ciklusok)
 const BP_SEASON_ANCHOR_MS = Date.parse('2026-11-29T18:00:00+01:00');

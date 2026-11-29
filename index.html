@@ -2,12 +2,12 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
-  <title>Idle Block Breaker 2.0 (v9.8)</title>
+  <title>Idle Block Breaker 2.0 (v9.8.1)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="stylesheet" href="css/style.css?v=9.8">
+  <link rel="stylesheet" href="css/style.css?v=9.8.1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ffee00' stroke='%23000' stroke-width='8'/></svg>">
 </head>
 <body>
@@ -663,6 +663,7 @@
         </div>
 
         <div id="auth-error-box" class="auth-error-box" style="display: none;"></div>
+        <div id="auth-success-box" class="auth-success-box" style="display: none;"></div>
 
         <!-- Guest View: Login / Register Tabs -->
         <div id="auth-guest-view" class="auth-panel-section">
@@ -684,6 +685,7 @@
               </div>
             </div>
             <button id="btn-auth-submit-login" type="submit" class="retro-btn auth-submit-btn">🔑 BELÉPÉS ÉS FOLYTATÁS</button>
+            <button id="btn-auth-forgot-password" type="button" class="auth-forgot-btn">📧 Elfelejtetted a jelszavad? Jelszó-visszaállító e-mail küldése</button>
             <div class="auth-hint-text">Másik gépen elért haladásod automatikusan folytatható belépéskor!</div>
           </form>
 
@@ -1038,9 +1040,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="js/mqtt.min.js"></script>
 <script src="js/firebase-config.js?v=4.5"></script>
-<script src="js/cloud.js?v=7.4"></script>
-<script src="js/audio.js?v=9.8"></script>
-<script src="js/game.js?v=9.8"></script>
+<script src="js/cloud.js?v=9.8.1"></script>
+<script src="js/audio.js?v=9.8.1"></script>
+<script src="js/game.js?v=9.8.1"></script>
 
 </body>
 </html>
