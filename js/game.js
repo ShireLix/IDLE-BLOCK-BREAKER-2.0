@@ -5,7 +5,8 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.8.1';
+const APP_VERSION = '9.8.2';
+const APEX_BALL_KEYS = ['symbiot', 'laser', 'vortex']; // Egyszerre legfeljebb 1 db birtokolható e 3 végső labda közül!
 
 // 30 Napos Breaker Pass Szezon Visszaszámláló bázis (automatikusan megújuló 30 napos ciklusok)
 const BP_SEASON_ANCHOR_MS = Date.parse('2026-11-29T18:00:00+01:00');
@@ -651,8 +652,8 @@ class IdleBreakoutGame {
     this.MAX_GHOST_BALLS = 10;
     this.MAX_ROCKET_BALLS = 5;
     this.MAX_SYMBIOT_BALLS = 1;
-    this.MAX_LASER_BALLS = 3;
-    this.MAX_VORTEX_BALLS = 2;
+    this.MAX_LASER_BALLS = 1;
+    this.MAX_VORTEX_BALLS = 1;
     this.MAX_COIN_BALLS = 20;
     this.rebirthCount = 0;
     this.rebirthMultiplier = 1.0;
@@ -997,7 +998,7 @@ class IdleBreakoutGame {
       symbiot: {
         id: 'symbiot',
         name: 'SYMBIOT BALL',
-        shortDesc: 'MINDEN képesség egyben (Speed+Heavy+Smash+Méreg+Rakéta+Ghost+Osztódás) • MAX 1!',
+        shortDesc: 'MINDEN képesség egyben • MAX 1 (A végső 3 labdából egyszerre csak 1 lehet!)',
         color: '#111827',
         count: 0,
         baseCost: 250000000,
@@ -1017,7 +1018,7 @@ class IdleBreakoutGame {
       laser: {
         id: 'laser',
         name: 'LASER BALL',
-        shortDesc: '1.85x sebesség, ütközéskor teljes arénás lézersugarat lő ki (max 3 db)!',
+        shortDesc: '1.85x sebesség, teljes arénás lézersugár • MAX 1 (A végső 3-ból csak 1 lehet!)',
         color: '#f43f5e',
         count: 0,
         baseCost: 750000000,
@@ -1037,7 +1038,7 @@ class IdleBreakoutGame {
       vortex: {
         id: 'vortex',
         name: 'BLACK HOLE BALL',
-        shortDesc: '0.65x sebesség, gravitációs mezővel folyamatosan szívja a blokkok HP-ját (max 2 db)!',
+        shortDesc: '0.65x sebesség, folyamatos HP-szívó gravitációs mező • MAX 1 (A végső 3-ból csak 1 lehet!)',
         color: '#09090b',
         count: 0,
         baseCost: 2500000000,
@@ -3036,8 +3037,31 @@ class IdleBreakoutGame {
     return this.applyDiscount(raw);
   }
 
-  buyBall(typeKey) {
-    // Típusonkénti egyedi limit ellenőrzése (Ghost: 40, Multiply: 15 vagy 100-as keretnél 25!)
+  isApexBallType(typeKey) {
+    return APEX_BALL_KEYS.includes(typeKey);
+  }
+
+  getActiveApexBallType() {
+    for (const k of ['vortex', 'laser', 'symbiot']) {
+      if (this.ballTypes[k] && this.ballTypes[k].count > 0) return k;
+    }
+    return null;
+  }
+
+  buyBall(typeKey, { fromAuto = false } = {}) {
+    // Az utolsó 3 végső labdából (Symbiot / Laser / Black Hole) egyszerre CSAK 1 db lehet!
+    if (this.isApexBallType(typeKey)) {
+      const activeApex = this.getActiveApexBallType();
+      if (activeApex) {
+        if (!fromAuto && activeApex !== typeKey) {
+          const curName = this.ballTypes[activeApex]?.name || activeApex;
+          this.showToast(`🔒 <strong>Egyszerre csak 1 végső labdád lehet a 3 közül (SYMB / LASR / HOLE)!</strong> Töröld a jelenlegit (${curName}) az UPGRADES menüben, ha váltani szeretnél!`, 4500);
+        }
+        return;
+      }
+    }
+
+    // Típusonkénti egyedi limit ellenőrzése
     const typeLimit = this.getMaxBallTypeLimit(typeKey);
     if (typeLimit !== null && this.ballTypes[typeKey].count >= typeLimit) {
       return;
@@ -4158,14 +4182,16 @@ class IdleBreakoutGame {
       if (this._autoBuyBallsTimer >= 1.1) {
         this._autoBuyBallsTimer = 0;
         if (this.getTotalBalls() < this.getMaxBalls()) {
+          const activeApex = this.getActiveApexBallType();
           const keys = Object.keys(this.ballTypes).reverse();
           for (const key of keys) {
+            if (this.isApexBallType(key) && activeApex !== null) continue;
             const b = this.ballTypes[key];
             const limit = this.getMaxBallTypeLimit(key);
             if (limit !== null && b.count >= limit) continue;
             const cost = this.getBallCost(key);
             if (this.money >= cost) {
-              this.buyBall(key);
+              this.buyBall(key, { fromAuto: true });
               break;
             }
           }
@@ -5769,14 +5795,20 @@ class IdleBreakoutGame {
     if (ballCountDisplay) ballCountDisplay.textContent = `${this.getTotalBalls()}/${maxBalls}`;
 
     const pirateActive = this.isPirateShopActive();
+    const activeApex = this.getActiveApexBallType();
     for (const key in this.ballTypes) {
       const slot = document.getElementById(`ball-slot-${key}`);
       const priceText = document.getElementById(`ball-price-${key}`);
       if (slot && priceText) {
         const typeLimit = this.getMaxBallTypeLimit(key);
         const isTypeMaxed = (typeLimit !== null && this.ballTypes[key].count >= typeLimit);
+        const blockedByOtherApex = this.isApexBallType(key) && activeApex !== null && activeApex !== key;
         if (isTypeMaxed) {
           priceText.textContent = `MAX ${typeLimit}`;
+          slot.classList.remove('affordable', 'pirate-free');
+          slot.classList.add('maxed-slot');
+        } else if (blockedByOtherApex) {
+          priceText.textContent = '🔒 1/1';
           slot.classList.remove('affordable', 'pirate-free');
           slot.classList.add('maxed-slot');
         } else {
@@ -7870,7 +7902,20 @@ class IdleBreakoutGame {
           }
         }
 
-        // Enforce ball cap (max 50, Ghost=40, Multiply=15/25, Rocket=5) cleanly and spawn owned balls
+        // Enforce exclusive 1-of-3 apex ball rule (Black Hole > Laser > Symbiot, max 1 total!)
+        let keptApex = null;
+        for (const ak of ['vortex', 'laser', 'symbiot']) {
+          if (this.ballTypes[ak] && this.ballTypes[ak].count > 0) {
+            if (!keptApex) {
+              keptApex = ak;
+              this.ballTypes[ak].count = 1;
+            } else {
+              this.ballTypes[ak].count = 0;
+            }
+          }
+        }
+
+        // Enforce ball cap (max 50, Ghost=10, Multiply=7, Rocket=5, Apex=1) cleanly and spawn owned balls
         const maxBalls = this.getMaxBalls();
         let spawnedTotal = 0;
         for (const key in this.ballTypes) {
