@@ -5,7 +5,25 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.6.1';
+const APP_VERSION = '9.7';
+
+// Prestige 2. szint: Passzív Képességfa csomópontok (Drágakőért fejleszthető végleges erők)
+const SKILL_NODES = {
+  overclock: { name: 'Túlpörgés', icon: '⚡', branch: 'offense', max: 10, baseCost: 1, costMult: 1.6, desc: '+5% alap labda sebesség szintenként' },
+  crit_mastery: { name: 'Kritikus Mester', icon: '🎯', branch: 'offense', max: 10, baseCost: 1, costMult: 1.7, desc: '+2% Alap Kritikus Esély és +25% Kritikus Sebzés szintenként' },
+  orbital_impact: { name: 'Orbitális Becsapódás', icon: '☄️', branch: 'offense', max: 10, baseCost: 2, costMult: 1.8, desc: '+12% Globális Labda Sebzés szintenként' },
+  hyper_drive: { name: 'Hiperhajtómű', icon: '🚀', branch: 'offense', max: 5, baseCost: 5, costMult: 2.2, desc: '+1 Alap Labdaférőhely szintenként' },
+
+  golden_touch: { name: 'Aranyérintés', icon: '🪙', branch: 'economy', max: 10, baseCost: 1, costMult: 1.5, desc: '+15% Globális Pénzbevétel szintenként' },
+  boss_bounty: { name: 'Boss Vérdíj', icon: '👑', branch: 'economy', max: 5, baseCost: 3, costMult: 2.0, desc: '+15% esély, hogy a Boss legyőzése +1 extra BT-t vagy ritka Drágakövet ad' },
+  interest_vault: { name: 'Kamatkamra', icon: '🏦', branch: 'economy', max: 5, baseCost: 2, costMult: 2.0, desc: 'Offline és inaktív termelés hatékonysága +25% szintenként' },
+  astral_rebirth: { name: 'Asztrális Újjászületés', icon: '⭐', branch: 'economy', max: 3, baseCost: 10, costMult: 3.0, desc: 'Minden Rebirth mostantól +1 extra BB-t ad' },
+
+  catalyst: { name: 'Katalizátor', icon: '🧪', branch: 'arcane', max: 10, baseCost: 1, costMult: 1.6, desc: 'Power-Up drop esély +1% és érvényességi idő +15% szintenként' },
+  nano_clicks: { name: 'Nanokattintás', icon: '👆', branch: 'arcane', max: 10, baseCost: 1, costMult: 1.6, desc: 'Kattintási erő +25% és Auto Clicker frekvencia gyorsítás' },
+  starter_kit: { name: 'Kezdőcsomag', icon: '🎁', branch: 'arcane', max: 5, baseCost: 2, costMult: 2.2, desc: 'Rebirth és Felemelkedés után $10,000 induló tőke szintenként' },
+  transcendence: { name: 'Transzcendencia', icon: '✨', branch: 'arcane', max: 5, baseCost: 15, costMult: 2.5, desc: 'Felemelkedésenként további +25% végleges sebzés és szorzó' }
+};
 const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
@@ -601,6 +619,25 @@ class IdleBreakoutGame {
     };
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
+
+    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
+    this.gems = 0;
+    this.ascensionCount = 0;
+    this.currentSkillBranch = 'all';
+    this.skillTree = {
+      overclock: 0,
+      crit_mastery: 0,
+      orbital_impact: 0,
+      hyper_drive: 0,
+      golden_touch: 0,
+      boss_bounty: 0,
+      interest_vault: 0,
+      astral_rebirth: 0,
+      catalyst: 0,
+      nano_clicks: 0,
+      starter_kit: 0,
+      transcendence: 0
+    };
 
     // Pierce Ball separate $ speed upgrade (unlocked at bbUpgrades.piercing >= 5)
     this.pierceSpeedUpgradeLevel = 0;
@@ -1386,6 +1423,12 @@ class IdleBreakoutGame {
     if (this.isPowerUpActive('speed_boost') && this.activePowerUps['speed_boost'].extra?.dmgMult) {
       mult *= this.activePowerUps['speed_boost'].extra.dmgMult;
     }
+    if (this.skillTree?.orbital_impact) {
+      mult *= (1 + this.skillTree.orbital_impact * 0.12);
+    }
+    if (this.skillTree?.transcendence && (this.ascensionCount || 0) > 0) {
+      mult *= (1 + this.skillTree.transcendence * 0.25 * this.ascensionCount);
+    }
     return mult;
   }
 
@@ -1677,6 +1720,19 @@ class IdleBreakoutGame {
         bossBonus = Math.round(bossBonus);
         this.money += bossBonus;
         this.bossTokens += 1; // Minden Boss megölése után +1 Boss Token!
+
+        if (this.skillTree?.boss_bounty) {
+          const bountyChance = this.skillTree.boss_bounty * 0.15;
+          if (Math.random() < bountyChance) {
+            this.bossTokens += 1;
+            if (!silent) this.addFloatingText('+1 EXTRA 👑 BT!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 35, '#fbbf24');
+          }
+          if (Math.random() < 0.05 * this.skillTree.boss_bounty) {
+            this.gems = (this.gems || 0) + 1;
+            if (!silent) this.addFloatingText('💎 +1 DRÁGAKŐ!', brick.x + brick.w / 2, brick.y + brick.h / 2 - 50, '#c084fc');
+          }
+        }
+
         this.syncWalletChangeNow(false);
         if (!silent) {
           const prefix = brick.isGoldBoss ? '✨ GOLD BOSS' : '👑 BOSS';
@@ -2792,10 +2848,12 @@ class IdleBreakoutGame {
 
   // --- Rebirth Ball Slot Limits (0-3: 15, 4-6: 25, 7-15: 35, 15 után (16+): 50 max!) ---
   getMaxBalls(rebirthCount = this.rebirthCount) {
-    if (rebirthCount > 15) return 50;
-    if (rebirthCount > 6) return 35;
-    if (rebirthCount > 3) return 25;
-    return 15;
+    let slots = 15;
+    if (rebirthCount > 15) slots = 50;
+    else if (rebirthCount > 6) slots = 35;
+    else if (rebirthCount > 3) slots = 25;
+    if (this.skillTree?.hyper_drive) slots += this.skillTree.hyper_drive;
+    return slots;
   }
 
   getMaxBallTypeLimit(typeKey) {
@@ -3248,8 +3306,14 @@ class IdleBreakoutGame {
   // --- Rebirth System ---
   getRebirthMultiplier(rebirthCount = this.rebirthCount) {
     const r = Math.max(0, Number(rebirthCount) || 0);
-    if (r <= 20) return Math.pow(1.15, r);
-    return Math.pow(1.15, 20) * Math.pow(1.05, r - 20);
+    let mult = (r <= 20) ? Math.pow(1.15, r) : (Math.pow(1.15, 20) * Math.pow(1.05, r - 20));
+    if (this.skillTree?.golden_touch) {
+      mult *= (1 + this.skillTree.golden_touch * 0.15);
+    }
+    if ((this.ascensionCount || 0) > 0) {
+      mult *= (1 + this.ascensionCount * 0.50); // +50% végleges globális pénzszorzó Felemelkedésenként!
+    }
+    return mult;
   }
 
   getLateGameHpMultiplier(rebirthCount = this.rebirthCount) {
@@ -3260,7 +3324,11 @@ class IdleBreakoutGame {
 
   getPowerUpDropChancePercent(rebirthCount = this.rebirthCount) {
     const cappedR = Math.min(25, Math.max(0, Number(rebirthCount) || 0));
-    return (100 / 800) + (cappedR * 0.005);
+    let chance = (100 / 800) + (cappedR * 0.005);
+    if (this.skillTree?.catalyst) {
+      chance += (this.skillTree.catalyst * 0.01);
+    }
+    return chance;
   }
 
   getRequiredRebirthLevel(rebirthCount = this.rebirthCount) {
@@ -3278,12 +3346,13 @@ class IdleBreakoutGame {
 
     this.rebirthCount++;
     this.rebirthMultiplier = this.getRebirthMultiplier(); // +15% pénz / rebirth
-    this.bb += 1;
+    const extraBb = this.skillTree?.astral_rebirth || 0;
+    this.bb += (1 + extraBb);
 
     // Reset run progress completely back to level 1
-    // (BB valuta, Boss Tokenek, BB/BT fejlesztések és a megnövekedett labdaférőhely MEGMARADNAK!)
+    // (BB valuta, Boss Tokenek, Drágakövek, Képességfa, BB/BT fejlesztések és a megnövekedett labdaférőhely MEGMARADNAK!)
     this.level = 1;
-    this.money = 0;
+    this.money = (this.skillTree?.starter_kit || 0) * 10000;
     this.balls = [];
     this.activePowerUps = {};
     this.nextBossIsGold = false;
@@ -3330,6 +3399,170 @@ class IdleBreakoutGame {
       this.cloud.saveToCloud(true);
     }
     this.showToast(`🔄 <strong>REBIRTH #${this.rebirthCount} SIKERES!</strong> +1 ⭐ BB | Szorzó: ${this.rebirthMultiplier.toFixed(2)}x | Max labda: ${this.getMaxBalls()}`, 5000);
+  }
+
+  // --- Prestige Layer 2: Felemelkedés (Ascension) & Passzív Képességfa ---
+  canAscend() {
+    return (this.rebirthCount || 0) >= 20;
+  }
+
+  getAscensionGemsOnReset() {
+    const r = Math.max(0, Number(this.rebirthCount) || 0);
+    if (r < 20) return 0;
+    const rebirthBonus = Math.floor(Math.sqrt(r - 19) * 8);
+    const brickBonus = Math.min(25, Math.floor((this.totalBricksDestroyed || 0) / 15000));
+    return Math.max(10, 10 + rebirthBonus + brickBonus);
+  }
+
+  performAscension() {
+    if (!this.canAscend()) {
+      this.showToast('🔒 <strong>A Felemelkedéshez legalább 20 Rebirth szükséges!</strong>', 4000);
+      return;
+    }
+    const earnedGems = this.getAscensionGemsOnReset();
+    this.gems = (this.gems || 0) + earnedGems;
+    this.ascensionCount = (this.ascensionCount || 0) + 1;
+
+    // Reset Rebirth and level progression back to level 1
+    this.rebirthCount = 0;
+    this.rebirthMultiplier = this.getRebirthMultiplier();
+    this.level = 1;
+    this.money = (this.skillTree?.starter_kit || 0) * 10000;
+    this.balls = [];
+    this.activePowerUps = {};
+    this.nextBossIsGold = false;
+    this.nextLevelIsGold = false;
+    this.isGoldLevelActive = false;
+    this.bonusOrb = null;
+    this.visualRings = [];
+    this.bossSparks = [];
+    this.debrisParticles = [];
+    this.ghostBombs = [];
+    this.rockets = [];
+    this.floatingTexts = [];
+    this.shockwaveTimer = 0;
+    this.autoClickerTimer = 0;
+    this.autoClickerStrikeCount = 0;
+    this.isPointerDown = false;
+    this.holdDamageTimer = 0;
+    this.pierceSpeedUpgradeLevel = 0;
+
+    for (const key in this.ballTypes) {
+      this.ballTypes[key].count = 0;
+      this.ballTypes[key].speedLevel = 1;
+      this.ballTypes[key].powerLevel = 1;
+    }
+    this.clickUpgradeLevel = 1;
+    this.clickPower = 1 + (this.skillTree?.nano_clicks || 0) * 0.25;
+    this.screenShake = 0;
+
+    this.syncPermanentPowerUps();
+    this.generateLevel(1);
+    this.renderPowerUpsHUD();
+
+    if (window.soundEngine) window.soundEngine.playPrestige();
+    this.save();
+    this.updateHUD();
+    this.renderSkillTreeModal(this.currentSkillBranch || 'all');
+    this.renderLeaderboard();
+    this.renderBattlePass();
+    this.broadcastMyStatus();
+    if (this.cloud) {
+      this.cloud.syncLeaderboardToCloud(true);
+      this.cloud.saveToCloud(true);
+    }
+    this.showToast(`✨ <strong>FELEMELKEDÉS #${this.ascensionCount} SIKERES!</strong><br>Jutalom: +<strong>${earnedGems} 💎 Drágakő</strong> | +${this.ascensionCount * 50}% kozmikus bónusz!`, 6500);
+  }
+
+  upgradeSkillNode(key) {
+    const node = SKILL_NODES[key];
+    if (!node) return;
+    if (!this.skillTree) this.skillTree = {};
+    const curLvl = this.skillTree[key] || 0;
+    if (curLvl >= node.max) {
+      this.showToast('✨ <strong>Ez a képesség már elért a maximális szintre!</strong>', 3000);
+      return;
+    }
+    const cost = Math.max(1, Math.round(node.baseCost * Math.pow(node.costMult, curLvl)));
+    if ((this.gems || 0) < cost) {
+      this.showToast(`💎 <strong>Nincs elég Drágaköved!</strong> Szükséges: ${cost} 💎 (Jelenleg: ${this.gems || 0} 💎)`, 3500);
+      return;
+    }
+    this.gems -= cost;
+    this.skillTree[key] = curLvl + 1;
+    if (window.soundEngine) window.soundEngine.playClickHit();
+    this.updateHUD();
+    this.renderSkillTreeModal(this.currentSkillBranch || 'all');
+    this.save();
+    this.showToast(`✨ <strong>${node.icon} ${node.name} fejlesztve: ${this.skillTree[key]}/${node.max}!</strong>`, 3000);
+  }
+
+  renderSkillTreeModal(branch = 'all') {
+    this.currentSkillBranch = branch;
+    const modalGems = document.getElementById('st-modal-gems');
+    if (modalGems) modalGems.textContent = (this.gems || 0).toLocaleString();
+
+    const modalAscCount = document.getElementById('st-modal-asc-count');
+    if (modalAscCount) modalAscCount.textContent = (this.ascensionCount || 0).toString();
+
+    const gainGemsEl = document.getElementById('st-gain-gems');
+    const potentialGems = this.getAscensionGemsOnReset();
+    if (gainGemsEl) gainGemsEl.textContent = potentialGems.toString();
+
+    const ascBtn = document.getElementById('btn-perform-ascension');
+    const canDoAsc = this.canAscend();
+    if (ascBtn) {
+      ascBtn.disabled = !canDoAsc;
+      if (canDoAsc) {
+        ascBtn.classList.add('glow');
+        ascBtn.title = 'Felemelkedés végrehajtása és Drágakövek bezsebelése!';
+      } else {
+        ascBtn.classList.remove('glow');
+        ascBtn.title = `Feltétel: Rebirth 20 (Jelenleg: ${this.rebirthCount || 0}/20 Rebirth)`;
+      }
+    }
+
+    const grid = document.getElementById('skilltree-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    for (const [key, node] of Object.entries(SKILL_NODES)) {
+      if (branch !== 'all' && node.branch !== branch) continue;
+      const curLvl = (this.skillTree && this.skillTree[key]) || 0;
+      const isMaxed = curLvl >= node.max;
+      const cost = isMaxed ? 0 : Math.max(1, Math.round(node.baseCost * Math.pow(node.costMult, curLvl)));
+      const canAfford = !isMaxed && (this.gems || 0) >= cost;
+
+      const card = document.createElement('div');
+      card.className = `skill-card branch-${node.branch}${isMaxed ? ' maxed' : ''}`;
+
+      card.innerHTML = `
+        <div class="skill-card-top">
+          <div class="skill-card-title-group">
+            <span class="skill-card-icon">${node.icon}</span>
+            <span class="skill-card-name">${node.name}</span>
+          </div>
+          <span class="skill-card-level">${isMaxed ? 'MAX' : `${curLvl} / ${node.max}`}</span>
+        </div>
+        <div class="skill-card-desc">${node.desc}</div>
+        <div class="skill-card-bottom">
+          <span class="skill-card-cost">${isMaxed ? 'KIMAXOLVA' : `💎 ${cost} Gem`}</span>
+          <button class="skill-upgrade-btn" data-skill-key="${key}" ${(!canAfford || isMaxed) ? 'disabled' : ''}>
+            ${isMaxed ? '✓ KÉSZ' : 'FEJLESZTÉS'}
+          </button>
+        </div>
+      `;
+
+      const btn = card.querySelector('.skill-upgrade-btn');
+      if (btn && !isMaxed) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.upgradeSkillNode(key);
+        });
+      }
+
+      grid.appendChild(card);
+    }
   }
 
   // --- Impact Arena Micro-Shake & Floating Combat Texts ---
@@ -3795,6 +4028,9 @@ class IdleBreakoutGame {
       this.updateBattlePassHUD();
     }
 
+    if (this.skillTree?.interest_vault) {
+      earned *= (1 + this.skillTree.interest_vault * 0.25);
+    }
     this.money += earned;
     this.generateLevel(this.level);
 
@@ -4929,6 +5165,16 @@ class IdleBreakoutGame {
     const btDisplay = document.getElementById('hud-boss-tokens-text');
     if (btDisplay) btDisplay.textContent = this.bossTokens.toLocaleString();
 
+    const gemsDisplay = document.getElementById('hud-gems-text');
+    if (gemsDisplay) gemsDisplay.textContent = (this.gems || 0).toLocaleString();
+
+    const skillTreeBtn = document.getElementById('btn-open-skilltree');
+    if (skillTreeBtn) {
+      const canAsc = this.canAscend();
+      skillTreeBtn.classList.toggle('glow', canAsc);
+      skillTreeBtn.title = canAsc ? '✨ FELEMELKEDÉS ELÉRHETŐ! Kattints a Drágakövek és szorzók átvételéhez!' : '✨ KÉPESSÉGFA & FELEMELKEDÉS (Prestige 2)';
+    }
+
     this.updateBossTokenExchangeUI();
 
     const levelDisplay = document.getElementById('hud-level-text');
@@ -5468,6 +5714,14 @@ class IdleBreakoutGame {
           <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Különleges Boss valuta, amely <strong>Rebirth után is megmarad</strong>!</div>
           <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> Minden Boss blokk legyőzése után automatikusan kapsz <strong>+1 BT</strong>-t.</div>
           <div class="bb-phase-row"><strong>Mire jó?</strong> Beváltható BB-re (<strong>5 BT ➔ 1 BB</strong>), illetve kimaxolt labdák (Poison, Ghost, Multiply, Rocket) különleges képességeinek fejlesztésére az <strong>UPGRADES</strong> menüben!</div>
+        `
+      },
+      gems: {
+        title: '💎 Drágakő (Gems)',
+        body: `
+          <div class="bb-phase-row unlocked"><strong>Mi ez?</strong> Kozmikus valuta a Prestige 2. szintjéhez (Felemelkedés).</div>
+          <div class="bb-phase-row next-phase"><strong>Hogyan szerezhető?</strong> <strong>Rebirth 20</strong> elérése után Felemelkedéssel (Ascension), vagy Boss Vérdíj zsákmányként.</div>
+          <div class="bb-phase-row"><strong>Mire jó?</strong> A végleges <strong>✨ KÉPESSÉGFA</strong> ágainak (Támadás, Gazdaság, Képességek) feloldására és maxolására!</div>
         `
       }
     };
@@ -6087,6 +6341,63 @@ class IdleBreakoutGame {
       });
     }
 
+    // Skill Tree & Ascension Modal
+    const skillTreeBtn = document.getElementById('btn-open-skilltree');
+    const skillTreeModal = document.getElementById('skilltree-modal');
+    const closeSkillTreeBtn = document.getElementById('btn-close-skilltree');
+    const performAscensionBtn = document.getElementById('btn-perform-ascension');
+    const hudGemsContainer = document.getElementById('hud-gems-container');
+
+    if (skillTreeBtn && skillTreeModal) {
+      skillTreeBtn.addEventListener('click', () => {
+        this.renderSkillTreeModal(this.currentSkillBranch || 'all');
+        this.openModal('skilltree-modal');
+        if (window.soundEngine) window.soundEngine.playClickHit();
+      });
+    }
+
+    if (hudGemsContainer && skillTreeModal) {
+      hudGemsContainer.addEventListener('click', () => {
+        this.renderSkillTreeModal(this.currentSkillBranch || 'all');
+        this.openModal('skilltree-modal');
+        if (window.soundEngine) window.soundEngine.playClickHit();
+      });
+    }
+
+    if (closeSkillTreeBtn && skillTreeModal) {
+      closeSkillTreeBtn.addEventListener('click', () => {
+        this.closeModal('skilltree-modal');
+        if (window.soundEngine) window.soundEngine.playClickHit();
+      });
+    }
+
+    if (performAscensionBtn) {
+      performAscensionBtn.addEventListener('click', () => {
+        if (!this.canAscend()) {
+          this.showToast('🔒 <strong>A Felemelkedéshez legalább 20 Rebirth szükséges!</strong>', 4000);
+          return;
+        }
+        const potentialGems = this.getAscensionGemsOnReset();
+        if (confirm(`✨ Biztosan végrehajtod a Felemelkedést?\n\nKapsz: +${potentialGems} 💎 Drágakövet és +50% végleges globális szorzót!\n(A Rebirth számláló és a labdák visszaállnak, de a Képességfa, BB, BT és Pass megmarad!)`)) {
+          this.performAscension();
+        }
+      });
+    }
+
+    ['all', 'offense', 'economy', 'arcane'].forEach(b => {
+      const tabBtn = document.getElementById(`btn-st-tab-${b}`);
+      if (tabBtn) {
+        tabBtn.addEventListener('click', () => {
+          ['all', 'offense', 'economy', 'arcane'].forEach(x => {
+            const el = document.getElementById(`btn-st-tab-${x}`);
+            if (el) el.classList.remove('active');
+          });
+          tabBtn.classList.add('active');
+          this.renderSkillTreeModal(b);
+        });
+      }
+    });
+
     // Sound Toggle
     const soundBtn = document.getElementById('btn-toggle-sound');
     if (soundBtn) {
@@ -6432,6 +6743,9 @@ class IdleBreakoutGame {
       level: this.level,
       bb: this.bb,
       bossTokens: this.bossTokens,
+      gems: this.gems || 0,
+      ascensionCount: this.ascensionCount || 0,
+      skillTree: { ...(this.skillTree || {}) },
       rebirthCount: this.rebirthCount,
       clickUpgradeLevel: this.clickUpgradeLevel,
       bbUpgrades: { ...this.bbUpgrades },
@@ -6584,6 +6898,25 @@ class IdleBreakoutGame {
     this.pierceSpeedUpgradeLevel = 0;
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
+
+    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
+    this.gems = 0;
+    this.ascensionCount = 0;
+    this.currentSkillBranch = 'all';
+    this.skillTree = {
+      overclock: 0,
+      crit_mastery: 0,
+      orbital_impact: 0,
+      hyper_drive: 0,
+      golden_touch: 0,
+      boss_bounty: 0,
+      interest_vault: 0,
+      astral_rebirth: 0,
+      catalyst: 0,
+      nano_clicks: 0,
+      starter_kit: 0,
+      transcendence: 0
+    };
     this.nextBossIsGold = false;
     this.nextLevelIsGold = false;
     this.isGoldLevelActive = false;
@@ -6844,6 +7177,11 @@ class IdleBreakoutGame {
       this.guestExtendedByManual = !!data.guestExtendedByManual;
       this.bb = data.bb ?? 0;
       this.bossTokens = data.bossTokens ?? 0;
+      this.gems = Math.max(0, Number(data.gems) || 0);
+      this.ascensionCount = Math.max(0, Number(data.ascensionCount) || 0);
+      if (data.skillTree && typeof data.skillTree === 'object') {
+        this.skillTree = { ...this.skillTree, ...data.skillTree };
+      }
       this.rebirthCount = data.rebirthCount ?? 0;
       this.rebirthMultiplier = this.getRebirthMultiplier();
       this.lastAdminEditAt = Math.max(0, Number(data.lastAdminEditAt) || 0);
@@ -7044,6 +7382,25 @@ class IdleBreakoutGame {
     this.saveOwnerUid = null;
     this.coinBtHitCounter = 0;
     this.coinBbHitCounter = 0;
+
+    // Prestige 2. szint: Drágakő (Gems), Felemelkedés (Ascension) & Passzív Képességfa
+    this.gems = 0;
+    this.ascensionCount = 0;
+    this.currentSkillBranch = 'all';
+    this.skillTree = {
+      overclock: 0,
+      crit_mastery: 0,
+      orbital_impact: 0,
+      hyper_drive: 0,
+      golden_touch: 0,
+      boss_bounty: 0,
+      interest_vault: 0,
+      astral_rebirth: 0,
+      catalyst: 0,
+      nano_clicks: 0,
+      starter_kit: 0,
+      transcendence: 0
+    };
     this.lastRenderedBPStage = null;
     this.pendingOfflineSeconds = 0;
     this.offlineProgressAppliedAt = 0;

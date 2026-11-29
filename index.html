@@ -170,8 +170,13 @@
           </div>
         </div>
 
-        <!-- Right: Currency HUD ($, BB, Boss Tokens) and Settings/Sound -->
+        <!-- Right: Currency HUD ($, BB, Boss Tokens, Gems) and Settings/Sound -->
         <div class="top-right-section">
+          <div class="gems-hud" id="hud-gems-container" data-currency-tip="gems" title="💎 Drágakő (Felemelkedésből és Képességfához)">
+            <span class="gems-icon">💎</span>
+            <span id="hud-gems-text">0</span>
+          </div>
+
           <div class="boss-token-hud" data-currency-tip="bt">
             <span class="bt-icon">👑</span>
             <span id="hud-boss-tokens-text">0</span>
@@ -227,6 +232,7 @@
           <button id="btn-open-upgrades" class="retro-btn">UPGRADES</button>
           <button id="btn-open-powerup-upgrades" class="retro-btn powerup-upg-btn">⚡ POWERUP UPGRADES</button>
           <button id="btn-rebirth-trigger" class="retro-btn rebirth-btn">REBIRTH</button>
+          <button id="btn-open-skilltree" class="retro-btn skilltree-btn" title="Felemelkedés és Képességfa">✨ KÉPESSÉGFA</button>
           <button id="btn-open-auth" class="retro-btn auth-btn" title="Bejelentkezés és Felhőmentés">👤 BELÉPÉS</button>
         </div>
 
@@ -534,6 +540,52 @@
   </div>
 </div>
 
+<!-- Skill Tree & Ascension Modal (Prestige Layer 2) -->
+<div id="skilltree-modal" class="overlay-backdrop">
+  <div class="retro-modal-window skilltree-modal-window">
+    <div class="modal-header-row">
+      <div class="modal-title-box skilltree-title-box">✨ KÉPESSÉGFA & FELEMELKEDÉS</div>
+      <div class="skilltree-header-right">
+        <div class="gems-balance-pill" data-currency-tip="gems">💎 <span id="st-modal-gems">0</span> Drágakő</div>
+        <div class="ascension-count-pill">✨ Felemelkedés: <strong id="st-modal-asc-count">0</strong></div>
+      </div>
+    </div>
+
+    <!-- Ascension Hero Banner -->
+    <div class="ascension-hero-banner" id="ascension-hero-banner">
+      <div class="ascension-hero-info">
+        <div class="ascension-hero-title">✨ KOZMIKUS FELEMELKEDÉS (ASCENSION)</div>
+        <div class="ascension-hero-desc" id="ascension-hero-desc">
+          Feltétel: <strong>Rebirth 20</strong> elérése. Minden Felemelkedés <strong>+50% végleges globális szorzót</strong> ad, és Drágaköveket szerezhetsz a passzív Képességfához!
+        </div>
+      </div>
+      <div class="ascension-hero-cta">
+        <button id="btn-perform-ascension" class="retro-btn btn-ascension-trigger" disabled>
+          ✨ FELEMELKEDÉS (+<span id="st-gain-gems">0</span> 💎)
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs for Skill Tree Branches -->
+    <div class="bb-modal-tabs">
+      <button id="btn-st-tab-all" class="bp-tab-btn active" type="button" data-branch="all">ÖSSZES KÉPESSÉG</button>
+      <button id="btn-st-tab-offense" class="bp-tab-btn" type="button" data-branch="offense">⚔️ TÁMADÁS</button>
+      <button id="btn-st-tab-economy" class="bp-tab-btn" type="button" data-branch="economy">💰 GAZDASÁG</button>
+      <button id="btn-st-tab-arcane" class="bp-tab-btn" type="button" data-branch="arcane">🔮 KÉPESSÉGEK</button>
+    </div>
+
+    <div class="skilltree-modal-scroll" id="skilltree-modal-scroll">
+      <div class="skilltree-grid" id="skilltree-grid">
+        <!-- Dynamically rendered Skill Tree node cards -->
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-close-skilltree" class="close-btn">BEZÁRÁS</button>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Tooltip for All Phases of Power-Up & Ability Upgrades -->
 <div id="bb-phase-tooltip" class="bb-phase-tooltip"></div>
 
@@ -550,8 +602,11 @@
       <div id="rebirth-slots-row">🎱 <strong>Max labdaférőhely:</strong> <span id="rebirth-slots-info" style="color: #2563eb; font-weight: bold;">15</span></div>
       <div id="rebirth-chance-row">🍀 <strong>Power-Up esély:</strong> <span id="rebirth-chance-info" style="color: #f59e0b; font-weight: bold;">0.125% ➔ 0.130%</span></div>
       <div id="rebirth-crit-row">⚡ <strong>Kritikus kattintás:</strong> <span id="rebirth-crit-info" style="color: #38bdf8; font-weight: bold;">5% ➔ 6%</span></div>
+      <div id="rebirth-ascension-hint" style="margin-top: 8px; padding: 6px 10px; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 6px; font-size: 11px; color: #d8b4fe;">
+        ✨ <strong>Prestige 2. szint:</strong> Rebirth 20 elérése után megnyílik a <strong>Felemelkedés (Ascension)</strong> és a végleges <strong>Képességfa</strong>!
+      </div>
       <div id="rebirth-milestones-box" class="rebirth-milestones-box"></div>
-      <small style="color: #555; display: block; border-top: 1px dashed #888; padding-top: 6px;">
+      <small style="color: #555; display: block; border-top: 1px dashed #888; padding-top: 6px; margin-top: 6px;">
         (Újra az 1. szintről kezdesz 0 labdával, de a BB/BT valutád, a BB/BT fejlesztéseid, a Breaker Pass haladásod, a játékosneved, a pénzszorzód és a labdaférőhelyed megmaradnak!)
       </small>
     </div>
@@ -982,7 +1037,7 @@
 <script src="js/firebase-config.js?v=4.5"></script>
 <script src="js/cloud.js?v=7.4"></script>
 <script src="js/audio.js?v=4.8"></script>
-<script src="js/game.js?v=9.6.1"></script>
+<script src="js/game.js?v=9.7"></script>
 
 </body>
 </html>
