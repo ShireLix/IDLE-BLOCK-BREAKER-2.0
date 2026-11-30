@@ -2,12 +2,12 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
-  <title>Idle Block Breaker 2.0 (v9.8.2)</title>
+  <title>Idle Block Breaker 2.0 (v10.0.0)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="stylesheet" href="css/style.css?v=9.8.2">
+  <link rel="stylesheet" href="css/style.css?v=10.0.0">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ffee00' stroke='%23000' stroke-width='8'/></svg>">
 </head>
 <body>
@@ -21,6 +21,11 @@
       Kérlek, fordítsd a készülékedet <strong>fektetett (vízszintes) módba</strong>, hogy a játék kényelmesen jelenjen meg!
     </p>
   </div>
+</div>
+
+<!-- Instant Full-Screen Ban Screen (Controlled by Dev Panel) -->
+<div id="banned-overlay" class="banned-overlay" aria-live="assertive">
+  <div class="banned-only-text">KI VAGY BANNOLVA!</div>
 </div>
 
 <!-- Instant Global Technical Maintenance Overlay (Controlled by Dev Panel) -->
@@ -50,7 +55,6 @@
   <!-- Left Sidebar: LEADERBOARD (PC Only) -->
   <aside id="leaderboard-sidebar" class="desktop-sidebar leaderboard-sidebar">
     <div class="sidebar-header">
-      <button id="btn-open-dev-pc" class="dev-trigger-btn" type="button" title="Fejlesztői Ranglista Kezelő (Ctrl+Shift+D)">🛠️</button>
       <div class="sidebar-title"><span class="sidebar-icon">🏆</span> RANGLISTA</div>
       <div class="sidebar-subtitle">Arcade Globális Bajnokság</div>
       <div id="lb-conn-status-pc" class="lb-conn-status" title="Valós idejű multiplayer és mentési státusz"><span class="conn-dot"></span> CSATLAKOZÁS...</div>
@@ -72,7 +76,7 @@
       <div id="name-limit-warn-pc" class="field-limit-warn" style="display: none;">⚠️ A név legfeljebb 12 karakter lehet!</div>
       <div class="player-profile-locked-row" id="player-name-locked-row-pc" style="display: none;">
         <span class="profile-label">NÉV:</span>
-        <strong id="player-locked-name-pc" class="player-locked-name">Játékos</strong>
+        <strong id="player-locked-name-pc" class="player-locked-name player-name-card-link" title="Kattints a Player Card megnyitásához!">Játékos</strong>
       </div>
       <div class="player-stats-mini">
         <span>⭐ REB: <strong id="lb-player-rebirths">0</strong></span>
@@ -139,7 +143,7 @@
             <div class="ball-price-box" id="ball-price-poison">$8K</div>
           </div>
 
-          <div class="ball-buy-slot ball-slot-coin" id="ball-slot-coin" title="COIN BALL (max 20 db): Fix 1 sebzés, minden ütközésnél pénzt ad ($1–$55/ütés) + BT/BB bányászat maxolás után!">
+          <div class="ball-buy-slot ball-slot-coin" id="ball-slot-coin" title="COIN BALL (max 15 db): Fix 1 sebzés, minden ütközésnél pénzt ad ($1–$55/ütés) + BT/BB bányászat maxolás után!">
             <div class="ball-dot ball-icon-coin"></div>
             <div class="ball-slot-tag">COIN</div>
             <div class="ball-price-box" id="ball-price-coin">$20K</div>
@@ -157,28 +161,28 @@
             <div class="ball-price-box" id="ball-price-ghost">$180K</div>
           </div>
 
-          <div class="ball-buy-slot" id="ball-slot-multiply" title="MULTIPLY BALL (max 7 db): 1x sebesség, ütközéskor osztódik (BT: 16-ig!)">
+          <div class="ball-buy-slot" id="ball-slot-multiply" title="MULTIPLY BALL (max 5 db): 1x sebesség, ütközéskor osztódik (BT: 16-ig!)">
             <div class="ball-dot ball-icon-multiply"></div>
             <div class="ball-slot-tag">MULT</div>
-            <div class="ball-price-box" id="ball-price-multiply">$650K</div>
+            <div class="ball-price-box" id="ball-price-multiply">$1.0M</div>
           </div>
 
           <div class="ball-buy-slot ball-slot-symbiot" id="ball-slot-symbiot" title="SYMBIOT BALL (MAX 1 db • A végső 3 labdából egyszerre csak 1 lehet!): MINDEN képesség egyben (Speed + Heavy + Smash + Méreg + Rakéta + Ghost + Osztódás)!">
             <div class="ball-dot ball-icon-symbiot"></div>
             <div class="ball-slot-tag">SYMB</div>
-            <div class="ball-price-box" id="ball-price-symbiot">$250.0M</div>
+            <div class="ball-price-box" id="ball-price-symbiot">$1.0B</div>
           </div>
 
           <div class="ball-buy-slot ball-slot-laser" id="ball-slot-laser" title="LASER BALL (MAX 1 db • A végső 3 labdából egyszerre csak 1 lehet!): Ütközéskor teljes arénán átszelő lézersugarat lő ki, felégetve a sort/oszlopot!">
             <div class="ball-dot ball-icon-laser"></div>
             <div class="ball-slot-tag">LASR</div>
-            <div class="ball-price-box" id="ball-price-laser">$750.0M</div>
+            <div class="ball-price-box" id="ball-price-laser">$1.0B</div>
           </div>
 
           <div class="ball-buy-slot ball-slot-vortex" id="ball-slot-vortex" title="BLACK HOLE BALL (MAX 1 db • A végső 3 labdából egyszerre csak 1 lehet!): Lassú fekete lyuk, gravitációs mezővel folyamatosan szívja a közeli blokkok életerejét!">
             <div class="ball-dot ball-icon-vortex"></div>
             <div class="ball-slot-tag">HOLE</div>
-            <div class="ball-price-box" id="ball-price-vortex">$2.5B</div>
+            <div class="ball-price-box" id="ball-price-vortex">$1.0B</div>
           </div>
         </div>
 
@@ -202,7 +206,7 @@
           </div>
 
           <div class="top-controls-group">
-            <button id="btn-open-mail" class="retro-icon-btn mail-btn" type="button" title="Levelek (Admin üzenetek)">
+            <button id="btn-open-mail" class="retro-icon-btn mail-btn" type="button" title="Levelek (üzenetek)">
               ✉️<span id="mail-unread-badge" class="mail-unread-badge" style="display: none;">0</span>
             </button>
             <button id="btn-settings" class="retro-icon-btn" title="Beállítások, Teljesítmény & Automatizálás">⚙️</button>
@@ -240,6 +244,10 @@
           <button id="btn-open-powerup-upgrades" class="retro-btn powerup-upg-btn">⚡ POWERUP UPGRADES</button>
           <button id="btn-open-quests" class="retro-btn quests-btn" title="Napi Küldetések és Heti Kihívások">📋 KÜLDETÉSEK<span id="quests-claim-badge" class="quests-claim-badge" style="display: none;">0</span></button>
           <button id="btn-rebirth-trigger" class="retro-btn rebirth-btn">REBIRTH</button>
+          <button id="btn-open-playercard" class="retro-btn playercard-nav-btn" type="button" title="Saját Player Card megnyitása és testreszabása">
+            <span id="hud-pc-avatar" class="hud-pc-avatar">👤</span>
+            <span id="hud-pc-name" class="hud-pc-name">Játékos</span>
+          </button>
           <button id="btn-open-auth" class="retro-btn auth-btn" title="Bejelentkezés és Felhőmentés">👤 BELÉPÉS</button>
         </div>
 
@@ -255,7 +263,7 @@
       <div id="offline-toast" class="offline-toast"></div>
       <div id="guest-retention-float" class="guest-retention-float" style="display: none;">
         <span class="guest-float-text">
-          ⚠️ <strong>Vendég mód:</strong> haladásod <strong class="guest-rem-short">3 nap</strong> múlva törlődik (kivéve regisztráció vagy kód másolás)!
+          ⚠️ <strong>Vendég mód:</strong> ha nem regisztrálsz, a haladásod <strong class="guest-rem-short">3 nap</strong> múlva véglegesen törlődik!
         </span>
         <div class="guest-float-actions">
           <button id="btn-guest-float-auth" class="guest-float-btn" type="button">🔑 Regisztráció / Kód</button>
@@ -332,7 +340,6 @@
         <div id="lb-conn-status-mobile" class="lb-conn-status" title="Valós idejű multiplayer és mentési státusz"><span class="conn-dot"></span> CSATLAKOZÁS...</div>
       </div>
       <div class="modal-header-actions mobile-sheet-actions">
-        <button id="btn-open-dev-mobile" class="dev-trigger-btn mobile-dev-btn" type="button" title="Fejlesztői Ranglista Kezelő">🛠️</button>
         <button id="btn-switch-lb-to-bp" class="mobile-switch-pill bp-pill" type="button" title="Váltás Breaker Pass nézetre">🎖️ BREAKER PASS ➔</button>
         <button id="btn-modal-lb-info" class="retro-info-i-btn mobile-sheet-i-btn" type="button" title="December 24. nyeremény infó" aria-label="Ranglista esemény infó">i</button>
         <button id="btn-close-leaderboard" class="retro-modal-x-btn mobile-sheet-x-btn">✕</button>
@@ -350,7 +357,7 @@
           <div id="name-limit-warn-mobile" class="field-limit-warn" style="display: none;">⚠️ A név legfeljebb 12 karakter lehet!</div>
           <div class="player-profile-locked-row" id="player-name-locked-row-mobile" style="display: none;">
             <span class="profile-label">NÉV:</span>
-            <strong id="player-locked-name-mobile" class="player-locked-name">Játékos</strong>
+            <strong id="player-locked-name-mobile" class="player-locked-name player-name-card-link" title="Kattints a Player Card megnyitásához!">Játékos</strong>
           </div>
           <div class="player-stats-mini mobile-stats-grid">
             <span class="mobile-stat-chip">⭐ REB <strong id="lb-player-rebirths-mobile">0</strong></span>
@@ -680,7 +687,7 @@
               </div>
               <div class="auth-field-group">
                 <label for="auth-login-password">Jelszó:</label>
-                <input type="password" id="auth-login-password" class="auth-input" placeholder="Jelszó..." required autocomplete="current-password">
+                <input type="password" id="auth-login-password" class="auth-input" placeholder="Jelszó..." autocomplete="current-password">
                 <div id="auth-login-pass-warn" class="field-limit-warn" style="display: none;">⚠️ A jelszó legfeljebb 20 karakter lehet!</div>
               </div>
             </div>
@@ -753,7 +760,7 @@
       <div class="auth-backup-box">
         <div class="auth-backup-title">📋 Tartalék Mentési Kód</div>
         <div id="auth-retention-notice" class="auth-retention-notice is-guest">
-          ⏳ <strong>Vendég korlát (3 nap):</strong> Haladásod <strong class="guest-rem-text">3 nap</strong> múlva törlődik. <strong>Másolás</strong> = +3 nap hosszabbítás (inaktívan törlődik). <strong>Regisztráció</strong> = védett fiók, csak te törölheted!
+          ⏳ <strong>Vendég korlát (3 nap):</strong> Ha nem regisztrálsz, a haladásod <strong class="guest-rem-text">3 nap</strong> múlva véglegesen törlődik. <strong>Regisztráció</strong> = védett fiók, csak te törölheted!
         </div>
         <input type="text" id="auth-backup-code-input" class="auth-input" placeholder="Másold ide a mentési kódot (IB4:...)...">
         <div class="auth-backup-btns">
@@ -860,189 +867,37 @@
   </div>
 </div>
 
-<!-- Developer Interface Modal: LEADERBOARD CONTROL PANEL -->
-<div id="dev-leaderboard-modal" class="overlay-backdrop dev-modal-backdrop">
-  <div class="retro-modal-window dev-modal-window">
-    <div class="mobile-sheet-header dev-modal-header">
-      <div class="mobile-sheet-title-wrap">
-        <div class="mobile-sheet-title">🛠️ FEJLESZTŐI FELÜLET</div>
-        <span id="dev-sync-badge" class="dev-sync-pill">💾 HELYI KEZELŐ • v9.5</span>
-      </div>
-      <div class="modal-header-actions">
-        <button id="btn-dev-lock" class="mobile-switch-pill dev-lock-pill" type="button" title="Fejlesztői felület zárolása" style="display: none;">🔒 Zárolás</button>
-        <button id="btn-close-dev" class="retro-modal-x-btn mobile-sheet-x-btn" type="button">✕</button>
-      </div>
+<!-- Player Card Customization Modal -->
+<div id="playercard-modal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="playercard-modal-title">
+  <div class="retro-modal-window playercard-modal-window">
+    <div class="modal-header-row">
+      <div class="modal-title-box" id="playercard-modal-title">🪪 PLAYER CARD</div>
+      <button id="btn-close-playercard" class="retro-modal-x-btn" type="button" aria-label="Bezárás">✕</button>
     </div>
 
-    <!-- PIN Lock Gate -->
-    <div id="dev-auth-gate" class="dev-auth-gate">
-      <div class="dev-lock-card">
-        <div class="dev-lock-icon">🔐</div>
-        <div class="dev-lock-title">FEJLESZTŐI HOZZÁFÉRÉS</div>
-        <p class="dev-lock-desc">Add meg a fejlesztői kódot a ranglista szereplőinek globális szabályozásához, tiltásához és szerkesztéséhez.</p>
-        <div id="dev-pin-error" class="auth-error-box" style="display: none;"></div>
-        <form id="dev-pin-form" class="dev-pin-form">
-          <input type="password" id="dev-pin-input" class="auth-input" placeholder="Fejlesztői kód..." autocomplete="off">
-          <button id="btn-dev-unlock" type="submit" class="retro-btn dev-unlock-btn">🔓 FELOLDÁS</button>
-        </form>
-        <div class="dev-lock-hint">Gyorsbillentyű PC-n: <code>Ctrl + Shift + D</code></div>
-      </div>
+    <div class="playercard-modal-scroll">
+      <div id="playercard-preview-stage" class="playercard-preview-stage"></div>
+      <div id="playercard-custom-sections" class="playercard-custom-sections"></div>
     </div>
 
-    <!-- Unlocked Control Body -->
-    <div id="dev-panel-body" class="dev-panel-body" style="display: none;">
-      <div class="dev-toolbar-row">
-        <div class="dev-tabs-group">
-          <button id="btn-dev-tab-players" class="bp-tab-btn active" type="button">👥 JÁTÉKOSOK (<span id="dev-count-summary">0/0</span>)</button>
-          <button id="btn-dev-tab-rules" class="bp-tab-btn" type="button">⚙️ SZABÁLYOK & LISTÁK</button>
-          <button id="btn-dev-tab-mail" class="bp-tab-btn" type="button">✉️ LEVELEK (<span id="dev-mail-count">0</span>)</button>
-        </div>
-        <div class="dev-quick-actions">
-          <button id="btn-dev-prune-cache" class="retro-btn dev-tool-btn dev-local-btn" type="button" title="[Helyi] Saját gyorsítótár és offline duplikátumok takarítása">🧹 HELYI TISZTÍTÁS</button>
-          <span class="dev-actions-divider" aria-hidden="true">|</span>
-          <button id="btn-dev-sync-now" class="retro-btn dev-tool-btn sync-accent" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Szabályok azonnali kiküldése minden online kliensnek">📡 SZINKRON</button>
-          <button id="btn-dev-force-reload" class="retro-btn dev-tool-btn" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Távoli online játékosok újratöltése (szerverkapcsolattal)">🔄 FRISSÍTÉS</button>
-          <button id="btn-dev-season-wipe" class="retro-btn dev-tool-btn" type="button" title="Mindenki statjának nullázása (Szezon 2 + 5 BT & 1 BB kárpótlás + globális levél)" style="background:#dc2626;color:#fff;">🧹 SZEZON RESET</button>
-          <button id="btn-dev-maintenance-toggle" class="retro-btn dev-tool-btn dev-maint-btn" data-dev-cloud-action="1" type="button" title="[Felhő / MQTT] Azonnali technikai karbantartás be-/kikapcsolása más játékosoknál">🛠️ KARBANTARTÁS</button>
-        </div>
-      </div>
-
-      <!-- Tab 1: Player Roster Control -->
-      <div id="dev-tab-players" class="dev-tab-pane">
-        <form id="dev-add-player-form" class="dev-add-bar">
-          <span class="dev-add-label">➕ ÚJ / KÉZI:</span>
-          <input type="text" id="dev-add-name" class="auth-input dev-sm-input" placeholder="Játékosnév (max 12)...">
-          <input type="number" id="dev-add-reb" class="auth-input dev-num-input" min="0" value="0" placeholder="Reb" title="Rebirth szám">
-          <input type="number" id="dev-add-lvl" class="auth-input dev-num-input" min="1" value="1" placeholder="Szint" title="Szint">
-          <button id="btn-dev-add-player" type="submit" class="retro-btn dev-add-btn">HOZZÁAD</button>
-        </form>
-
-        <div id="dev-edit-box" class="dev-edit-drawer" style="display: none;">
-          <div class="dev-edit-title">✏️ Szerkesztés & Jutalmazás: <strong id="dev-edit-target-label">-</strong></div>
-          <div class="dev-edit-fields">
-            <label>Név: <input type="text" id="dev-edit-name" class="auth-input dev-sm-input"></label>
-            <label>Reb: <input type="number" id="dev-edit-reb" class="auth-input dev-num-input" min="0"></label>
-            <label>Szint: <input type="number" id="dev-edit-lvl" class="auth-input dev-num-input" min="1"></label>
-          </div>
-          <div class="dev-edit-fields dev-edit-currency-row" id="dev-edit-currency-row">
-            <label>±⭐ BB: <input type="number" id="dev-edit-add-bb" class="auth-input dev-num-input" value="0" step="1" title="Hozzáadandó vagy levonandó Black Brick"></label>
-            <label>±👑 BT: <input type="number" id="dev-edit-add-bt" class="auth-input dev-num-input" value="0" step="1" title="Hozzáadandó vagy levonandó Boss Token"></label>
-            <label>±$ Pénz: <input type="number" id="dev-edit-add-money" class="auth-input dev-money-input" value="0" step="1" title="Hozzáadandó vagy levonandó pénz"></label>
-          </div>
-          <div class="dev-edit-fields dev-edit-actions-row">
-            <button id="btn-dev-save-edit" class="retro-btn dev-save-edit-btn" type="button">💾 MENTÉS / KÜLDÉS</button>
-            <button id="btn-dev-cancel-edit" class="retro-btn dev-cancel-edit-btn" type="button">MÉGSE</button>
-          </div>
-        </div>
-
-        <div id="dev-players-list" class="dev-players-scroll">
-          <!-- Dynamically rendered player moderation cards -->
-        </div>
-      </div>
-
-      <!-- Tab 2: Global Rules, Whitelist & Banlist -->
-      <div id="dev-tab-rules" class="dev-tab-pane dev-rules-scroll" style="display: none;">
-        <div class="dev-rules-grid">
-          <label class="dev-toggle-card">
-            <input type="checkbox" id="dev-rule-hide-default">
-            <div>
-              <strong>🚫 Alap „Játékos” név elrejtése</strong>
-              <span>A név nélküli / alapértelmezett „Játékos” nevűek ne jelenjenek meg a ranglistán.</span>
-            </div>
-          </label>
-          <label class="dev-toggle-card">
-            <input type="checkbox" id="dev-rule-hide-guests">
-            <div>
-              <strong>☁️ Csak regisztrált (Felhős) fiókok</strong>
-              <span>Minden vendég (bejelentkezés nélküli) játékos elrejtése a toplistáról.</span>
-            </div>
-          </label>
-          <label class="dev-toggle-card">
-            <input type="checkbox" id="dev-rule-hide-offline">
-            <div>
-              <strong>🟢 Csak online játékosok</strong>
-              <span>Elrejti az offline / régóta nem aktív szereplőket.</span>
-            </div>
-          </label>
-          <label class="dev-toggle-card">
-            <input type="checkbox" id="dev-rule-whitelist-only">
-            <div>
-              <strong>✅ Csak Engedélyezőlista (Whitelist mód)</strong>
-              <span>KIZÁRÓLAG az alábbi Engedélyezőlistán szereplő nevek/ID-k látszanak!</span>
-            </div>
-          </label>
-          <label class="dev-toggle-card">
-            <input type="checkbox" id="dev-rule-filter-self">
-            <div>
-              <strong>🪞 Saját sorom (TE) is szűrve legyen</strong>
-              <span>Ha tiltva vagy vendég módban vagy, a saját helyi sorodra is érvényes a szabály.</span>
-            </div>
-          </label>
-        </div>
-
-        <div class="dev-lists-split">
-          <div class="dev-list-box">
-            <div class="dev-list-title">✅ Engedélyezőlista (Whitelist)</div>
-            <div class="dev-list-input-row">
-              <input type="text" id="dev-whitelist-input" class="auth-input dev-sm-input" placeholder="Név vagy UID...">
-              <button id="btn-dev-add-whitelist" class="retro-btn dev-add-btn" type="button">+ FELVESZ</button>
-            </div>
-            <div id="dev-whitelist-chips" class="dev-chips-wrap"></div>
-          </div>
-
-          <div class="dev-list-box ban-box">
-            <div class="dev-list-title">🚫 Tiltólista (Banlist)</div>
-            <div class="dev-list-input-row">
-              <input type="text" id="dev-ban-input" class="auth-input dev-sm-input" placeholder="Tiltandó név vagy UID...">
-              <button id="btn-dev-add-ban" class="retro-btn dev-ban-add-btn" type="button">+ TILTÁS</button>
-            </div>
-            <div id="dev-ban-chips" class="dev-chips-wrap"></div>
-          </div>
-        </div>
-
-        <div class="dev-security-row">
-          <span class="dev-empty-chips">🔒 Globális fejlesztői hozzáférés aktív (titkos kód védve).</span>
-          <button id="btn-dev-reset-rules" class="retro-btn dev-danger-btn" type="button">♻️ ÖSSZES SZABÁLY TÖRLÉSE</button>
-        </div>
-      </div>
-
-      <!-- Tab 3: Admin Mail Composer & Sent Mails -->
-      <div id="dev-tab-mail" class="dev-tab-pane dev-mail-pane" style="display: none;">
-        <form id="dev-mail-form" class="dev-mail-form">
-          <div class="dev-mail-row">
-            <label class="dev-mail-lbl" for="dev-mail-target">Címzett:</label>
-            <select id="dev-mail-target" class="auth-input dev-mail-select">
-              <option value="__ALL__">🌍 Minden játékosnak (Globális)</option>
-            </select>
-          </div>
-          <input type="text" id="dev-mail-title" class="auth-input" maxlength="60" placeholder="Levél címe (pl. Új frissítés / Fontos infó)..." required>
-          <textarea id="dev-mail-body" class="auth-input dev-mail-textarea" maxlength="500" rows="3" placeholder="Írd ide az üzenetet a játékosoknak..." required></textarea>
-          <div class="dev-mail-submit-row">
-            <span class="dev-empty-chips">🌍 Minden címzett azonnal megkapja a ✉️ gombnál!</span>
-            <button id="btn-dev-send-mail" type="submit" class="retro-btn dev-add-btn">📨 KÜLDÉS</button>
-          </div>
-        </form>
-        <div class="dev-list-title" style="margin-top:4px;">📬 Elküldött levelek</div>
-        <div id="dev-sent-mails-list" class="dev-sent-mails-list"></div>
-      </div>
-    </div>
-
-    <div class="modal-footer dev-modal-footer">
-      <span id="dev-modal-footer-hint" class="mobile-footer-hint">💾 Helyi mód aktív • Felhőszinkron csatlakozás után érhető el</span>
-      <button id="btn-close-dev-footer" class="close-btn mobile-close-btn" type="button">BEZÁRÁS</button>
+    <div class="modal-footer">
+      <span class="mobile-footer-hint">Új stílusok, képek, névszínek és titulusok a Breaker Pass-ből szerezhetők!</span>
+      <button id="btn-close-playercard-footer" class="close-btn" type="button">BEZÁRÁS</button>
     </div>
   </div>
 </div>
 
-<!-- Firebase SDK (Auth + Firestore), MQTT, Audio & Core Game Scripts -->
+<!-- Floating Mini Player Card (Leaderboard Hover / Tap) -->
+<div id="lb-mini-playercard" class="lb-mini-playercard" role="tooltip" aria-hidden="true"></div>
+
+<!-- Firebase SDK, Audio & Core Game Scripts -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/mqtt.min.js"></script>
-<script src="js/firebase-config.js?v=4.5"></script>
-<script src="js/cloud.js?v=9.8.2"></script>
-<script src="js/audio.js?v=9.8.2"></script>
-<script src="js/game.js?v=9.8.2"></script>
+<script src="js/firebase-config.js?v=10.0.0"></script>
+<script src="js/cloud.js?v=10.0.0"></script>
+<script src="js/audio.js?v=10.0.0"></script>
+<script src="js/game.js?v=10.0.0"></script>
 
 </body>
 </html>

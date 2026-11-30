@@ -32,15 +32,7 @@ class CloudAuthManager {
     this.deviceSessionId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
   }
 
-  deleteExpiredGuestDoc(docId) {
-    if (!this.isReady || !this.db || !docId || docId === '__admin_rules__') return;
-    const cleanId = String(docId);
-    if (this._deletedExpiredGuestDocs.has(cleanId)) return;
-    this._deletedExpiredGuestDocs.add(cleanId);
-    try {
-      this.db.collection('leaderboard').doc(cleanId).delete().catch(() => {});
-    } catch (e) {}
-  }
+  deleteExpiredGuestDoc() { /* vendég nem kerül a szerverre */ }
 
   init() {
     this.bindModalEvents();
@@ -58,7 +50,7 @@ class CloudAuthManager {
       this.setBusy(false);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
-        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+        this.game.updateLeaderboardConnUI();
       }
       return;
     }
@@ -74,7 +66,7 @@ class CloudAuthManager {
       this.setBusy(false);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
-        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+        this.game.updateLeaderboardConnUI();
       }
       return;
     }
@@ -94,10 +86,11 @@ class CloudAuthManager {
 
       // Globális Firestore ranglista figyelése (tartós mentés offline játékosokkal együtt)
       this.listenCloudLeaderboard();
+      this.listenServerConfig();
       this.syncLeaderboardToCloud(true);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
-        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+        this.game.updateLeaderboardConnUI();
       }
     } catch (err) {
       console.error('Firebase init hiba:', err);
@@ -106,7 +99,7 @@ class CloudAuthManager {
       this.setBusy(false);
       this.updateAuthUI();
       if (this.game && typeof this.game.updateLeaderboardConnUI === 'function') {
-        this.game.updateLeaderboardConnUI(this.game.mqttConnected);
+        this.game.updateLeaderboardConnUI();
       }
     }
   }
@@ -641,8 +634,8 @@ class CloudAuthManager {
       }
 
       if (this.db) {
-        const userRef = this.db.collection('users').doc(uid);
-        const lbRef = this.db.collection('leaderboard').doc(uid);
+        const userRef = this.db.collection('users_s4').doc(uid);
+        const lbRef = this.db.collection('leaderboard_s4').doc(uid);
         try {
           const [uSnap, lSnap] = await this.withTimeout(
             Promise.all([userRef.get(), lbRef.get()]),
@@ -660,10 +653,6 @@ class CloudAuthManager {
       await user.delete();
       this.stopOwnCloudSaveListener();
 
-      if (typeof this.game.clearRetainedMqttPlayer === 'function') {
-        this.game.clearRetainedMqttPlayer(uid);
-        this.game.clearRetainedMqttPlayer(this.game.myPlayerId);
-      }
 
       this.currentUser = null;
       this.lastCloudSaveMs = 0;
@@ -676,9 +665,6 @@ class CloudAuthManager {
             delete this.game.remotePlayers[k];
           }
         }
-        try {
-          localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.game.remotePlayers));
-        } catch (e) {}
       }
 
       this.hideDeleteConfirm();
@@ -693,8 +679,8 @@ class CloudAuthManager {
         if (deletedFromFirestore && this.db) {
           try {
             const restores = [];
-            if (userBackup) restores.push(this.db.collection('users').doc(uid).set(userBackup));
-            if (lbBackup) restores.push(this.db.collection('leaderboard').doc(uid).set(lbBackup));
+            if (userBackup) restores.push(this.db.collection('users_s4').doc(uid).set(userBackup));
+            if (lbBackup) restores.push(this.db.collection('leaderboard_s4').doc(uid).set(lbBackup));
             if (restores.length > 0) await Promise.all(restores);
           } catch (restoreErr) {
             console.warn('Firestore visszaállítási hiba:', restoreErr);
@@ -741,23 +727,19 @@ class CloudAuthManager {
       }
       this.game.saveOwnerUid = user.uid;
       this.initialCloudSyncDone = false;
-      if (this.db && this.game.myPlayerId && this.game.myPlayerId !== user.uid) {
-        this.db.collection('leaderboard').doc(this.game.myPlayerId).delete().catch(() => {});
-      }
-      if (typeof this.game.cleanupDuplicateMqttForUid === 'function') {
-        this.game.cleanupDuplicateMqttForUid(user.uid);
-      }
       try {
         await this.syncOnLogin(user, false);
       } finally {
         this.initialCloudSyncDone = true;
       }
       this.listenOwnCloudSave(user.uid);
+      this.listenUserServerState(user.uid);
       this.game.broadcastMyStatus();
       this.syncLeaderboardToCloud(true);
       this.updateAuthUI();
     } else {
       this.stopOwnCloudSaveListener();
+      this.stopUserServerState();
       this.initialCloudSyncDone = false;
       this.game.renderLeaderboard();
     }
@@ -778,7 +760,7 @@ class CloudAuthManager {
     this.stopOwnCloudSaveListener();
     if (!this.db || !uid) return;
     try {
-      this.ownSaveUnsub = this.db.collection('users').doc(uid).onSnapshot((snap) => {
+      this.ownSaveUnsub = this.db.collection('users_s4').doc(uid).onSnapshot((snap) => {
         if (!this.initialCloudSyncDone || !this.currentUser || this.currentUser.uid !== uid) return;
         if (!snap.exists || (snap.metadata && snap.metadata.hasPendingWrites)) return;
         const cloudDoc = snap.data();
@@ -790,21 +772,20 @@ class CloudAuthManager {
           rebirthCount: this.game.rebirthCount || 0,
           level: this.game.level || 1,
           totalBricksDestroyed: this.game.totalBricksDestroyed || 0,
-          lastAdminEditAt: this.game.lastAdminEditAt || 0,
           appliedSeasonResetId: this.game.appliedSeasonResetId || null,
           appliedSeasonResetToken: this.game.appliedSeasonResetToken || null,
           lastSavedAt: Number(this.game.readRawLocalSave()?.lastSavedAt) || 0
         };
         const cloudIsPostReset = (typeof this.game.isSavePostSeasonReset === 'function')
           ? this.game.isSavePostSeasonReset(cloudSave)
-          : (cloudSave.appliedSeasonResetId === 'fair_restart_s2_v9_4');
+          : (cloudSave.appliedSeasonResetId === 'clean_start_s4_v10');
         const localIsPostReset = (typeof this.game.isSavePostSeasonReset === 'function')
           ? this.game.isSavePostSeasonReset(localLive)
-          : (localLive.appliedSeasonResetId === 'fair_restart_s2_v9_4');
+          : (localLive.appliedSeasonResetId === 'clean_start_s4_v10');
         if (!cloudIsPostReset && localIsPostReset) return;
 
         const progressCmp = this.compareSaveProgress(cloudSave, localLive);
-        const cloudHasNewerAdmin = (Number(cloudSave.lastAdminEditAt) || 0) > (Number(this.game.lastAdminEditAt) || 0);
+        const cloudHasNewerAdmin = false;
         const cloudIsNewerSeason = cloudIsPostReset && !localIsPostReset;
         if (progressCmp < 0 && !cloudHasNewerAdmin && !cloudIsNewerSeason) return;
 
@@ -839,7 +820,7 @@ class CloudAuthManager {
   async syncOnLogin(user, fromExplicitLogin) {
     if (!this.db || !user) return;
     try {
-      const docRef = this.db.collection('users').doc(user.uid);
+      const docRef = this.db.collection('users_s4').doc(user.uid);
       const snap = await this.withTimeout(
         docRef.get(),
         8000,
@@ -863,16 +844,15 @@ class CloudAuthManager {
             level: this.game.level || 1,
             totalBricksDestroyed: this.game.totalBricksDestroyed || 0,
             lastSavedAt: this.game.offlineProgressAppliedAt || Number(localRaw?.lastSavedAt) || 0,
-            lastAdminEditAt: this.game.lastAdminEditAt || Number(localRaw?.lastAdminEditAt) || 0,
             appliedSeasonResetId: this.game.appliedSeasonResetId || localRaw?.appliedSeasonResetId || null,
             appliedSeasonResetToken: this.game.appliedSeasonResetToken || localRaw?.appliedSeasonResetToken || null
           };
-          const rawSnap = localRaw || { rebirthCount: 0, level: 1, totalBricksDestroyed: 0, lastSavedAt: 0, lastAdminEditAt: 0, appliedSeasonResetId: null, appliedSeasonResetToken: null };
+          const rawSnap = localRaw || { rebirthCount: 0, level: 1, totalBricksDestroyed: 0, lastSavedAt: 0, appliedSeasonResetId: null, appliedSeasonResetToken: null };
           const bestLocal = (!hasForeignOwner && this.compareSaveProgress(liveSnap, rawSnap) >= 0) ? liveSnap : rawSnap;
 
           const checkPostReset = (s) => (typeof this.game.isSavePostSeasonReset === 'function')
             ? this.game.isSavePostSeasonReset(s)
-            : (s && s.appliedSeasonResetId === 'fair_restart_s2_v9_4');
+            : (s && s.appliedSeasonResetId === 'clean_start_s4_v10');
           const localHasSeason = !hasForeignOwner && (checkPostReset(bestLocal) || checkPostReset(liveSnap));
           const cloudHasSeason = checkPostReset(cloudSave);
 
@@ -889,7 +869,7 @@ class CloudAuthManager {
           }
 
           const progressCmp = hasForeignOwner ? -1 : this.compareSaveProgress(bestLocal, cloudSave);
-          const cloudHasNewerAdmin = (Number(cloudSave.lastAdminEditAt) || 0) > (Number(bestLocal.lastAdminEditAt) || 0);
+          const cloudHasNewerAdmin = false;
           const localOfflineDidAdvance = !hasForeignOwner && !fromExplicitLogin && ((this.game.offlineProgressAppliedAt || 0) > 0);
           const localIsStrictlyNewerSameOwner = sameOwner && ((Number(bestLocal.lastSavedAt) || 0) > (Number(cloudSave.lastSavedAt) || 0)) && progressCmp >= 0;
 
@@ -964,7 +944,7 @@ class CloudAuthManager {
     this.setBusy(true);
     try {
       const snap = await this.withTimeout(
-        this.db.collection('users').doc(this.currentUser.uid).get(),
+        this.db.collection('users_s4').doc(this.currentUser.uid).get(),
         8000,
         'A felhőmentés letöltése túllépte az időkorlátot.'
       );
@@ -989,41 +969,40 @@ class CloudAuthManager {
     }
   }
 
+  // A ranglista-bejegyzést csak REGISZTRÁLT (bejelentkezett) játékos írhatja, és csak a sajátját.
+  // A Firestore Rules ellenőrzi a mezőket, a tiltást és a növekedési sebességet (lásd firestore.rules).
   async syncLeaderboardToCloud(force = false) {
-    if (!this.isReady || !this.db) return;
-    const uid = this.currentUser ? this.currentUser.uid : null;
-    const docId = uid || this.game.myPlayerId;
-    if (!docId || docId === '__admin_rules__') return;
-
+    if (!this.isReady || !this.db || !this.currentUser) return;
+    if (this.game && typeof this.game.isPlayerBanned === 'function' && this.game.isPlayerBanned()) return;
+    const uid = this.currentUser.uid;
     const now = Date.now();
-    const pName = this.currentUser
-      ? this.getResolvedAccountName(this.currentUser)
-      : (this.game.playerName || 'Játékos').slice(0, 12);
-    const reb = Math.max(0, Number(this.game.rebirthCount) || 0);
-    const lvl = Math.max(1, Number(this.game.level) || 1);
-    const brk = Math.max(0, Number(this.game.totalBricksDestroyed) || 0);
+    const pName = this.getResolvedAccountName(this.currentUser).slice(0, 12);
+    if (!pName.trim() || pName.trim().toLowerCase() === 'játékos') return;
+    const reb = Math.max(0, Math.floor(Number(this.game.rebirthCount) || 0));
+    const lvl = Math.max(1, Math.floor(Number(this.game.level) || 1));
+    const brk = Math.max(0, Math.floor(Number(this.game.totalBricksDestroyed) || 0));
     const mon = Math.floor(Math.max(0, Number(this.game.money) || 0));
     const bb = Math.max(0, Math.floor(Number(this.game.bb) || 0));
     const bt = Math.max(0, Math.floor(Number(this.game.bossTokens) || 0));
+    const clickLvl = Math.max(1, Math.floor(Number(this.game.clickUpgradeLevel) || 1));
     const bpStage = (typeof this.game.getCurrentBattlePassStage === 'function') ? this.game.getCurrentBattlePassStage() : 1;
+    const playerCard = (typeof this.game.getSanitizedPlayerCard === 'function')
+      ? this.game.getSanitizedPlayerCard(this.game.playerCard, true)
+      : (this.game.playerCard || null);
+    const pcSig = JSON.stringify(playerCard || {});
     const approxMoneySig = mon < 1000 ? Math.round(mon / 100) * 100 : Number(mon.toPrecision(2));
-    const sig = `${pName}|${reb}|${lvl}|${brk}|${approxMoneySig}|${bb}|${bt}|${bpStage}|${uid || 'guest'}`;
-    const bbBtChanged = (this.lastSyncedBb !== null && this.lastSyncedBb !== bb) || (this.lastSyncedBt !== null && this.lastSyncedBt !== bt);
+    const sig = `${pName}|${reb}|${lvl}|${brk}|${approxMoneySig}|${bb}|${bt}|${clickLvl}|${bpStage}|${pcSig}|${uid}`;
+    const cardChanged = (this.lastSyncedCardSig !== undefined && this.lastSyncedCardSig !== pcSig);
+    const bbBtChanged = (this.lastSyncedBb !== null && this.lastSyncedBb !== bb) || (this.lastSyncedBt !== null && this.lastSyncedBt !== bt) || cardChanged;
 
     if (!force) {
       const minGap = bbBtChanged ? 1200 : 4000;
       if (now - this.lastLbSyncMs < minGap) return;
       if (!bbBtChanged && sig === this.lastLbSyncSig && now - this.lastLbSyncMs < 20000) return;
     }
-
     try {
-      const retention = (this.game && this.game.GUEST_RETENTION_MS) || (3 * 24 * 60 * 60 * 1000);
       const lbPayload = {
-        id: this.game.myPlayerId,
-        uid: uid || null,
-        isGuest: !uid,
-        guestCreatedAt: uid ? null : (this.game.guestCreatedAt || now),
-        guestDeadlineAt: uid ? null : (this.game.guestDeadlineAt || (now + retention)),
+        uid,
         name: pName,
         rebirths: reb,
         level: lvl,
@@ -1031,26 +1010,27 @@ class CloudAuthManager {
         money: mon,
         bb,
         bt,
+        clickLevel: clickLvl,
         bpStage,
-        seasonResetToken: this.game.appliedSeasonResetToken || '',
+        playerCard: playerCard || {},
+        seasonResetToken: String(this.game.appliedSeasonResetToken || '').slice(0, 80),
         ts: now,
         serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      if ((this.game.lastAdminEditAt || 0) > 0) {
-        lbPayload.adminUpdatedAt = this.game.lastAdminEditAt;
-      }
-      await this.db.collection('leaderboard').doc(docId).set(lbPayload, { merge: true });
+      await this.db.collection('leaderboard_s4').doc(uid).set(lbPayload, { merge: true });
       this.lastLbSyncMs = now;
       this.lastLbSyncSig = sig;
+      this.lastSyncedCardSig = pcSig;
       this.lastSyncedBb = bb;
       this.lastSyncedBt = bt;
     } catch (err) {
-      // Csendes hibatűrés (pl. ha Firestore szabály később tiltja a vendégírást)
+      // Csendes hibatűrés: a Rules elutasíthatja (tiltás, irreális ugrás) – a játék helyben tovább fut.
     }
   }
 
   async saveToCloud(force = false, opts = {}) {
     if (!this.isReady || !this.db || !this.currentUser) return;
+    if (this.game && typeof this.game.isPlayerBanned === 'function' && this.game.isPlayerBanned()) return;
     if (!this.initialCloudSyncDone && !opts.allowBeforeInitialSync) return;
     const now = Date.now();
     if (!force && now - this.lastCloudSaveMs < 10000) {
@@ -1069,7 +1049,7 @@ class CloudAuthManager {
 
       await this.withTimeout(
         Promise.all([
-          this.db.collection('users').doc(uid).set({
+          this.db.collection('users_s4').doc(uid).set({
             playerName: pName,
             email: this.currentUser.email || '',
             rebirths: this.game.rebirthCount || 0,
@@ -1115,193 +1095,44 @@ class CloudAuthManager {
 
   listenCloudLeaderboard() {
     if (!this.db) return;
-    if (this.game && typeof this.game.flushPendingExpiredGuestCleanups === 'function') {
-      this.game.flushPendingExpiredGuestCleanups();
-    }
     try {
-      this.leaderboardUnsub = this.db.collection('leaderboard')
+      this.leaderboardUnsub = this.db.collection('leaderboard_s4')
         .limit(500)
         .onSnapshot((snapshot) => {
-          let removedAny = false;
-          const modifiedDocIds = new Set();
-          const liveDocIds = new Set();
-
-          if (typeof snapshot.docChanges === 'function') {
-            snapshot.docChanges().forEach((change) => {
-              if (change.type === 'modified' && change.doc.id !== '__admin_rules__') {
-                modifiedDocIds.add(change.doc.id);
-              }
-              if (change.type === 'removed') {
-                if (change.doc.id === '__admin_rules__') return;
-                const d = change.doc.data() || {};
-                const remUid = d.uid || change.doc.id;
-                const remCid = d.id || null;
-                if (this.game.remotePlayers) {
-                  for (const k of Object.keys(this.game.remotePlayers)) {
-                    const rp = this.game.remotePlayers[k];
-                    if (k === remUid || k === remCid || (rp && rp.uid === remUid)) {
-                      delete this.game.remotePlayers[k];
-                      removedAny = true;
-                    }
-                  }
-                }
-              }
-            });
-          }
-
-          let dirtyRemote = removedAny;
           const nowMs = Date.now();
+          const prev = this.game.remotePlayers || {};
+          const next = {};
+          const modified = new Set();
+          if (typeof snapshot.docChanges === 'function' && !(snapshot.metadata && snapshot.metadata.fromCache)) {
+            snapshot.docChanges().forEach((ch) => { if (ch.type === 'modified') modified.add(ch.doc.id); });
+          }
           snapshot.forEach((doc) => {
             const d = doc.data();
-            if (!d) return;
-            if (doc.id === '__admin_rules__') {
-              if (typeof this.game.applyIncomingAdminRules === 'function') {
-                this.game.applyIncomingAdminRules(d, 'firestore');
-              }
-              return;
-            }
-
-            const docUid = d.uid || doc.id;
-            const key = docUid;
+            // Csak olyan sor érvényes, ahol a dokumentum azonosítója a tulajdonos UID-ja.
+            if (!d || !d.uid || doc.id !== d.uid) return;
+            const old = prev[doc.id];
             const serverMs = (d.serverUpdatedAt && typeof d.serverUpdatedAt.toMillis === 'function') ? d.serverUpdatedAt.toMillis() : 0;
-            const rawTs = Math.max(serverMs, Number(d.ts) || 0);
-            const safeTs = Math.min(nowMs, rawTs);
-            const isDocGuest = !d.uid;
-
-            if (isDocGuest && this.game && typeof this.game.isGuestRecordExpired === 'function' && this.game.isGuestRecordExpired({
-              uid: null,
+            const safeTs = Math.min(nowMs, Math.max(serverMs, Number(d.ts) || 0));
+            const optNum = (v) => (v !== undefined && v !== null && Number.isFinite(Number(v))) ? Math.max(0, Math.floor(Number(v))) : null;
+            next[doc.id] = {
+              id: doc.id,
+              uid: d.uid,
+              docId: doc.id,
+              fromFirestore: true,
+              name: String(d.name || 'Játékos').trim().slice(0, 12),
+              rebirths: Math.max(0, Number(d.rebirths) || 0),
+              level: Math.max(1, Number(d.level) || 1),
+              bricks: Math.max(0, Number(d.bricks) || 0),
+              money: optNum(d.money),
+              bb: optNum(d.bb),
+              bt: optNum(d.bt),
+              bpStage: optNum(d.bpStage),
+              playerCard: (d.playerCard && typeof d.playerCard === 'object') ? d.playerCard : null,
               ts: safeTs,
-              guestCreatedAt: d.guestCreatedAt,
-              guestDeadlineAt: d.guestDeadlineAt
-            }, nowMs)) {
-              // 3 nap után minden nem regisztrált játékos törlődjön az egész adatbázisból (Firestore + MQTT + cache)!
-              this.deleteExpiredGuestDoc(doc.id);
-              if (typeof this.game.purgeExpiredGuestRecord === 'function') {
-                this.game.purgeExpiredGuestRecord([doc.id, d.id, key], null);
-              }
-              dirtyRemote = true;
-              return;
-            }
-
-            liveDocIds.add(doc.id);
-            if (d.uid) liveDocIds.add(d.uid);
-
-            if ((this.currentUser && docUid === this.currentUser.uid) || doc.id === this.game.myPlayerId || d.id === this.game.myPlayerId) return;
-            const existing = this.game.remotePlayers[key];
-            const dReb = Math.max(0, Number(d.rebirths) || 0);
-            const dLvl = Math.max(1, Number(d.level) || 1);
-            const dBrk = Math.max(0, Number(d.bricks) || 0);
-            const optNum = (v) => (v !== undefined && v !== null && !Number.isNaN(Number(v))) ? Math.max(0, Math.floor(Number(v))) : null;
-            const dMoney = optNum(d.money) ?? (existing ? existing.money ?? null : null);
-            const dBb = optNum(d.bb) ?? (existing ? existing.bb ?? null : null);
-            const dBt = optNum(d.bt) ?? (existing ? existing.bt ?? null : null);
-            const dBpStage = optNum(d.bpStage) ?? (existing ? existing.bpStage ?? null : null);
-            const dAdminTs = Number(d.adminUpdatedAt) || 0;
-            const exAdminTs = (existing && existing.adminUpdatedAt) || 0;
-            const dSeasonToken = String(d.seasonResetToken || '').trim();
-            const incomingPreReset = (typeof this.game.isPreSeasonResetRecord === 'function')
-              ? this.game.isPreSeasonResetRecord({ ts: safeTs, adminUpdatedAt: dAdminTs, seasonResetToken: dSeasonToken })
-              : false;
-            const existingPreReset = (existing && typeof this.game.isPreSeasonResetRecord === 'function')
-              ? this.game.isPreSeasonResetRecord(existing)
-              : false;
-            const isSeasonResetTransition = !incomingPreReset && existingPreReset;
-            const stalePreResetBlocked = !!(existing && incomingPreReset && !existingPreReset);
-
-            const isAdminOverride = isSeasonResetTransition || (dAdminTs > exAdminTs) || (dAdminTs > 0 && dAdminTs === exAdminTs && modifiedDocIds.has(doc.id));
-            const existingHasNewerAdmin = exAdminTs > dAdminTs && !isSeasonResetTransition;
-            const existingStrictlyHigher = !stalePreResetBlocked && !existingHasNewerAdmin && !!(existing && (
-              (existing.rebirths || 0) > dReb ||
-              ((existing.rebirths || 0) === dReb && (existing.level || 1) > dLvl)
-            ));
-
-            const isHigherProgress = existing
-              ? (dReb > (existing.rebirths || 0) || (dReb === (existing.rebirths || 0) && dLvl >= (existing.level || 1)))
-              : true;
-
-            const walletChanged = existing
-              ? (dBb !== existing.bb || dBt !== existing.bt || dMoney !== existing.money)
-              : false;
-
-            const shouldAccept = !stalePreResetBlocked && !existingHasNewerAdmin && (
-              !existing ||
-              isSeasonResetTransition ||
-              modifiedDocIds.has(doc.id) ||
-              !existing._liveMqttInSession ||
-              isAdminOverride ||
-              isHigherProgress ||
-              walletChanged ||
-              (safeTs >= (existing.ts || 0) - 5000)
-            );
-
-            if (shouldAccept) {
-              const incomingName = (d.name || '').trim().slice(0, 12);
-              const prevName = (existing && existing.name || '').trim().slice(0, 12);
-              const resolvedName = (incomingName && incomingName !== 'Játékos')
-                ? incomingName
-                : ((prevName && prevName !== 'Játékos') ? prevName : (incomingName || prevName || 'Játékos'));
-
-              const isLivePlayerUpdate = modifiedDocIds.has(doc.id) && !isAdminOverride;
-              const prevLocalSeen = (existing && existing.lastSeenLocalMs) ? Number(existing.lastSeenLocalMs) : 0;
-              const nextLocalSeen = isLivePlayerUpdate ? nowMs : prevLocalSeen;
-
-              const keepExistingHigher = existingStrictlyHigher && !isAdminOverride;
-              const finalReb = keepExistingHigher ? (existing.rebirths || 0) : dReb;
-              const finalLvl = keepExistingHigher ? (existing.level || 1) : dLvl;
-              const finalBrk = keepExistingHigher ? (existing.bricks || 0) : dBrk;
-              const finalMoney = keepExistingHigher ? (existing.money ?? dMoney) : dMoney;
-              const finalBb = keepExistingHigher ? (existing.bb ?? dBb) : dBb;
-              const finalBt = keepExistingHigher ? (existing.bt ?? dBt) : dBt;
-              const finalBpStage = keepExistingHigher ? (existing.bpStage ?? dBpStage) : dBpStage;
-
-              this.game.remotePlayers[key] = {
-                id: key,
-                uid: d.uid || null,
-                isGuest: !d.uid,
-                guestCreatedAt: d.uid ? null : (Number(d.guestCreatedAt) || (existing && existing.guestCreatedAt) || null),
-                guestDeadlineAt: d.uid ? null : (Number(d.guestDeadlineAt) || (existing && existing.guestDeadlineAt) || null),
-                docId: doc.id,
-                clientId: d.id || (existing && existing.clientId) || null,
-                fromFirestore: true,
-                _liveMqttInSession: false,
-                keepInTop10: d.uid ? !!(existing && existing.keepInTop10) : false,
-                name: resolvedName,
-                rebirths: finalReb,
-                level: finalLvl,
-                bricks: finalBrk,
-                money: finalMoney,
-                bb: finalBb,
-                bt: finalBt,
-                bpStage: finalBpStage,
-                seasonResetToken: keepExistingHigher ? ((existing && existing.seasonResetToken) || dSeasonToken || null) : (dSeasonToken || null),
-                ts: safeTs,
-                lastSeenLocalMs: nextLocalSeen,
-                adminUpdatedAt: Math.max(exAdminTs, dAdminTs)
-              };
-              dirtyRemote = true;
-            }
-            // Ha már szerepelt külön kliens-ID alatt ugyanaz az UID, takarítsuk le:
-            if (d.id && d.id !== key && this.game.remotePlayers[d.id]) {
-              delete this.game.remotePlayers[d.id];
-              dirtyRemote = true;
-            }
+              lastSeenLocalMs: modified.has(doc.id) ? nowMs : ((old && old.lastSeenLocalMs) || 0)
+            };
           });
-
-          if (snapshot.size > 0 && !(snapshot.metadata && snapshot.metadata.fromCache) && this.game.remotePlayers) {
-            for (const k of Object.keys(this.game.remotePlayers)) {
-              const rp = this.game.remotePlayers[k];
-              if (rp && rp.fromFirestore && !liveDocIds.has(k) && !liveDocIds.has(rp.docId) && !liveDocIds.has(rp.uid)) {
-                delete this.game.remotePlayers[k];
-                dirtyRemote = true;
-              }
-            }
-          }
-
-          if (dirtyRemote) {
-            try {
-              localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.game.remotePlayers));
-            } catch (e) {}
-          }
+          this.game.remotePlayers = next;
           this.game.renderLeaderboard();
         }, (err) => {
           console.warn('Firestore ranglista figyelési hiba:', err);
@@ -1317,13 +1148,13 @@ class CloudAuthManager {
       : (this.game.playerName || 'Játékos');
     const displayName = loggedIn ? resolvedName : '';
 
-    // Top bar gomb
+    // Top bar fiók gomb (a név külön Player Card gombként jelenik meg mellette)
     const openBtn = document.getElementById('btn-open-auth');
     if (openBtn) {
       openBtn.classList.toggle('logged-in', loggedIn);
       if (loggedIn) {
-        openBtn.textContent = `☁️ ${displayName}`;
-        openBtn.title = `Bejelentkezve: ${this.currentUser.email || displayName} (Kattints a fiókhoz)`;
+        openBtn.textContent = '☁️ FIÓK';
+        openBtn.title = `Bejelentkezve: ${displayName} (${this.currentUser.email || 'Felhő OK'}) — Kattints a fiókhoz`;
       } else if (!cloudAvailable) {
         openBtn.textContent = '💾 MENTÉS';
         openBtn.title = 'Helyi mentés és JSON / mentési kód kezelése';
@@ -1331,6 +1162,12 @@ class CloudAuthManager {
         openBtn.textContent = '👤 BELÉPÉS';
         openBtn.title = 'Bejelentkezés és Felhőmentés másik gépre';
       }
+    }
+    if (this.game && typeof this.game.updatePlayerCardHeaderBtn === 'function') {
+      this.game.updatePlayerCardHeaderBtn();
+    }
+    if (this.game && typeof this.game.updateBanOverlay === 'function') {
+      this.game.updateBanOverlay();
     }
 
     // Ranglista oldalsáv / modal kis státusz sáv & név mező zárolása bejelentkezve
@@ -1393,9 +1230,6 @@ class CloudAuthManager {
   exportSaveCode() {
     try {
       const isGuest = !this.currentUser;
-      if (isGuest && typeof this.game.extendGuestDeadlineFromManualTransfer === 'function') {
-        this.game.extendGuestDeadlineFromManualTransfer();
-      }
       const data = this.game.buildSaveData(this.currentUser ? this.currentUser.uid : null);
       data.exportedAt = Date.now();
       const json = JSON.stringify(data);
@@ -1413,7 +1247,7 @@ class CloudAuthManager {
         navigator.clipboard.writeText(code).catch(() => {});
       }
       if (isGuest) {
-        this.game.showToast('📋 Kód kimásolva! A törlési határidő +3 nappal meghosszabbítva (inaktív állapotban ezután is törlődik; végleges védelemhez regisztrálj)!', 5200);
+        this.game.showToast('📋 Kód kimásolva! Figyelem: ha nem regisztrálsz, a fiókod 3 nap után véglegesen törlődik (a másolás nem indítja újra az időzítőt)!', 5200);
       } else {
         this.game.showToast('📋 Mentési kód legenerálva és vágólapra másolva!', 3500);
       }
@@ -1423,66 +1257,44 @@ class CloudAuthManager {
   }
 
   exportRawJsonSave() {
-    try {
-      const isGuest = !this.currentUser;
-      if (isGuest && typeof this.game.extendGuestDeadlineFromManualTransfer === 'function') {
-        this.game.extendGuestDeadlineFromManualTransfer();
-      }
-      const data = this.game.buildSaveData(this.currentUser ? this.currentUser.uid : null);
-      data.exportedAt = Date.now();
-      const json = JSON.stringify(data);
-      const input = document.getElementById('auth-backup-code-input');
-      if (input) {
-        input.value = json;
-        input.select();
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(json).catch(() => {});
-      }
-      this.game.showToast('📋 JSON mentés vágólapra másolva! Bármikor visszatölthető a Betöltés mezőbe.', 4000);
-    } catch (e) {
-      this.showError('Hiba a JSON mentés készítésekor.');
-    }
+    this.exportSaveCode();
   }
 
   importSaveCode() {
     this.clearError();
     const input = document.getElementById('auth-backup-code-input');
     const raw = (input ? input.value : '').trim();
-    if (!raw || (!raw.startsWith('IB4:') && !raw.startsWith('{'))) {
-      this.showError('Érvénytelen mentési kód vagy JSON! ("IB4:..." vagy "{...}" formátum szükséges)');
+    if (!raw || !raw.startsWith('IB4:')) {
+      this.showError('Érvénytelen mentési kód! Csak hitelesített "IB4:..." kód tölthető be.');
       return;
     }
     try {
-      let json;
-      if (raw.startsWith('{')) {
-        json = raw;
-      } else {
-        const b64 = raw.slice(4);
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        json = new TextDecoder().decode(bytes);
-      }
+      const b64 = raw.slice(4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const json = new TextDecoder().decode(bytes);
       const data = JSON.parse(json);
       if (!data || typeof data !== 'object' || data.level == null) {
         throw new Error('Hibás adat');
       }
+      if (!data._sig || (this.game && typeof this.game.verifySaveSignature === 'function' && !this.game.verifySaveSignature(data))) {
+        this.showError('⚠️ Érvénytelen vagy kézzel módosított mentési kód!');
+        return;
+      }
 
       if (!this.currentUser && !data.saveOwnerUid && this.game.GUEST_RETENTION_MS) {
         const now = Date.now();
-        const codeRefTs = Number(data.exportedAt) || Number(data.lastSavedAt) || 0;
-        const codeDeadline = Number(data.guestDeadlineAt) || (codeRefTs ? codeRefTs + this.game.GUEST_RETENTION_MS : now + this.game.GUEST_RETENTION_MS);
-        if (codeRefTs > 0 && (now >= codeDeadline || (now - codeRefTs >= this.game.GUEST_RETENTION_MS))) {
-          this.showError('⏰ Ez a be nem regisztrált mentési kód 3 nap inaktivitás után lejárt, ezért már nem tölthető be!');
+        const createdTs = Number(data.guestCreatedAt) || Number(data.exportedAt) || Number(data.lastSavedAt) || 0;
+        const rawDeadline = Number(data.guestDeadlineAt) || (createdTs ? createdTs + this.game.GUEST_RETENTION_MS : now + this.game.GUEST_RETENTION_MS);
+        const codeDeadline = createdTs ? Math.min(rawDeadline, createdTs + this.game.GUEST_RETENTION_MS) : rawDeadline;
+        if (createdTs > 0 && (now >= codeDeadline || (now - createdTs >= this.game.GUEST_RETENTION_MS))) {
+          this.showError('⏰ Ez a be nem regisztrált vendég mentési kód 3 nap után lejárt és törlődött!');
           return;
         }
       }
 
       this.game.applySaveData(data, { isLiveReload: true, ownerUid: this.currentUser ? this.currentUser.uid : null });
-      if (!this.currentUser && typeof this.game.extendGuestDeadlineFromManualTransfer === 'function') {
-        this.game.extendGuestDeadlineFromManualTransfer();
-      }
       if (this.currentUser) this.saveToCloud(true);
       this.updateAuthUI();
       const loadedName = String(this.game.playerName || '').trim();
@@ -1495,45 +1307,69 @@ class CloudAuthManager {
     }
   }
 
-  // --- Fejlesztői Ranglista Szabályok & Firestore Moderáció ---
-  async saveAdminRulesToCloud(rulesObj) {
-    if (!this.db || !rulesObj) return { ok: false, reason: 'no-db' };
+  // Globális szerver-konfiguráció (config/global): kizárólag OLVASÁS. Írni csak az admin
+  // (custom claim: admin == true) tud – a Firestore Rules garantálja.
+  listenServerConfig() {
+    if (!this.db || this._unsubServerConfig) return;
+    const ref = this.db.collection('config').doc('global');
     try {
-      await this.db.collection('leaderboard').doc('__admin_rules__').set(rulesObj);
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, reason: (err && err.code) || 'error' };
+      this._unsubServerConfig = ref.onSnapshot((snap) => {
+        if (this.game && typeof this.game.applyServerConfig === 'function') {
+          this.game.applyServerConfig(snap && snap.exists ? snap.data() : {});
+        }
+      }, (err) => console.warn('config figyelő hiba:', err));
+    } catch (e) {}
+  }
+
+  stopUserServerState() {
+    for (const k of ['_unsubBan', '_unsubCmds', '_unsubBroadcasts', '_unsubPersonalMails']) {
+      if (typeof this[k] === 'function') { try { this[k](); } catch (e) {} }
+      this[k] = null;
+    }
+    this._bcMails = [];
+    this._pmMails = [];
+    if (this.game) {
+      if (typeof this.game.setServerBanState === 'function') this.game.setServerBanState(false);
+      if (typeof this.game.setServerMails === 'function') this.game.setServerMails([], []);
     }
   }
 
-  async adminDeleteLeaderboardDocs(docIds = []) {
-    if (!this.db) return { deleted: 0, permissionDenied: false };
-    let deleted = 0;
-    let permissionDenied = false;
-    const unique = [...new Set((docIds || []).filter(Boolean))];
-    for (const id of unique) {
-      if (id === '__admin_rules__') continue;
-      try {
-        await this.db.collection('leaderboard').doc(id).delete();
-        deleted++;
-      } catch (err) {
-        if (err && err.code === 'permission-denied') permissionDenied = true;
-      }
-    }
-    return { deleted, permissionDenied };
-  }
-
-  async adminUpdateLeaderboardDoc(docId, patch) {
-    if (!this.db || !docId || docId === '__admin_rules__') return { ok: false };
+  // Bejelentkezett játékos saját szerver-állapota: tiltás, admin parancsok, levelek.
+  listenUserServerState(uid) {
+    this.stopUserServerState();
+    if (!this.db || !uid) return;
+    const db = this.db;
+    const mapMail = (d) => {
+      const x = d.data() || {};
+      return { id: d.id, title: x.title, body: x.body, sentAt: Number(x.sentAt) || 0 };
+    };
+    const pushMails = () => {
+      if (this.game && typeof this.game.setServerMails === 'function') this.game.setServerMails(this._bcMails, this._pmMails);
+    };
     try {
-      await this.db.collection('leaderboard').doc(docId).set({
-        ...patch,
-        adminUpdatedAt: Math.max(Date.now(), Number(patch.adminUpdatedAt) || 0),
-        serverUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, reason: (err && err.code) || 'error' };
-    }
+      this._unsubBan = db.collection('bans').doc(uid).onSnapshot((snap) => {
+        const data = snap.exists ? (snap.data() || {}) : {};
+        this.game.setServerBanState(snap.exists, data.reason || '');
+      }, () => {});
+
+      const itemsRef = db.collection('commands').doc(uid).collection('items');
+      this._unsubCmds = itemsRef.onSnapshot((snap) => {
+        const cmds = [];
+        snap.forEach((d) => cmds.push({ ...d.data(), cmdId: d.id }));
+        if (cmds.length === 0) return;
+        const done = this.game.applyServerCommands(cmds) || [];
+        done.forEach((id) => itemsRef.doc(id).delete().catch(() => {}));
+      }, () => {});
+
+      this._unsubBroadcasts = db.collection('broadcasts').orderBy('sentAt', 'desc').limit(30).onSnapshot((snap) => {
+        this._bcMails = snap.docs.map(mapMail);
+        pushMails();
+      }, () => {});
+
+      this._unsubPersonalMails = db.collection('mails').doc(uid).collection('items').orderBy('sentAt', 'desc').limit(30).onSnapshot((snap) => {
+        this._pmMails = snap.docs.map(mapMail);
+        pushMails();
+      }, () => {});
+    } catch (e) {}
   }
 }

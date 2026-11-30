@@ -5,7 +5,8 @@
  * Background Tab & Offline Progression.
  */
 
-const APP_VERSION = '9.8.2';
+(() => {
+const APP_VERSION = '10.0.0';
 const APEX_BALL_KEYS = ['symbiot', 'laser', 'vortex']; // Egyszerre legfeljebb 1 db birtokolható e 3 végső labda közül!
 
 // 30 Napos Breaker Pass Szezon Visszaszámláló bázis (automatikusan megújuló 30 napos ciklusok)
@@ -44,27 +45,27 @@ const EXOTIC_COLLECTIBLES = [
   }
 ];
 
-// Napi Küldetések (minden éjfélkor 3 változatos feladat) & Heti Kihívások (minden hétfő éjfélkor 3 mega-kihívás)
+// Napi Küldetések (minden éjfélkor 3 változatos feladat: 1. Pénz, 2. max 4 BT, 3. max 4 BB) & Heti Kihívások
 const DAILY_QUEST_POOL = [
-  { id: 'd_bricks', icon: '🧱', title: 'Téglaaprító', desc: 'Törj össze 1 200 blokkot a mai napon!', metric: 'bricks', target: 1200, bb: 2, bt: 3 },
-  { id: 'd_bosses', icon: '👑', title: 'Boss Vadász', desc: 'Győzz le 5 Boss blokkot a mai napon!', metric: 'bosses', target: 5, bb: 1, bt: 4 },
-  { id: 'd_clicks', icon: '👆', title: 'Kattintás Mester', desc: 'Kattints a blokkokra 200 alkalommal!', metric: 'clicks', target: 200, bb: 2, bt: 2 },
-  { id: 'd_powerups', icon: '⚡', title: 'Energia Gyűjtő', desc: 'Aktiválj 4 Power-Upot a mai napon!', metric: 'powerups', target: 4, bb: 2, bt: 2 },
-  { id: 'd_levels', icon: '🚩', title: 'Pályahódító', desc: 'Teljesíts 25 pályaszintet a mai napon!', metric: 'levels', target: 25, bb: 2, bt: 3 },
-  { id: 'd_upgrades', icon: '🔧', title: 'Fejlesztő Mérnök', desc: 'Vásárolj 15 labda- vagy kurzorfejlesztést!', metric: 'upgrades', target: 15, bb: 2, bt: 1 },
-  { id: 'd_rebirth', icon: '🔄', title: 'Újjászülető', desc: 'Hajts végre 1 Rebirth-öt a mai napon!', metric: 'rebirths', target: 1, bb: 3, bt: 2 },
-  { id: 'd_balls', icon: '🎱', title: 'Arzenál Építő', desc: 'Vásárolj 10 labdát a mai napon!', metric: 'balls_bought', target: 10, bb: 1, bt: 3 }
+  { id: 'd_bricks', icon: '🧱', title: 'Téglaaprító', desc: 'Törj össze 1 200 blokkot a mai napon!', metric: 'bricks', target: 1200, moneyMult: 1.2, bt: 3, bb: 2 },
+  { id: 'd_bosses', icon: '👑', title: 'Boss Vadász', desc: 'Győzz le 5 Boss blokkot a mai napon!', metric: 'bosses', target: 5, moneyMult: 1.4, bt: 4, bb: 2 },
+  { id: 'd_clicks', icon: '👆', title: 'Kattintás Mester', desc: 'Kattints a blokkokra 200 alkalommal!', metric: 'clicks', target: 200, moneyMult: 1.0, bt: 2, bb: 2 },
+  { id: 'd_powerups', icon: '⚡', title: 'Energia Gyűjtő', desc: 'Aktiválj 4 Power-Upot a mai napon!', metric: 'powerups', target: 4, moneyMult: 1.1, bt: 2, bb: 2 },
+  { id: 'd_levels', icon: '🚩', title: 'Pályahódító', desc: 'Juss el a 25. szintig vagy teljesíts 25 pályaszintet ma!', metric: 'levels', target: 25, moneyMult: 1.3, bt: 3, bb: 2 },
+  { id: 'd_upgrades', icon: '🔧', title: 'Fejlesztő Mérnök', desc: 'Vásárolj 15 labda- vagy kurzorfejlesztést!', metric: 'upgrades', target: 15, moneyMult: 1.0, bt: 2, bb: 2 },
+  { id: 'd_rebirth', icon: '🔄', title: 'Újjászülető', desc: 'Hajts végre 1 Rebirth-öt a mai napon!', metric: 'rebirths', target: 1, moneyMult: 1.5, bt: 3, bb: 3 },
+  { id: 'd_balls', icon: '🎱', title: 'Arzenál Építő', desc: 'Vásárolj 10 labdát a mai napon!', metric: 'balls_bought', target: 10, moneyMult: 1.1, bt: 3, bb: 2 }
 ];
 
 const WEEKLY_QUEST_LIST = [
-  { id: 'w_bricks', icon: '💥', title: 'Heti Romboló', desc: 'Törj össze 25 000 blokkot ezen a héten!', metric: 'bricks', target: 25000, bb: 12, bt: 15 },
-  { id: 'w_bosses', icon: '🐉', title: 'Heti Boss Mészáros', desc: 'Győzz le 35 Boss blokkot ezen a héten!', metric: 'bosses', target: 35, bb: 15, bt: 20 },
-  { id: 'w_rebirths', icon: '🌟', title: 'Heti Ciklus Mester', desc: 'Hajts végre 5 Rebirth-öt ezen a héten!', metric: 'rebirths', target: 5, bb: 20, bt: 15 }
+  { id: 'w_bricks', icon: '💥', title: 'Heti Romboló', desc: 'Törj össze 25 000 blokkot ezen a héten!', metric: 'bricks', target: 25000, moneyMult: 4.5, bt: 0, bb: 0 },
+  { id: 'w_bosses', icon: '🐉', title: 'Heti Boss Mészáros', desc: 'Győzz le 35 Boss blokkot ezen a héten!', metric: 'bosses', target: 35, moneyMult: 0, bt: 4, bb: 0 },
+  { id: 'w_rebirths', icon: '🌟', title: 'Heti Ciklus Mester', desc: 'Hajts végre 5 Rebirth-öt ezen a héten!', metric: 'rebirths', target: 5, moneyMult: 0, bt: 0, bb: 4 }
 ];
 
-const DAILY_BONUS_CHEST = { bb: 5, bt: 5 };
-const WEEKLY_BONUS_CHEST = { bb: 25, bt: 30 };
-const SEASON_RESET_ID = 'fair_restart_s2_v9_4';
+const DAILY_BONUS_CHEST = { bb: 2, bt: 3 };
+const WEEKLY_BONUS_CHEST = { bb: 4, bt: 4 };
+const SEASON_RESET_ID = 'clean_start_s4_v10';
 const SEASON_RESET_MAIL = {
   id: 'mail_season_reset_s2_v9_4',
   title: '📢 Fontos közlemény – Tiszta újrakezdés & Kárpótlás',
@@ -178,13 +179,13 @@ const BB_UPGRADE_CATALOG = [
     key: 'shockwave',
     icon: '🌊',
     name: 'Shock Wave',
-    baseDesc: 'Alap: 4 sebzés/mp közepes körben (50% hatósugár, 30 mp).',
+    baseDesc: 'Alap: 3 sebzés / 1.1 mp közepes körben (45% hatósugár, 28 mp).',
     levels: [
-      '20 sebzés/mp + nagyobb hatósugár (65%) 30 mp-ig.',
-      '60 sebzés / 0.9 mp + széles hatósugár (82%) 40 mp-ig.',
-      '130 sebzés / 0.8 mp + TELJES PÁLYA (100% minden sarok) 50 mp-ig!',
-      '240 sebzés / 0.75 mp teljes pályán, 10 körön át folyamatosan aktív!',
-      '400 sebzés + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pályán, Rebirthig folyamatosan aktív!'
+      '16 sebzés / 1.05 mp + nagyobb hatósugár (60%) 30 mp-ig.',
+      '48 sebzés / 0.95 mp + széles hatósugár (78%) 38 mp-ig.',
+      '105 sebzés / 0.85 mp + majdnem teljes pálya (95%) 45 mp-ig!',
+      '195 sebzés / 0.8 mp teljes pályán, 9 körön át folyamatosan aktív!',
+      '320 sebzés + 0.8% max HP (Boss: 0.3%) / 0.78 mp teljes pályán, Rebirthig folyamatosan aktív!'
     ]
   },
   {
@@ -287,9 +288,9 @@ const FIXED_POWERUPS_GUIDE = [
     category: 'drop',
     icon: '👑',
     name: 'Gold Boss',
-    rarityBadge: '1.50 súly (~10,7%) • Esésből',
-    desc: 'A következő Boss blokkot Gold Boss-szá alakítja, amely dupla ($) pénzt ad sebzéskor és legyőzéskor is.',
-    statusFn: (game) => game.nextBossIsGold ? '✨ BEÉLESÍTVE: A következő Boss GOLD BOSS lesz!' : 'Blokktöréskor véletlenszerűen eshet.'
+    rarityBadge: '1.50 súly (~10,7%) • Következő Boss-ig',
+    desc: 'Csak a következő Boss blokkig tart (nem Rebirthig!): azt a Boss blokkot Gold Boss-szá alakítja, amely dupla ($) pénzt ad sebzéskor és legyőzéskor is.',
+    statusFn: (game) => game.nextBossIsGold ? '✨ BEÉLESÍTVE: A következő Boss-ig aktív (GOLD BOSS 2x pénz)!' : 'Blokktöréskor véletlenszerűen eshet.'
   },
   {
     key: 'free_upgrade',
@@ -376,7 +377,7 @@ const FIXED_POWERUPS_GUIDE = [
     icon: '🌊',
     name: 'Fix Shock Wave',
     rarityBadge: 'BB Lvl 5 • Rebirthig aktív',
-    desc: '5. szinten 0.7 másodpercenként teljes pályás lökéshullámot küld (400 sebzés + 1% max HP, Bossra 0.4%) a következő Rebirthig!',
+    desc: '5. szinten 0.78 másodpercenként teljes pályás lökéshullámot küld (320 sebzés + 0.8% max HP, Bossra 0.3%) a következő Rebirthig!',
     statusFn: (game) => game.bbUpgrades.shockwave >= 5
       ? '✅ REBIRTHIG AKTÍV (Teljes pálya)'
       : `🔒 Shock Wave LVL 5 szükséges (jelenleg: ${game.bbUpgrades.shockwave}/5).`
@@ -511,8 +512,6 @@ const BALL_SKIN_COLORS = {
   skin_exotic_omega: '#f0abfc'
 };
 
-const DEV_AUTH_SALT = 'IB_DEV_2026_SHX_SALT_v1::';
-const DEV_AUTH_HASH = '2e79b30f5b08103756a0182126be056c1e1a14046dd9d1677c40ff8d347b7c82';
 
 function sha256HexFallback(ascii) {
   function rightRotate(value, amount) {
@@ -584,22 +583,79 @@ function sha256HexFallback(ascii) {
   return result;
 }
 
-// 50 Stages Season 2 Breaker Pass Catalog (Multi-Ball 2x & 3x Exclusive Cosmetics!)
+// Player Card Kozmetikumok (Breaker Pass Szabad Sávban feloldhatók!)
+const PLAYER_CARD_STYLES = [
+  { id: 'pc_default', name: 'Klasszikus Sima Háttér', desc: 'Alapértelmezett letisztult Player Card háttér', bg: 'linear-gradient(135deg, #f3e8d2 0%, #e4d4b4 100%)', border: '#27272a', text: '#18181b', sub: '#52525b', statBg: 'rgba(0,0,0,0.07)' },
+  { id: 'pc_cyber',   name: '🌌 Éjszakai Kiber',     desc: 'Mélysötét neon-kiber Player Card háttér',       bg: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0e7490 100%)', border: '#22d3ee', text: '#f8fafc', sub: '#bae6fd', statBg: 'rgba(34,211,238,0.16)' },
+  { id: 'pc_lava',    name: '🌋 Magma Láva',         desc: 'Izzó vulkáni vörös-arany Player Card háttér',  bg: 'linear-gradient(135deg, #450a0a 0%, #991b1b 55%, #ea580c 100%)', border: '#fb923c', text: '#fff7ed', sub: '#fed7aa', statBg: 'rgba(251,146,60,0.20)' },
+  { id: 'pc_galaxy',  name: '✨ Kozmikus Galaxis',   desc: 'Exkluzív lila-arany csillagköd háttér',        bg: 'linear-gradient(135deg, #1e093b 0%, #581c87 50%, #9d174d 100%)', border: '#f472b6', text: '#fdf4ff', sub: '#f5d0fe', statBg: 'rgba(244,114,182,0.20)' }
+];
+
+const PLAYER_CARD_AVATARS = [
+  { id: 'av_default', icon: '👤', name: 'Alap Profilkép',    bg: '#e2e8f0', border: '#475569' },
+  { id: 'av_neon',    icon: '👾', name: 'Neon Árkád',        bg: '#1e1b4b', border: '#38bdf8' },
+  { id: 'av_mecha',   icon: '🤖', name: 'Mecha Bot',         bg: '#0f172a', border: '#22c55e' },
+  { id: 'av_dragon',  icon: '🐉', name: 'Sárkány',           bg: '#450a0a', border: '#f59e0b' }
+];
+
+const PLAYER_CARD_NAME_COLORS = [
+  { id: 'nc_default', name: 'Alapértelmezett',   color: 'inherit' },
+  { id: 'nc_cyan',    name: '⚡ Kiber Cián',     color: '#38bdf8' },
+  { id: 'nc_gold',    name: '👑 Arany Fény',     color: '#facc15' },
+  { id: 'nc_rainbow', name: '🌈 Szivárvány Neon', color: 'rainbow' }
+];
+
+const PLAYER_CARD_TITLES = [
+  { id: 'title_none',    label: '',        name: 'Nincs titulus' },
+  { id: 'title_breaker', label: 'BREAKER', name: '🏅 BREAKER' },
+  { id: 'title_pro',     label: 'PRO',     name: '🔥 PRO' },
+  { id: 'title_veteran', label: 'VETERÁN', name: '⚡ VETERÁN' },
+  { id: 'title_legend',  label: 'LEGENDA', name: '👑 LEGENDA' }
+];
+
+// 50 Stages Season 2 Breaker Pass Catalog (Multi-Ball Skins + Player Card Kozmetikumok + Pénz / Ritka BB & BT!)
 const BATTLE_PASS_STAGES = (() => {
+  const fmtBpMoney = (n) => {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return String(Math.round(n));
+  };
+
   const specials = {
-    1:  { bricks: 0,        free: { type: 'skin', id: 'skin_s2_prism', maxEquip: 3, name: '🌈 Prizma Kristály Skin', color: '#38bdf8', desc: 'Szivárvány fényprizma aura • Egyszerre 3 labdatípusra is tehető!' }, paid: { type: 'skin', id: 'skin_p_ruby', name: 'Királyi Rubin Skin', desc: 'Ragyogó mélyvörös rubinfény' } },
+    1:  { bricks: 0, free: { type: 'skin', id: 'skin_s2_prism', maxEquip: 3, name: '🌈 Prizma Kristály Skin', color: '#38bdf8', desc: 'Szivárvány fényprizma aura • Egyszerre 3 labdatípusra is tehető!' }, paid: { type: 'skin', id: 'skin_p_ruby', name: 'Királyi Rubin Skin', desc: 'Ragyogó mélyvörös rubinfény' } },
+    2:  { free: { type: 'pc_title', id: 'title_breaker', name: '🏅 BREAKER Titulus', desc: 'A Player Cardodon a neved alatt megjelenő titulus: BREAKER!' } },
     4:  { free: { type: 'effect', id: 'fx_s2_aurora', maxEquip: 2, name: '🌌 Sarki Fény Aura', desc: 'Zöld-lila hullámzó aurora borealis gyűrű • 2 labdára tehető!' }, paid: { type: 'skin', id: 'skin_p_matrix', name: 'Mátrix Kód Skin', desc: 'Zöld digitális neon mátrixfény' } },
+    6:  { free: { type: 'pc_avatar', id: 'av_neon', name: '👾 Neon Árkád Profilkép', desc: 'Egyedi Neon Árkád profilkép a Player Cardodra!' } },
     7:  { free: { type: 'break_effect', id: 'brk_s2_frost', maxEquip: 2, name: '❄️ Jégszilánk Törés', desc: 'Blokktöréskor jeges lökéshullám és kristályszilánkok • 2 labdára!' }, paid: { type: 'effect', id: 'fx_p_golddust', name: 'Aranypor Uszály', desc: 'Fényes keringő aranyporszemek' } },
+    8:  { free: { type: 'currency', currency: 'bt', amount: 2, name: '+2 👑 Boss Token (BT)', desc: 'Ritka BP Boss Token csomag' } },
+    9:  { free: { type: 'pc_color', id: 'nc_cyan', name: '⚡ Kiber Cián Névszín', desc: 'Világoskék neon névszín a Player Cardodon!' } },
     10: { free: { type: 'skin', id: 'skin_s2_magma', maxEquip: 2, name: '🌋 Magma Mag Skin', color: '#ea580c', desc: 'Izzó vulkáni lávakitörés mag • Egyszerre 2 labdatípusra tehető!' }, paid: { type: 'skin', id: 'skin_p_sapphire', name: 'Óceáni Zafír Skin', desc: 'Kristálytiszta mélykék ragyogás' } },
+    13: { free: { type: 'pc_style', id: 'pc_cyber', name: '🌌 Éjszakai Kiber Kártya', desc: 'Mélysötét neon-kiber Player Card stílus!' } },
     14: { free: { type: 'skin', id: 'skin_s2_hologram', maxEquip: 3, name: '💠 Hologram Mátrix Skin', color: '#06b6d4', desc: 'Pásztázó kiber-hologram rács • Egyszerre 3 labdára tehető!' }, paid: { type: 'effect', id: 'fx_p_lightning', name: 'Plazma Villám', desc: 'Magasfeszültségű kék elektromos ív' } },
+    15: { free: { type: 'currency', currency: 'bb', amount: 2, name: '+2 ⭐ Breakout Badge (BB)', desc: 'Ritka BP Breakout Badge csomag' } },
+    16: { free: { type: 'pc_title', id: 'title_pro', name: '🔥 PRO Titulus', desc: 'A Player Cardodon a neved alatt megjelenő titulus: PRO!' } },
     18: { free: { type: 'effect', id: 'fx_s2_orbitals', maxEquip: 3, name: '⚛️ Atom Elektron Gyűrű', desc: '3 keringő atompályás elektron a labda körül • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_nebula', name: 'Bíbor Nebula Skin', desc: 'Kozmikus lila csillagköd örvény' } },
+    20: { free: { type: 'pc_avatar', id: 'av_mecha', name: '🤖 Mecha Bot Profilkép', desc: 'Futurisztikus Mecha Bot profilkép a Player Cardodra!' } },
+    21: { free: { type: 'currency', currency: 'bt', amount: 3, name: '+3 👑 Boss Token (BT)', desc: 'Ritka BP Boss Token csomag' } },
     22: { free: { type: 'skin', id: 'skin_s2_amethyst', maxEquip: 2, name: '🔮 Ametiszt Geóda Skin', color: '#9333ea', desc: 'Mágikus lila kristályszikrák • 2 labdára tehető!' }, paid: { type: 'effect', id: 'fx_p_rings', name: 'Plazmagyűrűk', desc: 'Táguló zöld plazma hullámok' } },
+    24: { free: { type: 'pc_color', id: 'nc_gold', name: '👑 Arany Fény Névszín', desc: 'Ragyogó arany névszín a Player Cardodon!' } },
     26: { free: { type: 'break_effect', id: 'brk_s2_nova', maxEquip: 3, name: '🌟 Szupernóva Törés', desc: 'Arany-ibolyás csillagrobbanás blokktöréskor • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_chrome', name: 'Króm Acél Skin', desc: 'Tükörfényes folyékony fém' } },
+    28: { free: { type: 'pc_style', id: 'pc_lava', name: '🌋 Magma Láva Kártya', desc: 'Izzó vulkáni vörös-arany Player Card stílus!' } },
+    29: { free: { type: 'currency', currency: 'bb_bt', bb: 2, bt: 2, name: '+2 ⭐ BB & +2 👑 BT', desc: 'Ritka dupla prémium BP csomag' } },
     30: { free: { type: 'skin', id: 'skin_s2_eclipse', maxEquip: 3, isRare: true, name: '🌘 Napfogyatkozás Skin (EXKLUZÍV)', color: '#1e1b4b', desc: 'Fekete napkorong izzó arany korona-aurával • 3 labdára!' }, paid: { type: 'skin', id: 'skin_p_godlight', name: 'Mennyei Fény Skin', desc: 'Szakrális arany-fehér aura' } },
+    33: { free: { type: 'pc_title', id: 'title_veteran', name: '⚡ VETERÁN Titulus', desc: 'A Player Cardodon a neved alatt megjelenő titulus: VETERÁN!' } },
+    34: { free: { type: 'currency', currency: 'bb', amount: 3, name: '+3 ⭐ Breakout Badge (BB)', desc: 'Ritka BP Breakout Badge csomag' } },
     35: { free: { type: 'effect', id: 'fx_s2_phoenix', maxEquip: 2, name: '🔥 Főnix Szárny Aura', desc: 'Lángoló főnix szárnytollak minden suhanásnál • 2 labdára!' }, paid: { type: 'skin', id: 'skin_p_dragon', name: 'Sárkánytűz Skin', desc: 'Izzó pikkelymintás magmaréteg' } },
+    37: { free: { type: 'pc_avatar', id: 'av_dragon', name: '🐉 Sárkány Profilkép', desc: 'Legendás Sárkány profilkép a Player Cardodra!' } },
+    39: { free: { type: 'currency', currency: 'bt', amount: 4, name: '+4 👑 Boss Token (BT)', desc: 'Ritka BP Boss Token csomag' } },
     40: { free: { type: 'skin', id: 'skin_s2_chrono', maxEquip: 3, isRare: true, name: '⏳ Kronosz Időóra Skin (EXKLUZÍV)', color: '#eab308', desc: 'Forgó arany óramutató és időhullám • 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_darkflame', name: 'Sötét Láng Mágia', desc: 'Démoni lila-fekete lángnyom' } },
+    42: { free: { type: 'pc_color', id: 'nc_rainbow', isRare: true, name: '🌈 Szivárvány Neon Névszín', desc: 'Dinamikus szivárvány átmenet a Player Cardodon!' } },
+    44: { free: { type: 'currency', currency: 'bb_bt', bb: 3, bt: 4, name: '+3 ⭐ BB & +4 👑 BT', desc: 'Ritka csúcs BP valuta csomag' } },
     45: { free: { type: 'effect', id: 'fx_s2_vortex', maxEquip: 3, name: '🌀 Kvantum Örvény Effekt', desc: 'Forgó cián-magenta téridő örvény • 3 labdára tehető!' }, paid: { type: 'skin', id: 'skin_p_quantum', name: 'Kvantum Cián Skin', desc: 'Kvantumrezgés aura' } },
+    46: { free: { type: 'pc_style', id: 'pc_galaxy', isRare: true, name: '✨ Kozmikus Galaxis Kártya', desc: 'Exkluzív lila-arany csillagköd Player Card stílus!' } },
     48: { free: { type: 'break_effect', id: 'brk_s2_glitch', maxEquip: 3, name: '⚡ Kibernetikus Glitch Törés', desc: 'Digitális neon szikrarobbanás töréskor • 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_violetlightning', name: 'Ibolya Villám', desc: 'Pulzáló lila villámcsapás ív' } },
+    49: { free: { type: 'pc_title', id: 'title_legend', isRare: true, name: '👑 LEGENDA Titulus', desc: 'A Player Cardodon a neved alatt megjelenő csúcs titulus: LEGENDA!' } },
     50: { free: { type: 'skin', id: 'skin_s2_celestial', maxEquip: 3, isRare: true, name: '👑 Égi Galaxis Császár (MITIKUS)', color: '#f43f5e', desc: 'Keringő csillagkorona + pulzáló prizma mag • Egyszerre 3 labdára!' }, paid: { type: 'effect', id: 'fx_p_godcrown', name: '👑 Istenkirály Halo', desc: 'Keringő aranymíves korona' } }
   };
 
@@ -607,8 +663,7 @@ const BATTLE_PASS_STAGES = (() => {
   for (let s = 1; s <= 50; s++) {
     const sp = specials[s] || null;
     const bricks = s === 1 ? 0 : Math.round((Math.pow(s - 1, 2.28) * 4750) / 500) * 500;
-    const freeBb = Math.max(1, Math.round(1 + (s - 1) * 0.22));
-    const freeBt = Math.max(1, Math.round(1 + (s - 1) * 0.28));
+    const freeMoney = Math.max(5000, Math.round((Math.pow(s, 3.15) * 350) / 100) * 100);
     const paidAlt = s % 3 === 0
       ? { type: 'currency', currency: 'bb', amount: Math.max(2, s * 2), name: `+${Math.max(2, s * 2)} Black Brick (BB)`, desc: 'Prémium BB csomag' }
       : (s % 3 === 1
@@ -620,11 +675,10 @@ const BATTLE_PASS_STAGES = (() => {
       bricks,
       free: (sp && sp.free) ? sp.free : {
         type: 'currency',
-        currency: 'bb_bt',
-        bb: freeBb,
-        bt: freeBt,
-        name: `+${freeBb} ⭐ BB & +${freeBt} 👑 BT`,
-        desc: `Szezon 2 • ${s}. szintű BB + BT jutalom`
+        currency: 'money',
+        amount: freeMoney,
+        name: `💵 +$${fmtBpMoney(freeMoney)} Pénzbónusz`,
+        desc: `Szezon 2 • ${s}. szintű pénzjutalom`
       },
       paid: (sp && sp.paid) ? sp.paid : paidAlt
     });
@@ -648,16 +702,15 @@ class IdleBreakoutGame {
     this.bb = 0; // Breakout Badges
     this.bossTokens = 0; // 1 Boss kill = +1 Boss Token; 5 Boss Token = 1 BB
     this.BOSS_TOKEN_COST = 5;
-    this.MAX_MULTIPLY_BALLS = 7;
+    this.MAX_MULTIPLY_BALLS = 5;
     this.MAX_GHOST_BALLS = 10;
     this.MAX_ROCKET_BALLS = 5;
     this.MAX_SYMBIOT_BALLS = 1;
     this.MAX_LASER_BALLS = 1;
     this.MAX_VORTEX_BALLS = 1;
-    this.MAX_COIN_BALLS = 20;
+    this.MAX_COIN_BALLS = 15;
     this.rebirthCount = 0;
     this.rebirthMultiplier = 1.0;
-    this.lastAdminEditAt = 0;
     this.clickPower = 1;
     this.clickUpgradeLevel = 1;
 
@@ -705,16 +758,10 @@ class IdleBreakoutGame {
     this.MAX_CLICK_LEVEL = 100;
     this.MAX_PIERCE_SPEED_LEVEL = 20;
 
-    // Real-Time Multiplayer Leaderboard
+    // Real-Time Multiplayer Leaderboard & Player Card
     this.playerName = (localStorage.getItem('idle_breakout_player_name') || 'Játékos').slice(0, 12);
-    this.appliedAdminCmdIds = [];
-    try {
-      const savedCmds = localStorage.getItem('idle_breakout_applied_admin_cmds');
-      if (savedCmds) {
-        const parsedCmds = JSON.parse(savedCmds);
-        if (Array.isArray(parsedCmds)) this.appliedAdminCmdIds = parsedCmds.slice(-100);
-      }
-    } catch (e) {}
+    this.playerCard = { styleId: 'pc_default', avatarId: 'av_default', nameColorId: 'nc_default', titleId: 'title_none' };
+    this._lastRenderedLeaderboardEntries = [];
     this.readMailIds = [];
     try {
       const savedMails = localStorage.getItem('idle_breakout_read_mail_ids');
@@ -753,49 +800,16 @@ class IdleBreakoutGame {
     }
     this.remotePlayers = {};
     this._pendingExpiredGuestCleanups = [];
-    this._deletedGuestTopicKeys = new Set();
+    try { localStorage.removeItem('idle_breakout_remote_players'); localStorage.removeItem('idle_breakout_s3_remote_players'); } catch (e) {}
     try {
-      const savedRemote = localStorage.getItem('idle_breakout_remote_players');
-      if (savedRemote) {
-        const parsed = JSON.parse(savedRemote);
-        const nowMs = Date.now();
-        const maxGuestAge = 3 * 24 * 60 * 60 * 1000;
-        let droppedAny = false;
-        for (const k in parsed) {
-          const rp = parsed[k];
-          if (!rp) continue;
-          const isGuest = !rp.uid && !rp.isCustom;
-          const deadline = Number(rp.guestDeadlineAt) || 0;
-          const created = Number(rp.guestCreatedAt) || 0;
-          const lastTs = Number(rp.ts) || 0;
-          const expired = isGuest && (
-            (deadline > 0 && nowMs >= deadline) ||
-            (created > 0 && (nowMs - created >= maxGuestAge) && !(deadline > nowMs)) ||
-            (lastTs > 0 && (nowMs - lastTs >= maxGuestAge))
-          );
-          if (!expired) {
-            if (isGuest && rp.keepInTop10) rp.keepInTop10 = false;
-            this.remotePlayers[k] = rp;
-          } else {
-            droppedAny = true;
-            this._pendingExpiredGuestCleanups.push({
-              keys: [k, rp.id, rp.docId, rp.clientId].filter(Boolean),
-              docId: rp.docId || (rp.fromFirestore ? k : null)
-            });
-          }
-        }
-        if (droppedAny) {
-          try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-        }
-      }
+      ['idle_breakout_dev_lb_rules', 'idle_breakout_applied_admin_cmds'].forEach(k => localStorage.removeItem(k));
     } catch (e) {}
-    this.mqttClient = null;
-    this.mqttConnected = false;
+    this.serverConfig = this.getDefaultServerConfig();
+    this.serverBanned = false;
+    this.serverMails = { broadcasts: [], personal: [] };
+    this._initialLoadDone = false;
     this.heartbeatTimer = 0;
     this.leaderboard = [];
-    this.lbAdminRules = this.loadLocalAdminRules();
-    this.devEditTarget = null;
-    this.activeDevTab = 'players';
 
     // Battle Pass System (50 Stages Season 2 + Preserved Legacy Cosmetics)
     this.appliedSeasonResetId = null;
@@ -918,7 +932,7 @@ class IdleBreakoutGame {
       coin: {
         id: 'coin',
         name: 'COIN BALL',
-        shortDesc: 'Fix 1 sebzés • $1–$55 pénz/ütközés • max 20 db',
+        shortDesc: 'Fix 1 sebzés • $1–$55 pénz/ütközés • max 15 db',
         color: '#facc15',
         count: 0,
         baseCost: 20000,
@@ -978,10 +992,10 @@ class IdleBreakoutGame {
       multiply: {
         id: 'multiply',
         name: 'MULTIPLY BALL',
-        shortDesc: '1x sebesség, osztódik (BT: 2→4→8→16, 5 mp, max 7)',
+        shortDesc: '1x sebesség, osztódik (BT: 2→4→8→16, 5 mp, max 5)',
         color: '#d900b8',
         count: 0,
-        baseCost: 650000,
+        baseCost: 1000000,
         costMult: 1.30,
         speedFactor: 1.0,
         displaySpeedStepPct: 4,
@@ -1001,7 +1015,7 @@ class IdleBreakoutGame {
         shortDesc: 'MINDEN képesség egyben • MAX 1 (A végső 3 labdából egyszerre csak 1 lehet!)',
         color: '#111827',
         count: 0,
-        baseCost: 250000000,
+        baseCost: 1000000000,
         costMult: 1.50,
         speedFactor: 2.6,
         displaySpeedStepPct: 10,
@@ -1021,7 +1035,7 @@ class IdleBreakoutGame {
         shortDesc: '1.85x sebesség, teljes arénás lézersugár • MAX 1 (A végső 3-ból csak 1 lehet!)',
         color: '#f43f5e',
         count: 0,
-        baseCost: 750000000,
+        baseCost: 1000000000,
         costMult: 1.45,
         speedFactor: 1.85,
         displaySpeedStepPct: 8,
@@ -1041,7 +1055,7 @@ class IdleBreakoutGame {
         shortDesc: '0.65x sebesség, folyamatos HP-szívó gravitációs mező • MAX 1 (A végső 3-ból csak 1 lehet!)',
         color: '#09090b',
         count: 0,
-        baseCost: 2500000000,
+        baseCost: 1000000000,
         costMult: 1.55,
         speedFactor: 0.65,
         displaySpeedStepPct: 4,
@@ -1147,7 +1161,6 @@ class IdleBreakoutGame {
     // Setup perimeter border bricks and arena level
     this.createPerimeterBricks();
     this.generateLevel(this.level);
-    this.processPendingAdminCommands();
 
     // Ensure any permanent-for-run BB lvl 4/5 effects that were saved as active or unlocked are ready
     this.restoreActivePowerUpVisuals();
@@ -1161,7 +1174,6 @@ class IdleBreakoutGame {
     // Bind UI & Canvas events
     this.bindEvents();
     this.initLeaderboard();
-    this.initDevPanel();
     this.updateMaintenanceOverlay(false);
     this.initMailSystem();
     this.initBattlePass();
@@ -1174,6 +1186,7 @@ class IdleBreakoutGame {
     this.updateGuestRetentionUI();
     this.renderPowerUpsHUD();
     this.updateHUD();
+    this.updatePlayerCardHeaderBtn();
 
     if (this.guestExpiredNotice) {
       setTimeout(() => {
@@ -1202,6 +1215,7 @@ class IdleBreakoutGame {
       }
     } catch (e) {}
     this.startAutoUpdateWatcher();
+    this._initialLoadDone = true;
   }
 
   // --- Canvas Setup ---
@@ -1302,15 +1316,15 @@ class IdleBreakoutGame {
   }
 
   // --- Exact Boss HP Lookup ---
-  // Lvl 10-350: pontos táblázat (köztes 25-ös szintek interpolálva)
-  // Lvl 400: 500,000 | Lvl 400 után (430, 460, 490...):
+  // Lvl 10-290: pontos táblázat (köztes 25-ös szintek interpolálva)
+  // Lvl 300+ VAGY Rebirth 300+ esetén:
   //   - 70% eséllyel 500.000 – 1.000.000 HP
   //   - 25% eséllyel 1.000.000 – 1.950.000 HP (2 millió alatt)
   //   - 5% eséllyel (20-ból 1) 5.000.000 HP Mega Boss!
   getBossHpForLevel(lvl) {
     const lateHpMult = this.getLateGameHpMultiplier();
     let baseHp;
-    if (lvl > 400) {
+    if (lvl >= 300 || (this.rebirthCount || 0) >= 300) {
       const r = Math.random();
       if (r < 0.05) {
         baseHp = 5_000_000; // 1 a 20-ból (5%): 5 milliós Boss!
@@ -1879,12 +1893,19 @@ class IdleBreakoutGame {
         if (brick.specialType === 'explosive' && source !== 'brick_explosion') {
           const ex = brick.x + brick.w / 2;
           const ey = brick.y + brick.h / 2;
-          const blastRadius = 95;
+          const colTolerance = Math.max(8, brick.w * 0.35);
+          const rowReach = brick.h * 1.35;
           if (!silent && (!this.prefs || this.prefs.particles)) {
-            this.visualRings.push({ x: ex, y: ey, radius: 10, maxRadius: blastRadius, alpha: 0.9, color: '249, 115, 22', speed: 280 });
+            this.visualRings.push({ x: ex, y: ey, radius: 10, maxRadius: Math.max(40, brick.h * 1.25), alpha: 0.9, color: '249, 115, 22', speed: 280 });
           }
           const blastDmg = Math.max(1, Math.round(brick.maxHp * 1.8));
-          const nearby = this.bricks.filter(b => b !== brick && b.hp > 0 && Math.hypot((b.x + b.w / 2) - ex, (b.y + b.h / 2) - ey) <= blastRadius);
+          // A robbanó blokk kizárólag a közvetlenül fölötte és alatta lévő blokkot sebzi (oldalsókat nem)!
+          const nearby = this.bricks.filter((b) => {
+            if (b === brick || b.hp <= 0 || b.isBoss) return false;
+            const bx = b.x + b.w / 2;
+            const by = b.y + b.h / 2;
+            return Math.abs(bx - ex) <= colTolerance && Math.abs(by - ey) <= rowReach;
+          });
           for (const nb of nearby) {
             this.damageBrick(nb, blastDmg, 'brick_explosion');
           }
@@ -1985,21 +2006,21 @@ class IdleBreakoutGame {
 
   getShockwaveConfig(lvl = this.bbUpgrades.shockwave) {
     if (lvl >= 5) {
-      return { dmg: 400, maxHpPct: 0.01, interval: 0.7, radiusRatio: 1.0, mode: 'until_rebirth', label: '400 sebzés + 1% max HP (Boss: 0.4%) / 0.7 mp teljes pályán, Rebirthig!' };
+      return { dmg: 320, maxHpPct: 0.008, interval: 0.78, radiusRatio: 1.0, mode: 'until_rebirth', label: '320 sebzés + 0.8% max HP (Boss: 0.3%) / 0.78 mp teljes pályán, Rebirthig!' };
     }
     if (lvl === 4) {
-      return { dmg: 240, maxHpPct: 0, interval: 0.75, radiusRatio: 1.0, mode: 'rounds', rounds: 10, label: '240 sebzés / 0.75 mp teljes pályán, 10 körön át!' };
+      return { dmg: 195, maxHpPct: 0, interval: 0.8, radiusRatio: 1.0, mode: 'rounds', rounds: 9, label: '195 sebzés / 0.8 mp teljes pályán, 9 körön át!' };
     }
     if (lvl === 3) {
-      return { dmg: 130, maxHpPct: 0, interval: 0.8, radiusRatio: 1.0, mode: 'timed', duration: 50, label: '130 sebzés / 0.8 mp teljes pályán 50 mp-ig!' };
+      return { dmg: 105, maxHpPct: 0, interval: 0.85, radiusRatio: 0.95, mode: 'timed', duration: 45, label: '105 sebzés / 0.85 mp (95% terület) 45 mp-ig!' };
     }
     if (lvl === 2) {
-      return { dmg: 60, maxHpPct: 0, interval: 0.9, radiusRatio: 0.82, mode: 'timed', duration: 40, label: '60 sebzés / 0.9 mp (82% terület) 40 mp-ig!' };
+      return { dmg: 48, maxHpPct: 0, interval: 0.95, radiusRatio: 0.78, mode: 'timed', duration: 38, label: '48 sebzés / 0.95 mp (78% terület) 38 mp-ig!' };
     }
     if (lvl === 1) {
-      return { dmg: 20, maxHpPct: 0, interval: 1.0, radiusRatio: 0.65, mode: 'timed', duration: 30, label: '20 sebzés/mp (65% terület) 30 mp-ig!' };
+      return { dmg: 16, maxHpPct: 0, interval: 1.05, radiusRatio: 0.60, mode: 'timed', duration: 30, label: '16 sebzés / 1.05 mp (60% terület) 30 mp-ig!' };
     }
-    return { dmg: 4, maxHpPct: 0, interval: 1.0, radiusRatio: 0.50, mode: 'timed', duration: 30, label: '4 sebzés/mp (50% terület) 30 mp-ig!' };
+    return { dmg: 3, maxHpPct: 0, interval: 1.1, radiusRatio: 0.45, mode: 'timed', duration: 28, label: '3 sebzés / 1.1 mp (45% terület) 28 mp-ig!' };
   }
 
   getAutoClickerConfig(lvl = this.bbUpgrades.autoClicker) {
@@ -2230,8 +2251,8 @@ class IdleBreakoutGame {
 
       case 'gold_boss': {
         this.nextBossIsGold = true;
-        this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz)!', { mode: 'until_rebirth' });
-        this.showToast('👑 <strong>GOLD BOSS AKTIVÁLVA!</strong> A következő Boss dupla pénzt ad!');
+        this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz) – a következő Boss-ig tart!', { mode: 'next_boss' });
+        this.showToast('👑 <strong>GOLD BOSS AKTIVÁLVA!</strong> A következő Boss-ig aktív (2x pénz)!');
         break;
       }
 
@@ -2428,7 +2449,7 @@ class IdleBreakoutGame {
       const nx = Math.max(b.x, Math.min(cx, b.x + b.w));
       const ny = Math.max(b.y, Math.min(cy, b.y + b.h));
       if (Math.hypot(nx - cx, ny - cy) <= maxRadius) {
-        const pctRate = b.isBoss ? swCfg.maxHpPct * 0.4 : swCfg.maxHpPct;
+        const pctRate = b.isBoss ? swCfg.maxHpPct * 0.375 : swCfg.maxHpPct;
         const pctDmg = pctRate ? Math.round(b.maxHp * pctRate) : 0;
         this.damageBrick(b, swCfg.dmg + pctDmg, 'shockwave');
       }
@@ -2784,7 +2805,7 @@ class IdleBreakoutGame {
     for (const key in this.activePowerUps) {
       const p = this.activePowerUps[key];
       const badge = document.createElement('div');
-      const isPerm = (p.mode === 'until_rebirth' || p.mode === 'forever');
+      const isPerm = (p.mode === 'until_rebirth' || p.mode === 'forever' || p.mode === 'next_boss');
       badge.className = `powerup-hud-badge ${isPerm ? 'perm-badge' : ''}`;
       badge.id = `pu-badge-${p.id}`;
 
@@ -2793,6 +2814,9 @@ class IdleBreakoutGame {
       if (p.mode === 'forever') {
         miniLabel = '∞';
         statusLine = 'Örökké aktív (Rebirth után is megmarad!)';
+      } else if (p.mode === 'next_boss') {
+        miniLabel = 'BOSS';
+        statusLine = 'Aktív a következő Boss-ig!';
       } else if (p.mode === 'until_rebirth') {
         miniLabel = '∞';
         statusLine = 'Aktív a következő Rebirthig!';
@@ -2841,7 +2865,7 @@ class IdleBreakoutGame {
 
     // Mentett aktív Rebirthig tartó vagy Gold Level power-upok visszatöltése:
     if (this.nextBossIsGold && !this.activePowerUps['gold_boss']) {
-      this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz)!', { mode: 'until_rebirth' });
+      this.activatePowerUp('gold_boss', '👑', 'Gold Boss', 'A következő Boss blokk Gold Boss lesz (2x Boss pénz) – a következő Boss-ig tart!', { mode: 'next_boss' });
     }
     if (this.nextLevelIsGold && !this.activePowerUps['gold_level']) {
       this.activatePowerUp('gold_level', '🌟', 'Gold Level', 'A következő normál pálya minden blokkja 500–2000 HP, 20x pénz + ⭐ BB és 👑 BT jutalom lesz!', { mode: 'until_rebirth' });
@@ -3123,7 +3147,7 @@ class IdleBreakoutGame {
 
   spawnMultiplyChildren(parentBall) {
     const isSym = parentBall.type === 'symbiot';
-    const maxTier = isSym ? Math.max(3, this.getMultiplyMaxSplitTier()) : this.getMultiplyMaxSplitTier();
+    const maxTier = isSym ? Math.max(2, this.getMultiplyMaxSplitTier() - 1) : this.getMultiplyMaxSplitTier();
     const nextTier = (parentBall.splitTier || 0) + 1;
     if (nextTier > maxTier) return;
 
@@ -3735,15 +3759,41 @@ class IdleBreakoutGame {
       .filter(Boolean);
   }
 
+  getQuestMoneyReward(quest, isWeekly = false) {
+    const lvl = Math.max(1, Number(this.level) || 1);
+    const rebMult = Math.max(1, Number(this.rebirthMultiplier) || 1);
+    const mult = Number(quest?.moneyMult) || 1.0;
+    const base = (3000 + Math.pow(lvl, 2.35) * 45) * Math.max(1, rebMult * 1.4) * mult * (isWeekly ? 3.5 : 1.0);
+    return Math.max(2500, Math.round(base / 100) * 100);
+  }
+
+  getQuestRewardSpec(quest, slotIndex = 0, isWeekly = false) {
+    // Mindenhol: 1. küldetés = Pénz ($), 2. küldetés = BT (max 4), 3. küldetés = BB (max 4)
+    if (slotIndex === 0) {
+      return { money: this.getQuestMoneyReward(quest, isWeekly), bt: 0, bb: 0 };
+    }
+    if (slotIndex === 1) {
+      const rawBt = isWeekly ? (quest?.bt || 4) : (quest?.bt || 3);
+      return { money: 0, bt: Math.min(4, Math.max(1, Number(rawBt) || 3)), bb: 0 };
+    }
+    const rawBb = isWeekly ? (quest?.bb || 4) : (quest?.bb || 2);
+    return { money: 0, bt: 0, bb: Math.min(4, Math.max(1, Number(rawBb) || 2)) };
+  }
+
   recordQuestProgress(metric, amount = 1) {
     if (!metric || amount <= 0) return;
     this.ensureQuestPeriodsCurrent();
     let newlyReadyTitle = null;
+    let progressChanged = false;
 
     for (const q of this.getActiveDailyQuests()) {
       if (q.metric === metric && !this.questState.dailyClaimed[q.id]) {
         const prev = Number(this.questState.dailyProgress[q.id]) || 0;
-        const next = Math.min(q.target, prev + amount);
+        let next = Math.min(q.target, prev + amount);
+        if (metric === 'levels' && this.level === 25 && prev === 23 && next === 24) {
+          next = 25;
+        }
+        if (next !== prev) progressChanged = true;
         this.questState.dailyProgress[q.id] = next;
         if (next >= q.target && !this.questState.dailyNotified[q.id]) {
           this.questState.dailyNotified[q.id] = true;
@@ -3756,6 +3806,7 @@ class IdleBreakoutGame {
       if (wq.metric === metric && !this.questState.weeklyClaimed[wq.id]) {
         const prev = Number(this.questState.weeklyProgress[wq.id]) || 0;
         const next = Math.min(wq.target, prev + amount);
+        if (next !== prev) progressChanged = true;
         this.questState.weeklyProgress[wq.id] = next;
         if (next >= wq.target && !this.questState.weeklyNotified[wq.id]) {
           this.questState.weeklyNotified[wq.id] = true;
@@ -3768,6 +3819,8 @@ class IdleBreakoutGame {
       this.showToast(`📋 <strong>Küldetés teljesítve:</strong> ${newlyReadyTitle}! Vedd át a jutalmat a 📋 KÜLDETÉSEK menüben!`, 4200);
       if (window.soundEngine) window.soundEngine.playLevelUp();
       this.updateQuestsBadgeUI();
+    }
+    if (progressChanged && !this.suppressAudioAndVisuals) {
       const qModal = document.getElementById('quests-modal');
       if (qModal && qModal.classList.contains('open')) {
         this.renderQuestsModal();
@@ -3847,7 +3900,8 @@ class IdleBreakoutGame {
     this.ensureQuestPeriodsCurrent();
     const isWeekly = scope === 'weekly';
     const list = isWeekly ? WEEKLY_QUEST_LIST : this.getActiveDailyQuests();
-    const q = list.find(item => item.id === questId);
+    const slotIdx = list.findIndex(item => item.id === questId);
+    const q = slotIdx >= 0 ? list[slotIdx] : null;
     if (!q) return;
 
     const progMap = isWeekly ? this.questState.weeklyProgress : this.questState.dailyProgress;
@@ -3855,13 +3909,16 @@ class IdleBreakoutGame {
     if (claimMap[q.id] || (Number(progMap[q.id]) || 0) < q.target) return;
 
     claimMap[q.id] = true;
-    this.bb += (q.bb || 0);
-    this.bossTokens += (q.bt || 0);
+    const rew = this.getQuestRewardSpec(q, slotIdx, isWeekly);
+    if (rew.money > 0) this.money += rew.money;
+    if (rew.bb > 0) this.bb += rew.bb;
+    if (rew.bt > 0) this.bossTokens += rew.bt;
 
     if (window.soundEngine) window.soundEngine.playCoin();
     const parts = [];
-    if (q.bb) parts.push(`+${q.bb} ⭐ BB`);
-    if (q.bt) parts.push(`+${q.bt} 👑 BT`);
+    if (rew.money > 0) parts.push(`+$${this.formatNumber(rew.money)}`);
+    if (rew.bt > 0) parts.push(`+${rew.bt} 👑 BT`);
+    if (rew.bb > 0) parts.push(`+${rew.bb} ⭐ BB`);
     this.showToast(`🎁 <strong>${q.icon} ${q.title} jutalom átvéve:</strong> ${parts.join(' & ')}!`, 3500);
 
     this.updateHUD();
@@ -3926,14 +3983,16 @@ class IdleBreakoutGame {
     const progMap = isWeekly ? this.questState.weeklyProgress : this.questState.dailyProgress;
     const claimMap = isWeekly ? this.questState.weeklyClaimed : this.questState.dailyClaimed;
 
-    listEl.innerHTML = quests.map(q => {
+    listEl.innerHTML = quests.map((q, idx) => {
       const prog = Math.min(q.target, Number(progMap[q.id]) || 0);
       const pct = Math.min(100, Math.round((prog / Math.max(1, q.target)) * 100));
       const isClaimed = !!claimMap[q.id];
       const isReady = !isClaimed && prog >= q.target;
+      const rew = this.getQuestRewardSpec(q, idx, isWeekly);
       const rewParts = [];
-      if (q.bb) rewParts.push(`+${q.bb} ⭐ BB`);
-      if (q.bt) rewParts.push(`+${q.bt} 👑 BT`);
+      if (rew.money > 0) rewParts.push(`💵 +$${this.formatNumber(rew.money)}`);
+      if (rew.bt > 0) rewParts.push(`+${rew.bt} 👑 BT`);
+      if (rew.bb > 0) rewParts.push(`+${rew.bb} ⭐ BB`);
       const cardCls = `quest-card${isReady ? ' is-ready' : ''}${isClaimed ? ' is-claimed' : ''}`;
 
       return `
@@ -4202,7 +4261,7 @@ class IdleBreakoutGame {
 
   // --- Core Simulation Step ---
   stepSimulation(dt, isBackground = false) {
-    if (this.isMaintenanceBlocked()) return;
+    if (this.isMaintenanceBlocked() || this.isPlayerBanned()) return;
     this.animTime += dt;
 
     // 1. Update Power-ups (Shockwave, Auto Clicker, Timers)
@@ -4495,7 +4554,7 @@ class IdleBreakoutGame {
       this._lastOfflineSummary = summary;
       if (showToast) {
         setTimeout(() => {
-          const blockingModalOpen = ['welcome-menu-modal', 'auth-modal', 'dev-leaderboard-modal'].some((id) => {
+          const blockingModalOpen = ['welcome-menu-modal', 'auth-modal'].some((id) => {
             const el = document.getElementById(id);
             return !!(el && el.classList.contains('open'));
           });
@@ -5838,6 +5897,87 @@ class IdleBreakoutGame {
     }
 
     document.title = `LVL ${this.level} | $${this.formatNumber(Math.floor(this.money))} - Idle Block Breaker 2.0`;
+    this.updateOpenUpgradesAffordability();
+  }
+
+  updateOpenUpgradesAffordability() {
+    const pirateActive = this.isPirateShopActive();
+    const upgModal = document.getElementById('upgrades-modal');
+    if (upgModal && upgModal.classList.contains('open')) {
+      for (const key in this.ballTypes) {
+        const b = this.ballTypes[key];
+        if (!b || b.count === 0) continue;
+
+        const spdBtn = document.getElementById(`btn-upg-spd-${key}`);
+        const spdMaxed = b.speedLevel >= b.maxSpeedLevel;
+        if (spdBtn && !spdMaxed) {
+          const spdCost = this.getSpeedUpgradeCost(key);
+          const canSpd = this.money >= spdCost;
+          spdBtn.classList.toggle('pirate-free', pirateActive);
+          spdBtn.classList.toggle('affordable', !pirateActive && canSpd);
+          const costEl = spdBtn.querySelector('.btn-cost-bottom');
+          if (costEl) costEl.textContent = pirateActive ? 'FREE!' : '$' + this.formatNumber(spdCost);
+        }
+
+        const pwrBtn = document.getElementById(`btn-upg-pwr-${key}`);
+        const pwrMaxed = b.powerLevel >= b.maxPowerLevel;
+        if (pwrBtn && !pwrMaxed) {
+          const pwrCost = this.getPowerUpgradeCost(key);
+          const canPwr = this.money >= pwrCost;
+          pwrBtn.classList.toggle('pirate-free', pirateActive);
+          pwrBtn.classList.toggle('affordable', !pirateActive && canPwr);
+          const costEl = pwrBtn.querySelector('.btn-cost-bottom');
+          if (costEl) costEl.textContent = pirateActive ? 'FREE!' : '$' + this.formatNumber(pwrCost);
+        }
+
+        const btBtn = document.getElementById(`btn-upg-bt-${key}`);
+        const btItem = this.getBTAbilityCatalogItem(key);
+        if (btBtn && btItem) {
+          const btLvl = this.btUpgrades[key] || 0;
+          const btIsMax = btLvl >= btItem.costs.length;
+          if (!btIsMax) {
+            const btCost = btItem.costs[btLvl];
+            const canBuyBT = spdMaxed && pwrMaxed && this.bossTokens >= btCost;
+            btBtn.classList.toggle('affordable', canBuyBT);
+            btBtn.disabled = !canBuyBT;
+          }
+        }
+      }
+
+      const pierceBtn = document.getElementById('btn-upg-pierce-spd');
+      if (pierceBtn && this.bbUpgrades.piercing >= 5 && this.pierceSpeedUpgradeLevel < this.MAX_PIERCE_SPEED_LEVEL) {
+        const pCost = this.getPierceSpeedUpgradeCost();
+        const canP = this.money >= pCost;
+        pierceBtn.classList.toggle('pirate-free', pirateActive);
+        pierceBtn.classList.toggle('affordable', !pirateActive && canP);
+        const costEl = pierceBtn.querySelector('.btn-cost-bottom');
+        if (costEl) costEl.textContent = pirateActive ? 'FREE!' : '$' + this.formatNumber(pCost);
+      }
+
+      const clickBtn = document.getElementById('btn-upg-click');
+      if (clickBtn && this.clickUpgradeLevel < this.MAX_CLICK_LEVEL) {
+        const cCost = this.getClickUpgradeCost();
+        const canC = this.money >= cCost;
+        clickBtn.classList.toggle('pirate-free', pirateActive);
+        clickBtn.classList.toggle('affordable', !pirateActive && canC);
+        const costEl = clickBtn.querySelector('.btn-cost-bottom');
+        if (costEl) costEl.textContent = pirateActive ? 'FREE!' : '$' + this.formatNumber(cCost);
+      }
+    }
+
+    const bbModal = document.getElementById('powerup-upgrades-modal');
+    if (bbModal && bbModal.classList.contains('open')) {
+      for (const item of BB_UPGRADE_CATALOG) {
+        const curLvl = this.bbUpgrades[item.key] || 0;
+        if (curLvl >= 5) continue;
+        const btn = document.getElementById(`btn-bb-upg-${item.key}`);
+        if (btn) {
+          const canAfford = this.bb >= BB_UPGRADE_COSTS[curLvl];
+          btn.classList.toggle('affordable', canAfford);
+          btn.disabled = !canAfford;
+        }
+      }
+    }
   }
 
   // --- Boss Token Exchange (5 Boss Token ➔ +1 BB) ---
@@ -6991,6 +7131,23 @@ class IdleBreakoutGame {
       });
     }
 
+    // Player Card Modal & Top Name Trigger
+    const openPcBtn = document.getElementById('btn-open-playercard');
+    if (openPcBtn) {
+      openPcBtn.addEventListener('click', () => this.openPlayerCardModal());
+    }
+    for (const lockedId of ['player-locked-name-pc', 'player-locked-name-mobile']) {
+      const el = document.getElementById(lockedId);
+      if (el) el.addEventListener('click', () => this.openPlayerCardModal());
+    }
+    for (const closePcId of ['btn-close-playercard', 'btn-close-playercard-footer']) {
+      const btn = document.getElementById(closePcId);
+      if (btn) btn.addEventListener('click', () => {
+        this.closeModal('playercard-modal');
+        if (window.soundEngine) window.soundEngine.playClickHit();
+      });
+    }
+
     // Sound Toggle
     const soundBtn = document.getElementById('btn-toggle-sound');
     if (soundBtn) {
@@ -7202,7 +7359,6 @@ class IdleBreakoutGame {
     return [
       'offline-summary-modal',
       'settings-modal',
-      'dev-leaderboard-modal',
       'mail-modal',
       'auth-modal',
       'upgrades-modal',
@@ -7237,13 +7393,7 @@ class IdleBreakoutGame {
     this.hideBBPhaseTooltip();
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
-    if (id === 'dev-leaderboard-modal') {
-      this.devEditTarget = null;
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-      const editBox = document.getElementById('dev-edit-box');
-      if (editBox) editBox.style.display = 'none';
-    } else if (id === 'auth-modal' && this.cloud) {
+    if (id === 'auth-modal' && this.cloud) {
       this.cloud.hideDeleteConfirm();
     }
   }
@@ -7309,10 +7459,65 @@ class IdleBreakoutGame {
   }
 
   // --- Save & Load (Local + Cloud Sync Reusable Helpers) ---
+  computeSaveSignature(data) {
+    if (!data || typeof data !== 'object') return '';
+    const ballsPart = data.balls && typeof data.balls === 'object'
+      ? Object.keys(data.balls).sort().map((k) => {
+          const b = data.balls[k] || {};
+          return `${k}:${Number(b.count) || 0},${Number(b.speedLevel) || 0},${Number(b.powerLevel) || 0}`;
+        }).join(';')
+      : '';
+    const bbPart = data.bbUpgrades && typeof data.bbUpgrades === 'object'
+      ? Object.keys(data.bbUpgrades).sort().map(k => `${k}:${Number(data.bbUpgrades[k]) || 0}`).join(';')
+      : '';
+    const btPart = data.btUpgrades && typeof data.btUpgrades === 'object'
+      ? Object.keys(data.btUpgrades).sort().map(k => `${k}:${Number(data.btUpgrades[k]) || 0}`).join(';')
+      : '';
+    const raw = [
+      'ibb_sig_v1_9x7k',
+      Math.floor(Number(data.money) || 0),
+      Math.floor(Number(data.level) || 1),
+      Math.floor(Number(data.bb) || 0),
+      Math.floor(Number(data.bossTokens) || 0),
+      Math.floor(Number(data.rebirthCount) || 0),
+      Math.floor(Number(data.totalBricksDestroyed) || 0),
+      Math.floor(Number(data.clickUpgradeLevel) || 0),
+      ballsPart,
+      bbPart,
+      btPart
+    ].join('|');
+    return sha256HexFallback(raw).slice(0, 32);
+  }
+
+  verifySaveSignature(data) {
+    if (!data || typeof data !== 'object' || !data._sig) return false;
+    return String(data._sig) === this.computeSaveSignature(data);
+  }
+
   readRawLocalSave() {
     try {
       const raw = localStorage.getItem(this.SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed._sig) {
+        if (!this.verifySaveSignature(parsed)) {
+          console.warn('Érvénytelen helyi mentés-aláírás (módosított localStorage elutasítva).');
+          try { localStorage.removeItem(this.SAVE_KEY); } catch (e) {}
+          return null;
+        }
+      } else {
+        if (
+          (Number(parsed.rebirthCount) || 0) > 1500 ||
+          (Number(parsed.level) || 1) > 5000 ||
+          (Number(parsed.bb) || 0) > 500000 ||
+          (Number(parsed.bossTokens) || 0) > 500000
+        ) {
+          try { localStorage.removeItem(this.SAVE_KEY); } catch (e) {}
+          return null;
+        }
+      }
+      return parsed;
     } catch (e) {
       return null;
     }
@@ -7322,7 +7527,7 @@ class IdleBreakoutGame {
     const persistedPowerUps = {};
     for (const key in this.activePowerUps) {
       const p = this.activePowerUps[key];
-      if (p.mode === 'until_rebirth' || p.mode === 'rounds' || p.mode === 'forever') {
+      if (p.mode === 'until_rebirth' || p.mode === 'rounds' || p.mode === 'forever' || p.mode === 'next_boss') {
         persistedPowerUps[key] = { ...p };
       }
     }
@@ -7350,11 +7555,10 @@ class IdleBreakoutGame {
       hasPermanentPierce: this.balls.some(b => b.isPiercing && b.isPermanentPierce),
       persistedPowerUps,
       lastSavedAt: Date.now(),
-      lastAdminEditAt: this.lastAdminEditAt || 0,
       guestCreatedAt: this.guestCreatedAt || Date.now(),
-      guestDeadlineAt: this.guestDeadlineAt || (Date.now() + this.GUEST_RETENTION_MS),
+      guestDeadlineAt: this.guestDeadlineAt || ((this.guestCreatedAt || Date.now()) + this.GUEST_RETENTION_MS),
       guestLastActiveAt: Date.now(),
-      guestExtendedByManual: !!this.guestExtendedByManual,
+      guestExtendedByManual: false,
       totalBricksDestroyed: this.totalBricksDestroyed,
       battlePassPremium: false,
       battlePassClaimedFree: this.battlePassClaimedFree,
@@ -7371,7 +7575,7 @@ class IdleBreakoutGame {
       goldLevelCooldownUntil: this.goldLevelCooldownUntil || 0,
       freeUpgradeMaxCooldownUntil: this.freeUpgradeMaxCooldownUntil || 0,
       playerName: this.playerName,
-      appliedAdminCmdIds: (this.appliedAdminCmdIds || []).slice(-100),
+      playerCard: this.getSanitizedPlayerCard(this.playerCard, true),
       balls: {}
     };
 
@@ -7383,6 +7587,7 @@ class IdleBreakoutGame {
       };
     }
 
+    data._sig = this.computeSaveSignature(data);
     return data;
   }
 
@@ -7478,8 +7683,12 @@ class IdleBreakoutGame {
   }
 
   applySeasonResetMigration(sourceData = null, notify = true, resetToken = null) {
-    this.collectLegacyCosmeticsFromSave(sourceData);
-    const effectiveToken = String(resetToken || (this.lbAdminRules && this.lbAdminRules.seasonResetToken) || SEASON_RESET_ID);
+    // Tiszta újraindítás: a korábbi mentésből SEMMI nem kerül át (kozmetikumok sem).
+    this.preservedCosmetics = { skins: [], effects: [], breakEffects: [] };
+    this.exoticCosmetics = { skins: [], effects: [], breakEffects: [] };
+    this.ballTypeEquips = {};
+    this.playerCard = { styleId: 'pc_default', avatarId: 'av_default', nameColorId: 'nc_default', titleId: 'title_none' };
+    const effectiveToken = String(resetToken || (this.serverConfig && this.serverConfig.seasonResetToken) || SEASON_RESET_ID);
     this.money = 0;
     this.level = 1;
     this.rebirthCount = 0;
@@ -7518,7 +7727,6 @@ class IdleBreakoutGame {
     this.battlePassClaimedPaid = {};
     this.appliedSeasonResetId = SEASON_RESET_ID;
     this.appliedSeasonResetToken = effectiveToken;
-    this.lastAdminEditAt = Date.now();
     try { localStorage.setItem('idle_breakout_season_reset_id', SEASON_RESET_ID); } catch (e) {}
     try { localStorage.setItem('idle_breakout_season_reset_token', effectiveToken); } catch (e) {}
 
@@ -7544,11 +7752,8 @@ class IdleBreakoutGame {
   }
 
   extendGuestDeadlineFromManualTransfer() {
-    const now = Date.now();
-    this.guestDeadlineAt = now + this.GUEST_RETENTION_MS;
-    this.guestLastActiveAt = now;
-    this.guestExtendedByManual = true;
-    this.save();
+    // A kód másolása / betöltése SOHA nem indítja újra a 3 napos vendég visszaszámlálót!
+    this.guestExtendedByManual = false;
     this.updateGuestRetentionUI();
   }
 
@@ -7581,23 +7786,9 @@ class IdleBreakoutGame {
           removedAny = true;
         }
       }
-      if (removedAny) {
-        try {
-          localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers));
-        } catch (e) {}
-      }
     }
 
-    for (const k of cleanKeys) {
-      if (k === '__admin_rules__') continue;
-      if (!this._deletedGuestTopicKeys) this._deletedGuestTopicKeys = new Set();
-      if (this.mqttClient && this.mqttConnected && !this._deletedGuestTopicKeys.has(k)) {
-        this._deletedGuestTopicKeys.add(k);
-        this.clearRetainedMqttPlayer(k);
-      }
-    }
-
-    if (docId && docId !== '__admin_rules__') {
+    if (docId) {
       if (this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
         this.cloud.deleteExpiredGuestDoc(docId);
       } else if (Array.isArray(this._pendingExpiredGuestCleanups)) {
@@ -7612,9 +7803,6 @@ class IdleBreakoutGame {
     const remaining = [];
     for (const item of this._pendingExpiredGuestCleanups) {
       if (!item) continue;
-      for (const k of (item.keys || [])) {
-        if (this.mqttClient && this.mqttConnected) this.clearRetainedMqttPlayer(k);
-      }
       if (item.docId && this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
         this.cloud.deleteExpiredGuestDoc(item.docId);
       } else if (item.docId) {
@@ -7635,7 +7823,6 @@ class IdleBreakoutGame {
     const lastActive = Number(this.guestLastActiveAt) || now;
     if (now >= deadline || (now - lastActive >= this.GUEST_RETENTION_MS)) {
       const oldGuestId = this.myPlayerId;
-      this.clearRetainedMqttPlayer(oldGuestId);
       if (this.cloud && typeof this.cloud.deleteExpiredGuestDoc === 'function') {
         this.cloud.deleteExpiredGuestDoc(oldGuestId);
       } else if (Array.isArray(this._pendingExpiredGuestCleanups)) {
@@ -7705,8 +7892,7 @@ class IdleBreakoutGame {
       if (loggedIn) {
         authNotice.innerHTML = '🛡️ <strong>Regisztrált fiók aktív:</strong> A rendszer nem törli a haladásod — <strong>kizárólag te törölheted</strong>.';
       } else {
-        const extTag = this.guestExtendedByManual ? ' <em>(kóddal hosszabbítva)</em>' : '';
-        authNotice.innerHTML = `⏳ <strong>Vendég korlát (3 nap):</strong> Haladásod <strong>${rem.longStr}</strong> múlva törlődik${extTag}. <strong>Másolás</strong> = +3 nap (inaktívan törlődik). <strong>Regisztráció</strong> = védett fiók, csak te törölheted!`;
+        authNotice.innerHTML = `⏳ <strong>Vendég korlát (3 nap):</strong> Ha nem regisztrálsz, a haladásod <strong>${rem.longStr}</strong> múlva véglegesen törlődik (a kód másolása sem hosszabbítja meg!). <strong>Regisztráció</strong> = védett fiók, csak te törölheted!`;
       }
     }
   }
@@ -7754,9 +7940,10 @@ class IdleBreakoutGame {
       this.level = data.level ?? 1;
       const loadNow = Date.now();
       this.guestCreatedAt = Number(data.guestCreatedAt) || Number(data.lastSavedAt) || loadNow;
-      this.guestDeadlineAt = Number(data.guestDeadlineAt) || (this.guestCreatedAt + this.GUEST_RETENTION_MS);
+      const rawDeadline = Number(data.guestDeadlineAt) || (this.guestCreatedAt + this.GUEST_RETENTION_MS);
+      this.guestDeadlineAt = Math.min(rawDeadline, this.guestCreatedAt + this.GUEST_RETENTION_MS);
       this.guestLastActiveAt = loadNow;
-      this.guestExtendedByManual = !!data.guestExtendedByManual;
+      this.guestExtendedByManual = false;
       this.bb = data.bb ?? 0;
       this.bossTokens = data.bossTokens ?? 0;
       this.rebirthCount = data.rebirthCount ?? 0;
@@ -7775,7 +7962,6 @@ class IdleBreakoutGame {
         this.ensureQuestPeriodsCurrent();
       }
       this.rebirthMultiplier = this.getRebirthMultiplier();
-      this.lastAdminEditAt = Math.max(0, Number(data.lastAdminEditAt) || 0);
       this.clickUpgradeLevel = Math.min(this.MAX_CLICK_LEVEL, data.clickUpgradeLevel ?? 1);
       this.clickPower = this.clickUpgradeLevel;
       this.pierceSpeedUpgradeLevel = Math.min(this.MAX_PIERCE_SPEED_LEVEL, data.pierceSpeedUpgradeLevel ?? 0);
@@ -7830,16 +8016,11 @@ class IdleBreakoutGame {
           }
         }
       }
-      const loadedCmdIds = Array.isArray(data.appliedAdminCmdIds) ? data.appliedAdminCmdIds : [];
-      if (loadedCmdIds.length > 0) {
-        const merged = new Set([...(this.appliedAdminCmdIds || []), ...loadedCmdIds]);
-        this.appliedAdminCmdIds = [...merged].slice(-100);
-        try { localStorage.setItem('idle_breakout_applied_admin_cmds', JSON.stringify(this.appliedAdminCmdIds)); } catch (e) {}
-      }
       if (data.playerName) {
         this.playerName = String(data.playerName).slice(0, 12);
         try { localStorage.setItem('idle_breakout_player_name', this.playerName); } catch (e) {}
       }
+      this.playerCard = this.getSanitizedPlayerCard(data.playerCard, true);
 
       if (data.bbUpgrades) {
         for (const key in this.bbUpgrades) {
@@ -7857,7 +8038,11 @@ class IdleBreakoutGame {
         for (const key in data.persistedPowerUps) {
           if (key === 'ball_army') continue; // Eltávolított power-up figyelmen kívül hagyása
           const p = data.persistedPowerUps[key];
-          if (p && (p.mode === 'until_rebirth' || p.mode === 'forever' || (p.mode === 'rounds' && p.roundsLeft > 0))) {
+          if (p && (p.mode === 'until_rebirth' || p.mode === 'forever' || p.mode === 'next_boss' || (p.mode === 'rounds' && p.roundsLeft > 0))) {
+            if (key === 'gold_boss') {
+              p.mode = 'next_boss';
+              p.desc = 'A következő Boss blokk Gold Boss lesz (2x Boss pénz) – a következő Boss-ig tart!';
+            }
             this.activePowerUps[key] = p;
           }
         }
@@ -7950,31 +8135,21 @@ class IdleBreakoutGame {
         this.restoreActivePowerUpVisuals();
         this.renderPowerUpsHUD();
         this.updateHUD();
+        this.updatePlayerCardHeaderBtn();
         this.renderLeaderboard();
         this.renderBattlePass();
         this.refreshOpenModals();
         this.broadcastMyStatus();
-        this.processPendingAdminCommands({
-          saveTs: Number(data.lastSavedAt) || 0,
-          saveCmdIds: Array.isArray(data.appliedAdminCmdIds) ? data.appliedAdminCmdIds : []
-        });
 
         try {
           localStorage.setItem(this.SAVE_KEY, JSON.stringify(this.buildSaveData(ownerUid)));
         } catch (e) {}
       }
 
-      const activeResetToken = (this.lbAdminRules && this.lbAdminRules.seasonResetToken) || SEASON_RESET_ID;
-      const needsSeasonReset = (this.appliedSeasonResetId !== SEASON_RESET_ID) || (
-        !!(this.lbAdminRules && this.lbAdminRules.seasonResetToken) &&
-        this.appliedSeasonResetToken !== this.lbAdminRules.seasonResetToken &&
-        !this.isSavePostSeasonReset(data)
-      );
+      const activeResetToken = (this.serverConfig && this.serverConfig.seasonResetToken) || SEASON_RESET_ID;
+      const needsSeasonReset = (this.appliedSeasonResetId !== SEASON_RESET_ID);
       if (needsSeasonReset) {
         this.applySeasonResetMigration(data, true, activeResetToken);
-      } else if (this.lbAdminRules && this.lbAdminRules.seasonResetToken && this.appliedSeasonResetToken !== this.lbAdminRules.seasonResetToken) {
-        this.appliedSeasonResetToken = this.lbAdminRules.seasonResetToken;
-        try { localStorage.setItem('idle_breakout_season_reset_token', this.appliedSeasonResetToken); } catch (e) {}
       }
     } catch (e) {
       console.error('Load failed:', e);
@@ -8001,6 +8176,7 @@ class IdleBreakoutGame {
     this.guestLastActiveAt = now;
     this.guestExtendedByManual = false;
     this.playerName = 'Játékos';
+    this.playerCard = { styleId: 'pc_default', avatarId: 'av_default', nameColorId: 'nc_default', titleId: 'title_none' };
     try { localStorage.removeItem('idle_breakout_player_name'); } catch (e) {}
     const pcIn = document.getElementById('player-name-input-pc');
     const mobIn = document.getElementById('player-name-input-mobile');
@@ -8012,7 +8188,6 @@ class IdleBreakoutGame {
     this.bossTokens = 0;
     this.rebirthCount = 0;
     this.rebirthMultiplier = 1.0;
-    this.lastAdminEditAt = 0;
     this.clickUpgradeLevel = 1;
     this.clickPower = 1;
     this.pierceSpeedUpgradeLevel = 0;
@@ -8052,6 +8227,7 @@ class IdleBreakoutGame {
       this.generateLevel(1);
       this.renderPowerUpsHUD();
       this.updateHUD();
+      this.updatePlayerCardHeaderBtn();
       this.renderLeaderboard();
       this.renderBattlePass();
       this.refreshOpenModals();
@@ -8071,8 +8247,10 @@ class IdleBreakoutGame {
     const mobLocked = document.getElementById('player-locked-name-mobile');
     if (pcLocked) pcLocked.textContent = this.playerName;
     if (mobLocked) mobLocked.textContent = this.playerName;
+    this.updatePlayerCardHeaderBtn();
     this.renderLeaderboard();
     this.broadcastMyStatus();
+    this.updateBanOverlay();
   }
 
   // --- Ball Trails & Visual Accents ---
@@ -8741,6 +8919,7 @@ class IdleBreakoutGame {
         if (pcInput) pcInput.value = this.playerName;
         if (mobileInput) mobileInput.value = this.playerName;
 
+        this.updatePlayerCardHeaderBtn();
         this.renderLeaderboard();
         this.broadcastMyStatus();
         this.save();
@@ -8773,7 +8952,7 @@ class IdleBreakoutGame {
     }
   }
 
-  // --- Real-Time Multiplayer Leaderboard System (EMQX MQTT over WebSocket) ---
+  // --- Ranglista + szerver-állapot (Firestore, csak olvasás a kliensen) ---
   initLeaderboard() {
     this.renderLeaderboard();
 
@@ -8816,6 +8995,7 @@ class IdleBreakoutGame {
       const mobileInput = document.getElementById('player-name-input-mobile');
       if (pcInput) pcInput.value = this.playerName;
       if (mobileInput) mobileInput.value = this.playerName;
+      this.updatePlayerCardHeaderBtn();
       this.renderLeaderboard();
       this.broadcastMyStatus(); // Azonnali hálózati névfrissítés mindenkinél!
       this.showToast(`✅ Játékosnév mentve: <strong>${this.playerName}</strong>!`, 3000);
@@ -8851,388 +9031,55 @@ class IdleBreakoutGame {
       mobileSaveBtn.addEventListener('click', () => saveName(mobileInput, 'name-limit-warn-mobile'));
     }
 
-    // Piros '!' vendég figyelmeztető jelvény kattintás / koppintás magyarázat (PC + Mobil)
+    // Piros '!' vendég figyelmeztető jelvény kattintás + Leaderboard Név Hover/Tap Mini Player Card (PC + Mobil)
     for (const listId of ['leaderboard-list-pc', 'leaderboard-list-mobile']) {
       const listEl = document.getElementById(listId);
       if (listEl) {
         listEl.addEventListener('click', (e) => {
           const badge = e.target.closest('.guest-warn-badge');
-          if (!badge) return;
-          e.stopPropagation();
-          const gName = badge.getAttribute('data-guest-name') || 'Ez a játékos';
-          this.showToast(`❗ „${gName}” nincs regisztrálva — a vendég fiók 3 nap után automatikusan törlődik az egész adatbázisból!`, 5200);
-        });
-      }
-    }
-
-    // Valós idejű multiplayer kapcsolat inicializálása
-    this.initRealtimeLeaderboard();
-  }
-
-  initRealtimeLeaderboard() {
-    if (typeof mqtt === 'undefined' || !mqtt.connect) {
-      console.warn('MQTT library nem elérhető; offline állapot.');
-      this.updateLeaderboardConnUI(false);
-      return;
-    }
-
-    const brokerUrls = [
-      'wss://broker.emqx.io:8084/mqtt',
-      'wss://broker.hivemq.com:8884/mqtt'
-    ];
-    let currentBrokerIdx = 0;
-
-    const connectToBroker = () => {
-      const url = brokerUrls[currentBrokerIdx];
-      try {
-        const client = mqtt.connect(url, {
-          clientId: 'ib_' + this.myPlayerId + '_' + Math.random().toString(16).substring(2, 6),
-          keepalive: 30,
-          clean: true,
-          connectTimeout: 7000,
-          reconnectPeriod: 6000
-        });
-
-        this.mqttClient = client;
-
-        client.on('connect', () => {
-          this.mqttConnected = true;
-          this.updateLeaderboardConnUI(true);
-
-          // Feliratkozás az összes játékos állapotára, szinkron kérésekre és fejlesztői szabályokra
-          client.subscribe('shirelix/idle_breakout_v4/players/+', { qos: 0 });
-          client.subscribe('shirelix/idle_breakout_v4/sync', { qos: 0 });
-          client.subscribe('shirelix/idle_breakout_v4/admin/rules', { qos: 0 });
-
-          // Ha már be van jelentkezve, takarítsuk le az esetleges korábbi vendég/duplikált MQTT topicokat:
-          if (this.cloud && this.cloud.currentUser) {
-            this.cleanupDuplicateMqttForUid(this.cloud.currentUser.uid);
+          if (badge) {
+            e.stopPropagation();
+            const gName = badge.getAttribute('data-guest-name') || 'Ez a játékos';
+            this.showToast(`❗ „${gName}” nincs regisztrálva — a vendég fiók 3 nap után automatikusan törlődik az egész adatbázisból!`, 5200);
+            return;
           }
-
-          // Lejárt vendégek MQTT + Firestore maradványainak azonnali takarítása:
-          this.flushPendingExpiredGuestCleanups();
-
-          // Saját állapot azonnali közzététele (retain: true, hogy az újonnan érkezők azonnal megkapják!)
-          this.broadcastMyStatus();
-
-          // Szinkron kérés küldése a már online lévő többi játékos felé
-          try {
-            client.publish('shirelix/idle_breakout_v4/sync', JSON.stringify({
-              type: 'ping',
-              sender: this.myPlayerId
-            }), { qos: 0 });
-          } catch (e) {}
-        });
-
-        client.on('message', (topic, payload) => {
-          try {
-            const str = payload.toString();
-            if (topic.startsWith('shirelix/idle_breakout_v4/players/')) {
-              const topicId = topic.slice('shirelix/idle_breakout_v4/players/'.length);
-              if (!str || !str.trim()) {
-                if (topicId && this.remotePlayers[topicId]) {
-                  delete this.remotePlayers[topicId];
-                  try {
-                    localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers));
-                  } catch (e) {}
-                  this.renderLeaderboard();
-                }
-                return;
-              }
-
-              const data = JSON.parse(str);
-              const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-              const canonKey = (data && (data.uid || data.id)) || topicId;
-              const isSelf = !data ||
-                data.id === this.myPlayerId ||
-                topicId === this.myPlayerId ||
-                (myUid && (data.uid === myUid || canonKey === myUid));
-
-              if (!isSelf) {
-                const nowMs = Date.now();
-                const existing = this.remotePlayers[canonKey];
-                const dReb = Math.max(0, Number(data.rebirths) || 0);
-                const dLvl = Math.max(1, Number(data.level) || 1);
-                const dBrk = Math.max(0, Number(data.bricks) || 0);
-                const optNum = (v) => (v !== undefined && v !== null && !Number.isNaN(Number(v))) ? Math.max(0, Math.floor(Number(v))) : null;
-                const dMoney = optNum(data.money);
-                const dBb = optNum(data.bb);
-                const dBt = optNum(data.bt);
-                const dBpStage = optNum(data.bpStage);
-                const dTs = Math.min(Number(data.ts) || nowMs, nowMs);
-                const dGuestCreatedAt = Number(data.guestCreatedAt) || (existing && existing.guestCreatedAt) || null;
-                const dGuestDeadlineAt = Number(data.guestDeadlineAt) || (existing && existing.guestDeadlineAt) || null;
-                const isProtectedRemote = !!(data.uid || (existing && existing.uid));
-                if (!isProtectedRemote && this.isGuestRecordExpired({
-                  uid: null,
-                  ts: dTs,
-                  guestCreatedAt: dGuestCreatedAt,
-                  guestDeadlineAt: dGuestDeadlineAt
-                }, nowMs)) {
-                  // Minden 3 napnál idősebb / lejárt vendég azonnal törlődjön MQTT-ről, cache-ből és adatbázisból!
-                  const delDocId = (existing && existing.docId) || (topicId !== '__admin_rules__' ? topicId : null);
-                  this.purgeExpiredGuestRecord([canonKey, topicId, data.id], delDocId);
-                  this.renderLeaderboard();
-                  return;
-                }
-
-                const dAdminTs = Number(data.adminUpdatedAt) || 0;
-                const dSeasonToken = String(data.seasonResetToken || '').trim();
-                const incomingPreReset = this.isPreSeasonResetRecord({ ts: dTs, adminUpdatedAt: dAdminTs, seasonResetToken: dSeasonToken });
-                const existingPreReset = existing ? this.isPreSeasonResetRecord(existing) : false;
-                const isSeasonResetTransition = !incomingPreReset && existingPreReset;
-                const incomingStalePreReset = !!(existing && incomingPreReset && !existingPreReset);
-
-                let keepReb = dReb;
-                let keepLvl = dLvl;
-                let keepBrk = dBrk;
-                let keepMoney = dMoney ?? (existing ? existing.money ?? null : null);
-                let keepBb = dBb ?? (existing ? existing.bb ?? null : null);
-                let keepBt = dBt ?? (existing ? existing.bt ?? null : null);
-                let keepBpStage = dBpStage ?? (existing ? existing.bpStage ?? null : null);
-                let keepSeasonToken = dSeasonToken || null;
-                if (existing) {
-                  const exReb = Math.max(0, Number(existing.rebirths) || 0);
-                  const exLvl = Math.max(1, Number(existing.level) || 1);
-                  const exBrk = Math.max(0, Number(existing.bricks) || 0);
-                  const exAdminTs = Number(existing.adminUpdatedAt) || 0;
-                  const incomingNewerAdmin = isSeasonResetTransition || dAdminTs > exAdminTs;
-                  const existingStrictlyHigher = !incomingNewerAdmin && ((exReb > dReb) || (exReb === dReb && exLvl > dLvl));
-                  const existingNewerAdmin = !isSeasonResetTransition && exAdminTs > dAdminTs && dTs <= exAdminTs + 5000;
-
-                  // Egy normál játékos sosem esik vissza alacsonyabb Rebirth-re vagy ugyanazon Rebirth-en alacsonyabb szintre
-                  // (kivéve újabb admin szerkesztés vagy globális Szezon Reset).
-                  if (incomingStalePreReset || existingNewerAdmin || existingStrictlyHigher) {
-                    keepReb = exReb;
-                    keepLvl = exLvl;
-                    keepBrk = exBrk;
-                    keepMoney = existing.money ?? keepMoney;
-                    keepBb = existing.bb ?? keepBb;
-                    keepBt = existing.bt ?? keepBt;
-                    keepBpStage = existing.bpStage ?? keepBpStage;
-                    keepSeasonToken = existing.seasonResetToken || keepSeasonToken;
-                  }
-                }
-
-                const incomingName = (data.name || '').trim().slice(0, 12);
-                const prevName = (existing && existing.name || '').trim().slice(0, 12);
-                const resolvedName = (incomingName && incomingName !== 'Játékos')
-                  ? incomingName
-                  : ((prevName && prevName !== 'Játékos') ? prevName : (incomingName || prevName || 'Játékos'));
-
-                const prevLocalSeen = (existing && existing.lastSeenLocalMs) ? Number(existing.lastSeenLocalMs) : 0;
-                const mqttChangedProgressOrTs = !!(existing && (
-                  dReb !== (existing.rebirths || 0) ||
-                  dLvl !== (existing.level || 1) ||
-                  dBrk !== (existing.bricks || 0) ||
-                  dTs > (existing.ts || 0) + 1000
-                ));
-                const mqttFreshTs = (nowMs - dTs) < 45000;
-                const nextLocalSeen = (mqttChangedProgressOrTs || mqttFreshTs) ? nowMs : prevLocalSeen;
-
-                this.remotePlayers[canonKey] = {
-                  id: canonKey,
-                  uid: data.uid || (existing && existing.uid) || null,
-                  isGuest: !isProtectedRemote,
-                  guestCreatedAt: isProtectedRemote ? null : dGuestCreatedAt,
-                  guestDeadlineAt: isProtectedRemote ? null : dGuestDeadlineAt,
-                  docId: (existing && existing.docId) || null,
-                  clientId: data.id || (existing && existing.clientId) || null,
-                  fromFirestore: !!(existing && existing.fromFirestore),
-                  _liveMqttInSession: true,
-                  keepInTop10: isProtectedRemote ? !!(existing && existing.keepInTop10) : false,
-                  name: resolvedName,
-                  rebirths: keepReb,
-                  level: keepLvl,
-                  bricks: keepBrk,
-                  money: keepMoney,
-                  bb: keepBb,
-                  bt: keepBt,
-                  bpStage: keepBpStage,
-                  seasonResetToken: keepSeasonToken,
-                  ts: Math.min(nowMs, Math.max(dTs, (existing && existing.ts) || 0)),
-                  lastSeenLocalMs: nextLocalSeen,
-                  adminUpdatedAt: Math.max((existing && existing.adminUpdatedAt) || 0, dAdminTs)
-                };
-
-                // Ha külön kliens-ID alatt is bent volt ugyanez az UID, töröljük a duplikált kulcsot
-                if (data.id && data.id !== canonKey && this.remotePlayers[data.id]) {
-                  delete this.remotePlayers[data.id];
-                }
-                if (topicId && topicId !== canonKey && this.remotePlayers[topicId]) {
-                  delete this.remotePlayers[topicId];
-                }
-
-                try {
-                  localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers));
-                } catch (e) {}
-                this.renderLeaderboard();
-              } else if (myUid && data && data.uid === myUid && topicId && topicId !== myUid) {
-                // Saját fiók régebbi böngészős duplikált MQTT üzenetének automatikus eltüntetése a brókerről!
-                this.clearRetainedMqttPlayer(topicId);
-              }
-            } else if (topic === 'shirelix/idle_breakout_v4/sync') {
-              const ping = JSON.parse(str);
-              if (ping && ping.sender && ping.sender !== this.myPlayerId) {
-                // Új játékos csatlakozott a hálózathoz vagy a fejlesztő élő szinkront kért! Küldjük el azonnal az állapotunkat:
-                this.broadcastMyStatus();
-                if (ping.reason === 'dev_sync' && this.cloud) {
-                  this.cloud.syncLeaderboardToCloud(true);
-                }
-              }
-            } else if (topic === 'shirelix/idle_breakout_v4/admin/rules') {
-              if (str && str.trim()) {
-                const rulesData = JSON.parse(str);
-                this.applyIncomingAdminRules(rulesData, 'mqtt');
-              }
+          const nameCol = e.target.closest('.col-name[data-lb-idx]');
+          if (nameCol && (window.innerWidth <= 1180 || window.matchMedia('(hover: none)').matches)) {
+            const idx = Number(nameCol.getAttribute('data-lb-idx'));
+            const entry = (this._lastRenderedLeaderboardEntries || [])[idx];
+            if (entry) {
+              e.stopPropagation();
+              const rect = nameCol.getBoundingClientRect();
+              this.showLbMiniPlayerCard(entry, rect.right - 12, rect.bottom + 6);
             }
-          } catch (err) {
-            console.error('MQTT message error:', err);
           }
         });
-
-        client.on('close', () => {
-          this.mqttConnected = false;
-          this.updateLeaderboardConnUI(false);
+        listEl.addEventListener('mousemove', (e) => {
+          if (window.matchMedia('(hover: none)').matches) return;
+          const nameCol = e.target.closest('.col-name[data-lb-idx]');
+          if (!nameCol || e.target.closest('.guest-warn-badge')) {
+            this.hideLbMiniPlayerCard();
+            return;
+          }
+          const idx = Number(nameCol.getAttribute('data-lb-idx'));
+          const entry = (this._lastRenderedLeaderboardEntries || [])[idx];
+          if (entry) {
+            this.showLbMiniPlayerCard(entry, e.clientX, e.clientY);
+          } else {
+            this.hideLbMiniPlayerCard();
+          }
         });
-
-        client.on('error', (err) => {
-          console.warn('MQTT connection error on ' + url + ':', err);
-          this.mqttConnected = false;
-          this.updateLeaderboardConnUI(false);
-          // Ha nem sikerült, próbáljuk a tartalék brókert
-          try { client.end(true); } catch (e) {}
-          currentBrokerIdx = (currentBrokerIdx + 1) % brokerUrls.length;
-          setTimeout(connectToBroker, 5000);
-        });
-      } catch (e) {
-        console.error('Failed to init MQTT:', e);
+        listEl.addEventListener('mouseleave', () => this.hideLbMiniPlayerCard());
       }
-    };
-
-    connectToBroker();
-  }
-
-  hasLiveServerTransport() {
-    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
-    return fbReady || !!this.mqttConnected;
-  }
-
-  updateDevCloudControlsState() {
-    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
-    const mqttOk = !!this.mqttConnected;
-    const liveOk = fbReady || mqttOk;
-
-    document.querySelectorAll('[data-dev-cloud-action="1"]').forEach((btn) => {
-      btn.disabled = !liveOk;
-      if (!liveOk) {
-        btn.title = 'Helyi / Offline módban nem küldhető ki (nincs aktív Firestore/MQTT kapcsolat).';
-      } else if (btn.id === 'btn-dev-sync-now') {
-        btn.title = fbReady && mqttOk
-          ? '[MQTT + Firestore] Szabályok azonnali kiküldése minden online kliensnek'
-          : (fbReady ? '[Firestore] Szabályok mentése felhőbe' : '[MQTT] Szabályok kiküldése élő klienseknek');
-      } else if (btn.id === 'btn-dev-force-reload') {
-        btn.title = 'Távoli online játékosok frissítése (aktív szerverkapcsolattal)';
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#lb-mini-playercard') && !e.target.closest('.col-name[data-lb-idx]')) {
+        this.hideLbMiniPlayerCard();
       }
     });
-  }
 
-  updateLeaderboardConnUI(isConnected) {
-    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
-    const mqttOk = typeof isConnected === 'boolean' ? isConnected : !!this.mqttConnected;
-    for (const suffix of ['-pc', '-mobile']) {
-      const el = document.getElementById(`lb-conn-status${suffix}`);
-      if (el) {
-        if (mqttOk && fbReady) {
-          el.classList.add('connected');
-          el.innerHTML = '<span class="conn-dot"></span> ÉLŐ MULTIPLAYER';
-        } else if (mqttOk) {
-          el.classList.add('connected');
-          el.innerHTML = '<span class="conn-dot"></span> MQTT ÉLŐ (FELHŐ NÉLKÜL)';
-        } else if (fbReady) {
-          el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> FELHŐ OK (MQTT VÁR...)';
-        } else {
-          el.classList.remove('connected');
-          el.innerHTML = '<span class="conn-dot"></span> 💾 HELYI / OFFLINE MÓD';
-        }
-      }
-    }
-
-    const mobFooterHint = document.getElementById('lb-mobile-footer-hint');
-    if (mobFooterHint) {
-      mobFooterHint.textContent = (mqttOk && fbReady)
-        ? '🌐 MQTT + Firestore élő szinkron aktív • Duplikációmentes toplista'
-        : (fbReady
-          ? '☁️ Firestore felhőszinkron aktív • Duplikációmentes toplista'
-          : (mqttOk
-            ? '📡 MQTT élő ranglista (Firebase nincs beállítva)'
-            : '💾 Helyi / Offline mód aktív • Felhőszinkron nincs beállítva'));
-    }
-
-    const devBadge = document.getElementById('dev-sync-badge');
-    if (devBadge) {
-      devBadge.textContent = (mqttOk && fbReady)
-        ? `🌍 GLOBÁLIS KEZELŐ • v${APP_VERSION}`
-        : (fbReady
-          ? `☁️ FIRESTORE KEZELŐ • v${APP_VERSION}`
-          : (mqttOk
-            ? `📡 MQTT KEZELŐ • v${APP_VERSION}`
-            : `💾 HELYI MÓD • v${APP_VERSION}`));
-    }
-
-    const devFooterHint = document.getElementById('dev-modal-footer-hint');
-    if (devFooterHint) {
-      devFooterHint.textContent = (mqttOk && fbReady)
-        ? '🌍 A tiltások, nevek és szűrők MQTT + Firestore útján szinkronizálódnak'
-        : (fbReady
-          ? '☁️ A szabályok Firestore-ba mentődnek (MQTT offline)'
-          : (mqttOk
-            ? '📡 A szabályok MQTT-n szinkronizálódnak (Firestore nincs beállítva)'
-            : '💾 Helyi teszt mód: a műveletek csak helyben futnak, távoli újratöltés letiltva'));
-    }
-
-    const maintPill = document.getElementById('maintenance-live-pill');
-    if (maintPill) {
-      maintPill.innerHTML = (mqttOk || fbReady)
-        ? '<span class="maint-pulse-dot"></span> Élő kapcsolat aktív • Amint elkészültünk, visszatölt!'
-        : '<span class="maint-pulse-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span> Helyi / Offline karbantartás aktív';
-    }
-
-    this.updateDevCloudControlsState();
-  }
-
-  clearRetainedMqttPlayer(topicPlayerId) {
-    if (!topicPlayerId || !this.mqttClient || !this.mqttConnected) return;
-    try {
-      this.mqttClient.publish(`shirelix/idle_breakout_v4/players/${topicPlayerId}`, '', { retain: true, qos: 0 });
-    } catch (e) {}
-  }
-
-  cleanupDuplicateMqttForUid(uid) {
-    if (!uid) return;
-    if (this.myPlayerId && this.myPlayerId !== uid) {
-      this.clearRetainedMqttPlayer(this.myPlayerId);
-    }
-    if (this.remotePlayers) {
-      let pruned = false;
-      for (const k of Object.keys(this.remotePlayers)) {
-        const rp = this.remotePlayers[k];
-        if (!rp) continue;
-        if (k === uid || rp.uid === uid) {
-          if (k !== uid) this.clearRetainedMqttPlayer(k);
-          if (rp.clientId && rp.clientId !== uid) this.clearRetainedMqttPlayer(rp.clientId);
-          delete this.remotePlayers[k];
-          pruned = true;
-        }
-      }
-      if (pruned) {
-        try {
-          localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers));
-        } catch (e) {}
-        this.renderLeaderboard();
-      }
-    }
+    // A ranglistát és a szerver-állapotot a CloudAuthManager (Firestore) figyeli.
+    this.updateLeaderboardConnUI();
   }
 
   getCurrentBattlePassStage(bricks = this.totalBricksDestroyed) {
@@ -9246,62 +9093,6 @@ class IdleBreakoutGame {
       }
     }
     return stageNum;
-  }
-
-  broadcastMyStatus() {
-    if (!this.mqttClient || !this.mqttConnected) return;
-    try {
-      const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-      const publishKey = myUid || this.myPlayerId;
-      const payload = JSON.stringify({
-        id: this.myPlayerId,
-        uid: myUid,
-        isGuest: !myUid,
-        guestCreatedAt: myUid ? null : (this.guestCreatedAt || null),
-        guestDeadlineAt: myUid ? null : (this.guestDeadlineAt || null),
-        name: this.playerName || 'Játékos',
-        rebirths: this.rebirthCount || 0,
-        level: this.level || 1,
-        bricks: this.totalBricksDestroyed || 0,
-        money: Math.floor(Math.max(0, Number(this.money) || 0)),
-        bb: Math.max(0, Math.floor(Number(this.bb) || 0)),
-        bt: Math.max(0, Math.floor(Number(this.bossTokens) || 0)),
-        bpStage: this.getCurrentBattlePassStage(),
-        seasonResetToken: this.appliedSeasonResetToken || '',
-        adminUpdatedAt: this.lastAdminEditAt || 0,
-        ts: Date.now()
-      });
-      this.mqttClient.publish(`shirelix/idle_breakout_v4/players/${publishKey}`, payload, { retain: true, qos: 0 });
-    } catch (e) {}
-  }
-
-  syncWalletChangeNow(immediate = false) {
-    if (immediate) {
-      if (this._walletSyncTimer) {
-        clearTimeout(this._walletSyncTimer);
-        this._walletSyncTimer = null;
-      }
-      this.broadcastMyStatus();
-      if (this.cloud) this.cloud.syncLeaderboardToCloud(false);
-      return;
-    }
-    if (this._walletSyncTimer) return;
-    this._walletSyncTimer = setTimeout(() => {
-      this._walletSyncTimer = null;
-      this.broadcastMyStatus();
-      if (this.cloud) this.cloud.syncLeaderboardToCloud(false);
-    }, 600);
-  }
-
-  requestLivePeersSync() {
-    if (!this.mqttClient || !this.mqttConnected) return;
-    try {
-      this.mqttClient.publish('shirelix/idle_breakout_v4/sync', JSON.stringify({
-        sender: this.myPlayerId,
-        reason: 'dev_sync',
-        ts: Date.now()
-      }), { qos: 0 });
-    } catch (e) {}
   }
 
   compareAppVersions(a, b) {
@@ -9390,830 +9181,6 @@ class IdleBreakoutGame {
       .replace(/'/g, '&#39;');
   }
 
-  getDefaultAdminRules() {
-    return {
-      version: 2,
-      updatedAt: 0,
-      minClientVersion: '',
-      forceReloadToken: 0,
-      seasonResetAt: 0,
-      seasonResetToken: '',
-      maintenanceMode: false,
-      maintenanceMessage: 'Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!',
-      maintenanceUpdatedAt: 0,
-      hideDefaultName: false,
-      hideGuests: false,
-      hideOffline: false,
-      whitelistOnly: false,
-      filterLocalSelf: false,
-      bannedIds: [],
-      bannedNames: [],
-      whitelistNames: [],
-      overrides: {},
-      playerCommands: {},
-      currencyGifts: {},
-      customPlayers: [],
-      adminMails: []
-    };
-  }
-
-  normalizeAdminRules(raw) {
-    const def = this.getDefaultAdminRules();
-    if (!raw || typeof raw !== 'object') return def;
-    const normList = (arr) => Array.isArray(arr)
-      ? [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))]
-      : [];
-    const customPlayers = Array.isArray(raw.customPlayers)
-      ? raw.customPlayers
-          .filter(cp => cp && cp.id)
-          .map(cp => ({
-            id: String(cp.id),
-            name: String(cp.name || 'Játékos').slice(0, 12),
-            rebirths: Math.max(0, Number(cp.rebirths) || 0),
-            level: Math.max(1, Number(cp.level) || 1),
-            bricks: Math.max(0, Number(cp.bricks) || 0),
-            isOnline: cp.isOnline !== false
-          }))
-      : [];
-    const overrides = (raw.overrides && typeof raw.overrides === 'object') ? { ...raw.overrides } : {};
-    const currencyGifts = {};
-    const giftEntries = [];
-    const optSet = (v) => (v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v)))
-      ? Math.max(0, Math.floor(Number(v)))
-      : null;
-    if (raw.currencyGifts && typeof raw.currencyGifts === 'object') {
-      for (const k of Object.keys(raw.currencyGifts)) {
-        const g = raw.currencyGifts[k];
-        if (g && typeof g === 'object' && g.cmdId) {
-          giftEntries.push([k, {
-            cmdId: String(g.cmdId),
-            targetIds: normList(g.targetIds),
-            targetNameLower: String(g.targetNameLower || '').trim().toLowerCase(),
-            addBB: Math.trunc(Number(g.addBB) || 0),
-            addBT: Math.trunc(Number(g.addBT) || 0),
-            addMoney: Math.trunc(Number(g.addMoney) || 0),
-            setBB: optSet(g.setBB),
-            setBT: optSet(g.setBT),
-            setMoney: optSet(g.setMoney),
-            issuedAt: Number(g.issuedAt) || 0
-          }]);
-        }
-      }
-    }
-
-    const optInt = (v, min, max) => (v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v)))
-      ? Math.max(min, Math.min(max, Math.floor(Number(v))))
-      : null;
-
-    const playerCommands = {};
-    if (raw.playerCommands && typeof raw.playerCommands === 'object') {
-      const entries = [];
-      for (const k of Object.keys(raw.playerCommands)) {
-        const c = raw.playerCommands[k];
-        if (c && typeof c === 'object' && c.cmdId) {
-          const isNullGift = (c.rebirths === null || c.rebirths === undefined) && (c.level === null || c.level === undefined) && !c.name;
-          const cAddBB = Math.trunc(Number(c.addBB) || 0);
-          const cAddBT = Math.trunc(Number(c.addBT) || 0);
-          const cAddMoney = Math.trunc(Number(c.addMoney) || 0);
-          if (isNullGift) {
-            if (cAddBB !== 0 || cAddBT !== 0 || cAddMoney !== 0) {
-              giftEntries.push([c.cmdId, {
-                cmdId: String(c.cmdId),
-                targetIds: normList(c.targetIds),
-                targetNameLower: String(c.targetNameLower || '').trim().toLowerCase(),
-                addBB: cAddBB,
-                addBT: cAddBT,
-                addMoney: cAddMoney,
-                issuedAt: Number(c.issuedAt) || 0
-              }]);
-            }
-            continue;
-          }
-          entries.push([k, {
-            cmdId: String(c.cmdId),
-            targetIds: normList(c.targetIds),
-            targetNameLower: String(c.targetNameLower || '').trim().toLowerCase(),
-            name: c.name ? String(c.name).trim().slice(0, 12) : '',
-            rebirths: optInt(c.rebirths, 0, 999999),
-            level: optInt(c.level, 1, 999999),
-            addBB: cAddBB,
-            addBT: cAddBT,
-            addMoney: cAddMoney,
-            setBB: optSet(c.setBB),
-            setBT: optSet(c.setBT),
-            setMoney: optSet(c.setMoney),
-            issuedAt: Number(c.issuedAt) || 0
-          }]);
-        }
-      }
-      entries.sort((a, b) => (a[1].issuedAt || 0) - (b[1].issuedAt || 0));
-      for (const [k, v] of entries.slice(-140)) {
-        playerCommands[k] = v;
-      }
-    }
-
-    giftEntries.sort((a, b) => (a[1].issuedAt || 0) - (b[1].issuedAt || 0));
-    for (const [k, v] of giftEntries.slice(-140)) {
-      currencyGifts[k] = v;
-    }
-
-    const adminMails = Array.isArray(raw.adminMails)
-      ? raw.adminMails
-          .filter(m => m && typeof m === 'object' && m.id && (m.title || m.body))
-          .map(m => ({
-            id: String(m.id),
-            title: String(m.title || 'Admin üzenet').trim().slice(0, 60),
-            body: String(m.body || '').trim().slice(0, 500),
-            targetMode: m.targetMode === 'player' ? 'player' : 'all',
-            targetIds: normList(m.targetIds),
-            targetName: String(m.targetName || 'Mindenki').trim().slice(0, 24),
-            targetNameLower: String(m.targetNameLower || '').trim().toLowerCase(),
-            sentAt: Number(m.sentAt) || 0
-          }))
-          .sort((a, b) => a.sentAt - b.sentAt)
-          .slice(-40)
-      : [];
-
-    return {
-      version: 2,
-      updatedAt: Number(raw.updatedAt) || 0,
-      minClientVersion: String(raw.minClientVersion || '').trim().slice(0, 16),
-      forceReloadToken: Math.max(0, Number(raw.forceReloadToken) || 0),
-      seasonResetAt: Math.max(0, Number(raw.seasonResetAt) || 0),
-      seasonResetToken: String(raw.seasonResetToken || '').trim().slice(0, 64),
-      maintenanceMode: !!raw.maintenanceMode,
-      maintenanceMessage: String(raw.maintenanceMessage || def.maintenanceMessage || '').trim().slice(0, 300) || def.maintenanceMessage,
-      maintenanceUpdatedAt: Math.max(0, Number(raw.maintenanceUpdatedAt) || 0),
-      hideDefaultName: !!raw.hideDefaultName,
-      hideGuests: !!raw.hideGuests,
-      hideOffline: !!raw.hideOffline,
-      whitelistOnly: !!raw.whitelistOnly,
-      filterLocalSelf: !!raw.filterLocalSelf,
-      bannedIds: normList(raw.bannedIds),
-      bannedNames: normList(raw.bannedNames).map(s => s.toLowerCase()),
-      whitelistNames: normList(raw.whitelistNames).map(s => s.toLowerCase()),
-      overrides,
-      playerCommands,
-      currencyGifts,
-      customPlayers,
-      adminMails
-    };
-  }
-
-  loadLocalAdminRules() {
-    try {
-      const raw = localStorage.getItem('idle_breakout_dev_lb_rules');
-      return this.normalizeAdminRules(raw ? JSON.parse(raw) : null);
-    } catch (e) {
-      return this.getDefaultAdminRules();
-    }
-  }
-
-  saveAdminRulesLocally() {
-    try {
-      localStorage.setItem('idle_breakout_dev_lb_rules', JSON.stringify(this.lbAdminRules));
-    } catch (e) {}
-  }
-
-  processPendingAdminCommands(reloadContext = null) {
-    const cmdsObj = (this.lbAdminRules && this.lbAdminRules.playerCommands) || {};
-    const giftsObj = (this.lbAdminRules && this.lbAdminRules.currencyGifts) || {};
-    const cmdList = [
-      ...Object.values(cmdsObj).map(c => (c && typeof c === 'object' ? { ...c, _kind: 'stat' } : null)),
-      ...Object.values(giftsObj).map(g => (g && typeof g === 'object' ? { ...g, _kind: 'gift' } : null))
-    ]
-      .filter(Boolean)
-      .sort((a, b) => (a.issuedAt || 0) - (b.issuedAt || 0));
-    if (cmdList.length === 0) return false;
-
-    const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-    const myIds = [myUid, this.myPlayerId].filter(Boolean).map(String);
-    const myNameLower = (this.playerName || '').trim().toLowerCase();
-    const hasReloadCtx = !!(reloadContext && typeof reloadContext === 'object');
-    const saveCmdSet = hasReloadCtx ? new Set(reloadContext.saveCmdIds || []) : null;
-    const saveTs = hasReloadCtx ? (Number(reloadContext.saveTs) || 0) : 0;
-    let changed = false;
-    let statEdited = false;
-    let giftedBB = 0;
-    let giftedBT = 0;
-    let giftedMoney = 0;
-    let setBBVal = null;
-    let setBTVal = null;
-    let setMoneyVal = null;
-
-    for (const cmd of cmdList) {
-      if (!cmd || !cmd.cmdId) continue;
-      if ((this.appliedAdminCmdIds || []).includes(cmd.cmdId)) {
-        continue;
-      }
-      if (hasReloadCtx) {
-        const alreadyInLoadedSave = saveCmdSet.has(cmd.cmdId) || (saveTs > 0 && saveTs >= (cmd.issuedAt || 0));
-        if (alreadyInLoadedSave) continue;
-      }
-
-      const idMatch = Array.isArray(cmd.targetIds) && cmd.targetIds.some(id => myIds.includes(String(id)));
-      const nameMatch = !!cmd.targetNameLower && cmd.targetNameLower !== 'játékos' && myNameLower === cmd.targetNameLower;
-      if (!idMatch && !nameMatch) continue;
-
-      if (!this.appliedAdminCmdIds.includes(cmd.cmdId)) {
-        this.appliedAdminCmdIds.push(cmd.cmdId);
-      }
-      if (this.appliedAdminCmdIds.length > 100) {
-        this.appliedAdminCmdIds = this.appliedAdminCmdIds.slice(-100);
-      }
-      try { localStorage.setItem('idle_breakout_applied_admin_cmds', JSON.stringify(this.appliedAdminCmdIds)); } catch (e) {}
-
-      if (cmd._kind === 'stat') {
-        if (cmd.rebirths !== null && cmd.rebirths !== undefined) {
-          this.rebirthCount = Math.max(0, Math.min(999999, Math.floor(Number(cmd.rebirths) || 0)));
-          this.rebirthMultiplier = this.getRebirthMultiplier();
-          statEdited = true;
-          changed = true;
-        }
-        if (cmd.level !== null && cmd.level !== undefined) {
-          const newLvl = Math.max(1, Math.min(999999, Math.floor(Number(cmd.level) || 1)));
-          const lvlChanged = newLvl !== this.level;
-          this.level = newLvl;
-          if (lvlChanged && this.width && this.height) {
-            this.generateLevel(this.level);
-          }
-          statEdited = true;
-          changed = true;
-        }
-        if (cmd.name) {
-          this.setPlayerNameDirect(cmd.name);
-          statEdited = true;
-          changed = true;
-        }
-      }
-
-      const addBB = Math.trunc(Number(cmd.addBB) || 0);
-      const addBT = Math.trunc(Number(cmd.addBT) || 0);
-      const addMoney = Math.trunc(Number(cmd.addMoney) || 0);
-      if (cmd.setBB !== null && cmd.setBB !== undefined) {
-        this.bb = Math.max(0, Math.floor(Number(cmd.setBB) || 0));
-        setBBVal = this.bb;
-        changed = true;
-      } else if (addBB !== 0) {
-        this.bb = Math.max(0, this.bb + addBB);
-        giftedBB += addBB;
-        changed = true;
-      }
-      if (cmd.setBT !== null && cmd.setBT !== undefined) {
-        this.bossTokens = Math.max(0, Math.floor(Number(cmd.setBT) || 0));
-        setBTVal = this.bossTokens;
-        changed = true;
-      } else if (addBT !== 0) {
-        this.bossTokens = Math.max(0, this.bossTokens + addBT);
-        giftedBT += addBT;
-        changed = true;
-      }
-      if (cmd.setMoney !== null && cmd.setMoney !== undefined) {
-        this.money = Math.max(0, Math.floor(Number(cmd.setMoney) || 0));
-        setMoneyVal = this.money;
-        changed = true;
-      } else if (addMoney !== 0) {
-        this.money = Math.max(0, this.money + addMoney);
-        giftedMoney += addMoney;
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      this.lastAdminEditAt = Math.max(this.lastAdminEditAt || 0, Date.now());
-      this.updateHUD();
-      this.refreshOpenModals();
-      this.renderLeaderboard();
-      this.save();
-      this.broadcastMyStatus();
-      if (this.cloud) {
-        this.cloud.syncLeaderboardToCloud(true);
-        if (this.cloud.currentUser) {
-          this.cloud.saveToCloud(true);
-        }
-      }
-      if (window.soundEngine) window.soundEngine.playCoin();
-      const parts = [];
-      if (statEdited) parts.push(`Rebirth ${this.rebirthCount} | Szint ${this.level}`);
-      if (setBBVal !== null) parts.push(`⭐ BB = ${setBBVal.toLocaleString('hu-HU')}`);
-      else if (giftedBB !== 0) parts.push(`${giftedBB > 0 ? '+' : ''}${this.formatNumber(giftedBB)} ⭐ BB`);
-      if (setBTVal !== null) parts.push(`👑 BT = ${setBTVal.toLocaleString('hu-HU')}`);
-      else if (giftedBT !== 0) parts.push(`${giftedBT > 0 ? '+' : ''}${this.formatNumber(giftedBT)} 👑 BT`);
-      if (setMoneyVal !== null) parts.push(`💵 Pénz = $${this.formatNumber(setMoneyVal)}`);
-      else if (giftedMoney !== 0) parts.push(`${giftedMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(giftedMoney))}`);
-      this.showToast(`🛠️ Fejlesztő frissítette az állapotod: ${parts.join(' • ')}!`, 5000);
-    }
-    return changed;
-  }
-
-  isSavePostSeasonReset(saveData) {
-    if (!saveData || typeof saveData !== 'object') return false;
-    if (saveData.appliedSeasonResetId !== SEASON_RESET_ID) return false;
-    const resetAt = Number(this.lbAdminRules && this.lbAdminRules.seasonResetAt) || 0;
-    const resetToken = String((this.lbAdminRules && this.lbAdminRules.seasonResetToken) || '').trim();
-    if (!resetToken) return true;
-    if (saveData.appliedSeasonResetToken === resetToken) return true;
-    const savedAt = Math.max(Number(saveData.lastSavedAt) || 0, Number(saveData.lastAdminEditAt) || 0);
-    if (resetAt > 0 && savedAt >= resetAt + 15000) return true;
-    return false;
-  }
-
-  isPreSeasonResetRecord(rec) {
-    const resetAt = Number(this.lbAdminRules && this.lbAdminRules.seasonResetAt) || 0;
-    const resetToken = String((this.lbAdminRules && this.lbAdminRules.seasonResetToken) || '').trim();
-    if (!resetAt || !rec || typeof rec !== 'object') return false;
-    if (resetToken && rec.seasonResetToken === resetToken) return false;
-    const recTs = Number(rec.ts) || 0;
-    if (recTs >= resetAt + 120000) return false;
-    const recAdminTs = Number(rec.adminUpdatedAt) || 0;
-    if (!resetToken && recAdminTs >= resetAt) return false;
-    return true;
-  }
-
-  applyIncomingAdminRules(raw, source = 'remote') {
-    if (!raw || typeof raw !== 'object') return;
-    const incoming = this.normalizeAdminRules(raw);
-    const curUpdated = (this.lbAdminRules && this.lbAdminRules.updatedAt) || 0;
-    let rulesUpdated = false;
-    if (incoming.updatedAt > curUpdated) {
-      this.lbAdminRules = incoming;
-      this.saveAdminRulesLocally();
-      rulesUpdated = true;
-      this.processPendingAdminCommands();
-      this.renderLeaderboard();
-      const devModal = document.getElementById('dev-leaderboard-modal');
-      if (devModal && devModal.classList.contains('open')) {
-        this.renderDevLeaderboardPanel();
-      }
-    } else {
-      this.processPendingAdminCommands();
-    }
-
-    const activeResetAt = Number(this.lbAdminRules && this.lbAdminRules.seasonResetAt) || 0;
-    const activeResetToken = String((this.lbAdminRules && this.lbAdminRules.seasonResetToken) || '').trim();
-    let migratedSeasonNow = false;
-    if (activeResetAt > 0 && activeResetToken && this.appliedSeasonResetToken !== activeResetToken && !this._applyingSeasonReset) {
-      const alreadyFreshS2 = (
-        this.appliedSeasonResetId === SEASON_RESET_ID &&
-        (this.rebirthCount || 0) === 0 &&
-        (this.level || 1) <= 1 &&
-        (this.totalBricksDestroyed || 0) === 0 &&
-        (this.money || 0) === 0 &&
-        (this.bb || 0) === 1 &&
-        (this.bossTokens || 0) === 5
-      );
-      const localRaw = this.readRawLocalSave();
-      const localSavedAfterReset = (
-        this.appliedSeasonResetId === SEASON_RESET_ID &&
-        Math.max(Number(localRaw?.lastSavedAt) || 0, Number(this.lastAdminEditAt) || 0) >= activeResetAt + 15000
-      );
-      if (alreadyFreshS2 || localSavedAfterReset) {
-        this.appliedSeasonResetToken = activeResetToken;
-        try { localStorage.setItem('idle_breakout_season_reset_token', activeResetToken); } catch (e) {}
-        this.save();
-        this.broadcastMyStatus();
-        if (this.cloud) this.cloud.syncLeaderboardToCloud(true);
-      } else {
-        this._applyingSeasonReset = true;
-        migratedSeasonNow = true;
-        try {
-          this.applySeasonResetMigration(null, true, activeResetToken);
-        } finally {
-          this._applyingSeasonReset = false;
-        }
-      }
-    }
-    if (activeResetAt > 0 && (!rulesUpdated || migratedSeasonNow)) {
-      this.renderLeaderboard();
-    }
-
-    if (incoming.minClientVersion && this.compareAppVersions(incoming.minClientVersion, APP_VERSION) > 0) {
-      this.triggerSafeAutoUpdate(incoming.minClientVersion, 'ver:' + incoming.minClientVersion);
-    } else if (incoming.forceReloadToken > 0 && (Date.now() - incoming.forceReloadToken) < 5 * 60 * 1000 && !this.isDevUnlocked()) {
-      this.triggerSafeAutoUpdate(incoming.minClientVersion || APP_VERSION, 'tok:' + incoming.forceReloadToken);
-    }
-
-    this.updateMaintenanceOverlay(true);
-    this.updateMailUnreadBadge(true);
-    const mailModal = document.getElementById('mail-modal');
-    if (mailModal && mailModal.classList.contains('open')) {
-      this.renderMailInboxModal();
-    }
-  }
-
-  async syncAdminRulesGlobally(showToast = true) {
-    this.lbAdminRules.updatedAt = Date.now();
-    this.saveAdminRulesLocally();
-    this.renderLeaderboard();
-    this.renderDevLeaderboardPanel();
-
-    let mqttSent = false;
-    if (this.mqttClient && this.mqttConnected) {
-      try {
-        this.mqttClient.publish(
-          'shirelix/idle_breakout_v4/admin/rules',
-          JSON.stringify(this.lbAdminRules),
-          { retain: true, qos: 0 }
-        );
-        mqttSent = true;
-      } catch (e) {}
-    }
-
-    let cloudRes = { ok: false };
-    if (this.cloud && this.cloud.db) {
-      cloudRes = await this.cloud.saveAdminRulesToCloud(this.lbAdminRules);
-    }
-
-    if (showToast) {
-      if (cloudRes.ok || mqttSent) {
-        const dest = [mqttSent ? 'MQTT' : null, cloudRes.ok ? 'Firestore' : null].filter(Boolean).join(' + ');
-        this.showToast(`🛠️ Szabályok alkalmazva és szinkronizálva (${dest})!`, 2600);
-      } else {
-        this.showToast('🛠️ Szabályok elmentve helyben! (Kapcsolódás után szinkronizálódik)', 2600);
-      }
-    }
-  }
-
-  getDeduplicatedRemotePlayers(myUid = null) {
-    const now = Date.now();
-    const clientToUid = {};
-    for (const pid in this.remotePlayers) {
-      const rp = this.remotePlayers[pid];
-      if (!rp) continue;
-      if (rp.uid && rp.clientId) clientToUid[rp.clientId] = rp.uid;
-      if (rp.uid && rp.id && rp.id !== rp.uid) clientToUid[rp.id] = rp.uid;
-    }
-
-    const byKey = new Map();
-    const mergeInto = (groupKey, rp, rawKey = null) => {
-      const existing = byKey.get(groupKey);
-      const rpEffTs = Math.max(Number(rp.ts) || 0, Number(rp.lastSeenLocalMs) || 0);
-      const rpOnline = (rpEffTs > 0) && ((now - rpEffTs) < 45000);
-      const keysToAdd = [rawKey, rp.id, rp.uid, rp.docId, rp.clientId].filter(Boolean);
-      if (!existing) {
-        byKey.set(groupKey, {
-          id: rp.uid || rp.id,
-          uid: rp.uid || null,
-          isGuest: !rp.uid,
-          guestCreatedAt: rp.uid ? null : (Number(rp.guestCreatedAt) || null),
-          guestDeadlineAt: rp.uid ? null : (Number(rp.guestDeadlineAt) || null),
-          docId: rp.docId || null,
-          clientId: rp.clientId || null,
-          fromFirestore: !!rp.fromFirestore,
-          keepInTop10: rp.uid ? !!rp.keepInTop10 : false,
-          rawKeys: [...new Set(keysToAdd)],
-          name: rp.name || 'Játékos',
-          rebirths: Number(rp.rebirths) || 0,
-          level: Number(rp.level) || 1,
-          bricks: Number(rp.bricks) || 0,
-          money: (rp.money !== undefined && rp.money !== null) ? Number(rp.money) : null,
-          bb: (rp.bb !== undefined && rp.bb !== null) ? Number(rp.bb) : null,
-          bt: (rp.bt !== undefined && rp.bt !== null) ? Number(rp.bt) : null,
-          bpStage: (rp.bpStage !== undefined && rp.bpStage !== null) ? Number(rp.bpStage) : null,
-          seasonResetToken: rp.seasonResetToken || null,
-          ts: Number(rp.ts) || 0,
-          lastSeenLocalMs: Number(rp.lastSeenLocalMs) || 0,
-          adminUpdatedAt: Number(rp.adminUpdatedAt) || 0,
-          isOnline: rpOnline
-        });
-        return;
-      }
-
-      for (const k of keysToAdd) {
-        if (!existing.rawKeys.includes(k)) existing.rawKeys.push(k);
-      }
-      if (!existing.docId && rp.docId) existing.docId = rp.docId;
-      if (!existing.clientId && rp.clientId) existing.clientId = rp.clientId;
-      if (rp.fromFirestore) existing.fromFirestore = true;
-      if (rp.keepInTop10) existing.keepInTop10 = true;
-
-      const rReb = Math.max(0, Number(rp.rebirths) || 0);
-      const rLvl = Math.max(1, Number(rp.level) || 1);
-      const rBrk = Math.max(0, Number(rp.bricks) || 0);
-      const rMoney = (rp.money !== undefined && rp.money !== null) ? Number(rp.money) : null;
-      const rBb = (rp.bb !== undefined && rp.bb !== null) ? Number(rp.bb) : null;
-      const rBt = (rp.bt !== undefined && rp.bt !== null) ? Number(rp.bt) : null;
-      const rBpStage = (rp.bpStage !== undefined && rp.bpStage !== null) ? Number(rp.bpStage) : null;
-      const rTs = Number(rp.ts) || 0;
-      const rLocalSeen = Number(rp.lastSeenLocalMs) || 0;
-      const rAdminTs = Number(rp.adminUpdatedAt) || 0;
-      const exAdminTs = Number(existing.adminUpdatedAt) || 0;
-      const rPreReset = this.isPreSeasonResetRecord({ ts: rTs, adminUpdatedAt: rAdminTs, seasonResetToken: rp.seasonResetToken || '' });
-      const exPreReset = this.isPreSeasonResetRecord(existing);
-      const isSeasonResetTransition = !rPreReset && exPreReset;
-      const incomingStalePreReset = rPreReset && !exPreReset;
-
-      const adminWins = isSeasonResetTransition || (rAdminTs > exAdminTs);
-      const existingHasNewerAdmin = incomingStalePreReset || (!isSeasonResetTransition && exAdminTs > rAdminTs);
-      const higherProgressWins = !existingHasNewerAdmin && (
-        rReb > existing.rebirths ||
-        (rReb === existing.rebirths && rLvl > existing.level)
-      );
-      const sameProgressPreferFirestoreOrNewer = !existingHasNewerAdmin && (
-        rReb === existing.rebirths &&
-        rLvl === existing.level &&
-        ((rp.fromFirestore && !existing.fromFirestore) || rTs >= existing.ts)
-      );
-
-      existing.lastSeenLocalMs = Math.max(existing.lastSeenLocalMs || 0, rLocalSeen);
-      existing.ts = Math.max(existing.ts || 0, rTs);
-
-      if (adminWins || higherProgressWins || sameProgressPreferFirestoreOrNewer) {
-        existing.ts = Math.max(existing.ts, rTs);
-        existing.adminUpdatedAt = Math.max(exAdminTs, rAdminTs);
-        existing.rebirths = rReb;
-        existing.level = rLvl;
-        existing.bricks = rBrk;
-        if (rp.seasonResetToken) existing.seasonResetToken = rp.seasonResetToken;
-        if (rMoney !== null) existing.money = rMoney;
-        if (rBb !== null) existing.bb = rBb;
-        if (rBt !== null) existing.bt = rBt;
-        if (rBpStage !== null) existing.bpStage = rBpStage;
-        const rn = (rp.name || '').trim().slice(0, 12);
-        if (rn && (rn !== 'Játékos' || !existing.name || existing.name === 'Játékos')) {
-          existing.name = rn;
-        }
-      } else {
-        if (existing.money === null && rMoney !== null) existing.money = rMoney;
-        if (existing.bb === null && rBb !== null) existing.bb = rBb;
-        if (existing.bt === null && rBt !== null) existing.bt = rBt;
-        if (existing.bpStage === null && rBpStage !== null) existing.bpStage = rBpStage;
-      }
-      if (!existing.uid && rp.uid) existing.uid = rp.uid;
-      if (existing.uid) {
-        existing.isGuest = false;
-        existing.guestCreatedAt = null;
-        existing.guestDeadlineAt = null;
-      } else {
-        if (rp.guestCreatedAt) {
-          existing.guestCreatedAt = existing.guestCreatedAt
-            ? Math.min(existing.guestCreatedAt, Number(rp.guestCreatedAt))
-            : Number(rp.guestCreatedAt);
-        }
-        if (rp.guestDeadlineAt) {
-          existing.guestDeadlineAt = existing.guestDeadlineAt
-            ? Math.max(existing.guestDeadlineAt, Number(rp.guestDeadlineAt))
-            : Number(rp.guestDeadlineAt);
-        }
-      }
-      if (rpOnline) existing.isOnline = true;
-    };
-
-    const expiredGuestsToPurge = [];
-    for (const pid in this.remotePlayers) {
-      const rp = this.remotePlayers[pid];
-      if (!rp) continue;
-      const resolvedUid = rp.uid || clientToUid[rp.id] || clientToUid[pid] || null;
-      if (this.isGuestRecordExpired({ ...rp, uid: resolvedUid }, now)) {
-        expiredGuestsToPurge.push({
-          keys: [pid, rp.id, rp.docId, rp.clientId].filter(Boolean),
-          docId: rp.docId || (rp.fromFirestore && pid !== '__admin_rules__' ? pid : null)
-        });
-        continue;
-      }
-      if (pid === this.myPlayerId || rp.id === this.myPlayerId || rp.clientId === this.myPlayerId) continue;
-      if (myUid && (pid === myUid || resolvedUid === myUid)) continue;
-
-      const cleanName = (rp.name || 'Játékos').trim();
-      const lowerName = cleanName.toLowerCase();
-      let groupKey;
-      if (resolvedUid) {
-        groupKey = `uid:${resolvedUid}`;
-      } else if (lowerName && lowerName !== 'játékos') {
-        groupKey = `name:${lowerName}`;
-      } else {
-        groupKey = `id:${rp.id || pid}`;
-      }
-      mergeInto(groupKey, { ...rp, uid: resolvedUid }, pid);
-    }
-
-    // Ha ugyanahhoz az egyéni névhez létezik UID-s és régi UID nélküli bejegyzés is, vonjuk össze őket:
-    const nameToUidKey = new Map();
-    for (const [k, v] of byKey.entries()) {
-      if (k.startsWith('uid:')) {
-        const ln = (v.name || '').trim().toLowerCase();
-        if (ln && ln !== 'játékos' && !nameToUidKey.has(ln)) {
-          nameToUidKey.set(ln, k);
-        }
-      }
-    }
-    for (const [k, v] of [...byKey.entries()]) {
-      if (k.startsWith('name:')) {
-        const targetUidKey = nameToUidKey.get(k.slice(5));
-        if (targetUidKey) {
-          mergeInto(targetUidKey, v);
-          byKey.delete(k);
-        }
-      }
-    }
-
-    const myLower = (this.playerName || '').trim().toLowerCase();
-    if (myLower && myLower !== 'játékos') {
-      byKey.delete(`name:${myLower}`);
-    }
-
-    if (expiredGuestsToPurge.length > 0) {
-      for (const exp of expiredGuestsToPurge) {
-        this.purgeExpiredGuestRecord(exp.keys, exp.docId);
-      }
-    }
-
-    const result = [...byKey.values()];
-
-    for (const e of result) {
-      if (this.isPreSeasonResetRecord(e)) {
-        e.rebirths = 0;
-        e.level = 1;
-        e.bricks = 0;
-        e.money = 0;
-        e.bb = 1;
-        e.bt = 5;
-        e.bpStage = 1;
-      }
-    }
-
-    // Alkalmazzuk a még le nem futott (távoli/offline) admin parancsokat a ranglista-nézetre is,
-    // hogy az újratöltés után se essen vissza a retained MQTT / korábbi felhő állapotra:
-    const pendingCmds = Object.values((this.lbAdminRules && this.lbAdminRules.playerCommands) || {})
-      .filter(c => c && typeof c === 'object' && (c.issuedAt || 0) > 0)
-      .sort((a, b) => (a.issuedAt || 0) - (b.issuedAt || 0));
-    const pendingGifts = Object.values((this.lbAdminRules && this.lbAdminRules.currencyGifts) || {})
-      .filter(g => g && typeof g === 'object' && (g.issuedAt || 0) > 0 && (g.setBB !== null && g.setBB !== undefined || g.setBT !== null && g.setBT !== undefined || g.setMoney !== null && g.setMoney !== undefined))
-      .sort((a, b) => (a.issuedAt || 0) - (b.issuedAt || 0));
-
-    if (pendingCmds.length > 0 || pendingGifts.length > 0) {
-      for (const e of result) {
-        const entryIds = [e.uid, e.id, e.docId, e.clientId, ...(e.rawKeys || [])].filter(Boolean).map(String);
-        const entryNameLower = (e.name || '').trim().toLowerCase();
-        const matchesRule = (rule) => {
-          const idHit = Array.isArray(rule.targetIds) && rule.targetIds.some(id => entryIds.includes(String(id)));
-          const nameHit = !!rule.targetNameLower && rule.targetNameLower !== 'játékos' && entryNameLower === rule.targetNameLower;
-          return idHit || nameHit;
-        };
-        const baseEffBaseline = Math.max(Number(e.ts) || 0, Number(e.adminUpdatedAt) || 0);
-
-        for (const cmd of pendingCmds) {
-          if ((cmd.issuedAt || 0) <= baseEffBaseline) continue;
-          if (!matchesRule(cmd)) continue;
-          if (cmd.rebirths !== null && cmd.rebirths !== undefined) {
-            e.rebirths = Math.max(0, Math.min(999999, Math.floor(Number(cmd.rebirths) || 0)));
-          }
-          if (cmd.level !== null && cmd.level !== undefined) {
-            e.level = Math.max(1, Math.min(999999, Math.floor(Number(cmd.level) || 1)));
-          }
-          if (cmd.name) {
-            e.name = String(cmd.name).trim().slice(0, 12);
-          }
-          e.adminUpdatedAt = Math.max(Number(e.adminUpdatedAt) || 0, Number(cmd.issuedAt) || 0);
-        }
-
-        for (const g of pendingGifts) {
-          if ((g.issuedAt || 0) <= baseEffBaseline) continue;
-          if (!matchesRule(g)) continue;
-          if (g.setBB !== null && g.setBB !== undefined) e.bb = Math.max(0, Math.floor(Number(g.setBB) || 0));
-          if (g.setBT !== null && g.setBT !== undefined) e.bt = Math.max(0, Math.floor(Number(g.setBT) || 0));
-          if (g.setMoney !== null && g.setMoney !== undefined) e.money = Math.max(0, Math.floor(Number(g.setMoney) || 0));
-          e.adminUpdatedAt = Math.max(Number(e.adminUpdatedAt) || 0, Number(g.issuedAt) || 0);
-        }
-      }
-    }
-
-    return result;
-  }
-
-  getEntryMatchIds(entry) {
-    const ids = [entry.uid, entry.id, entry.docId, entry.clientId, ...(entry.rawKeys || [])].filter(Boolean);
-    return [...new Set(ids.map(String))];
-  }
-
-  applyEntryOverride(entry) {
-    // A régi fagyasztott kliensoldali felülírások helyett minden szerkesztés valós időben
-    // a játékos adatát és a Firestore ranglistát frissíti (playerCommands + adminUpdateLeaderboardDoc).
-    return entry;
-  }
-
-  getEntryFilterReason(entry) {
-    const rules = this.lbAdminRules || this.getDefaultAdminRules();
-    const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-    const matchIds = this.getEntryMatchIds(entry);
-    const cleanLower = (entry.name || '').trim().toLowerCase();
-    const origLower = (entry._origName || entry.name || '').trim().toLowerCase();
-
-    for (const id of matchIds) {
-      if (rules.bannedIds.includes(id)) return 'Tiltott ID/UID';
-    }
-    if (rules.bannedNames.includes(cleanLower) || rules.bannedNames.includes(origLower)) {
-      return 'Tiltott név';
-    }
-
-    if (entry.isPlayer && !rules.filterLocalSelf) {
-      return null;
-    }
-
-    if (rules.hideDefaultName && (!cleanLower || cleanLower === 'játékos')) {
-      return 'Alap „Játékos”';
-    }
-
-    if (rules.hideGuests) {
-      const isCloudAcc = !!(entry.uid || entry.fromFirestore || entry.isCustom || (entry.isPlayer && myUid));
-      if (!isCloudAcc) return 'Vendég fiók';
-    }
-
-    if (rules.hideOffline && !entry.isOnline && !entry.isCustom) {
-      return 'Offline';
-    }
-
-    if (rules.whitelistOnly) {
-      const wl = rules.whitelistNames || [];
-      const inWl = wl.includes(cleanLower) ||
-        wl.includes(origLower) ||
-        matchIds.some(id => wl.includes(id.toLowerCase()));
-      if (!inWl) return 'Nincs Whitelisten';
-    }
-
-    return null;
-  }
-
-  getRawLeaderboardRoster() {
-    const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-    const raw = [];
-
-    raw.push({
-      id: myUid || this.myPlayerId,
-      uid: myUid,
-      clientId: this.myPlayerId,
-      fromFirestore: !!myUid,
-      rawKeys: [this.myPlayerId, myUid].filter(Boolean),
-      name: this.playerName || 'Játékos',
-      _origName: this.playerName || 'Játékos',
-      rebirths: this.rebirthCount,
-      level: this.level,
-      bricks: this.totalBricksDestroyed,
-      money: Math.floor(Math.max(0, Number(this.money) || 0)),
-      bb: Math.max(0, Math.floor(Number(this.bb) || 0)),
-      bt: Math.max(0, Math.floor(Number(this.bossTokens) || 0)),
-      bpStage: this.getCurrentBattlePassStage(),
-      ts: Date.now(),
-      isPlayer: true,
-      isOnline: true,
-      isCustom: false
-    });
-
-    const remoteList = this.getDeduplicatedRemotePlayers(myUid);
-    for (const rp of remoteList) {
-      raw.push({
-        id: rp.id,
-        uid: rp.uid,
-        docId: rp.docId,
-        clientId: rp.clientId,
-        fromFirestore: !!rp.fromFirestore,
-        rawKeys: rp.rawKeys || [rp.id],
-        name: rp.name,
-        _origName: rp.name,
-        rebirths: rp.rebirths,
-        level: rp.level,
-        bricks: rp.bricks,
-        money: rp.money ?? null,
-        bb: rp.bb ?? null,
-        bt: rp.bt ?? null,
-        bpStage: rp.bpStage ?? this.getCurrentBattlePassStage(rp.bricks || 0),
-        ts: rp.ts,
-        lastSeenLocalMs: rp.lastSeenLocalMs || 0,
-        isPlayer: false,
-        isOnline: !!rp.isOnline,
-        isCustom: false
-      });
-    }
-
-    const customs = (this.lbAdminRules && this.lbAdminRules.customPlayers) || [];
-    for (const cp of customs) {
-      raw.push({
-        id: cp.id,
-        uid: cp.id,
-        rawKeys: [cp.id],
-        name: cp.name,
-        _origName: cp.name,
-        rebirths: cp.rebirths,
-        level: cp.level,
-        bricks: cp.bricks || 0,
-        money: null,
-        bb: null,
-        bt: null,
-        bpStage: this.getCurrentBattlePassStage(cp.bricks || 0),
-        ts: Date.now(),
-        isPlayer: false,
-        isOnline: cp.isOnline !== false,
-        isCustom: true
-      });
-    }
-
-    return raw.map(e => {
-      const overridden = this.applyEntryOverride(e);
-      overridden._filterReason = this.getEntryFilterReason(overridden);
-      return overridden;
-    });
-  }
-
   formatLeaderboardStat(val) {
     const n = Number(val) || 0;
     if (!Number.isFinite(n)) return 'MAX';
@@ -10221,1294 +9188,6 @@ class IdleBreakoutGame {
     return String(Math.floor(n));
   }
 
-  renderLeaderboard() {
-    const roster = this.getRawLeaderboardRoster();
-    const entries = roster.filter(e => !e._filterReason);
-
-    // Rangsorolás: Rebirth csökkenő, azon belül Szint csökkenő, azon belül Kiütött blokkok csökkenő, majd determinisztikus név/ID
-    entries.sort((a, b) => {
-      if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
-      if (b.level !== a.level) return b.level - a.level;
-      if ((b.bricks || 0) !== (a.bricks || 0)) return (b.bricks || 0) - (a.bricks || 0);
-      return (a.name || '').localeCompare(b.name || '', 'hu') || String(a.id || '').localeCompare(String(b.id || ''));
-    });
-
-    const selfEntry = roster.find(e => e.isPlayer);
-    const selfFilterReason = (selfEntry && selfEntry._filterReason) ? selfEntry._filterReason : null;
-    const playerIdx = entries.findIndex(e => e.isPlayer);
-    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : (selfFilterReason ? '#-- (szűrve)' : '#--');
-
-    for (const prefix of ['', '-mobile']) {
-      const rebEl = document.getElementById(`lb-player-rebirths${prefix}`);
-      const lvlEl = document.getElementById(`lb-player-level${prefix}`);
-      const rnkEl = document.getElementById(`lb-player-rank${prefix}`);
-      if (rebEl) rebEl.textContent = this.rebirthCount;
-      if (lvlEl) lvlEl.textContent = this.level;
-      if (rnkEl) rnkEl.textContent = playerRank;
-    }
-
-    // A TOP 10 regisztrált játékosokat megjelöljük, hogy offline állapotban és újratöltéskor se tűnjenek el!
-    // (Vendég / nem regisztrált játékos sosem kap Top 10 mentességet: 3 nap után automatikusan törlődik!)
-    let top10Dirty = false;
-    const top10Ids = new Set();
-    for (const e of entries.slice(0, 10)) {
-      if (e && !e.isPlayer && !e.isCustom && e.uid) {
-        for (const k of this.getEntryMatchIds(e)) top10Ids.add(k);
-      }
-    }
-    if (this.remotePlayers) {
-      for (const pid in this.remotePlayers) {
-        const rp = this.remotePlayers[pid];
-        if (!rp) continue;
-        const shouldPin = !!rp.uid && (top10Ids.has(pid) || top10Ids.has(rp.id) || top10Ids.has(rp.uid));
-        if (shouldPin && !rp.keepInTop10) {
-          rp.keepInTop10 = true;
-          top10Dirty = true;
-        } else if (!rp.uid && rp.keepInTop10) {
-          rp.keepInTop10 = false;
-          top10Dirty = true;
-        }
-      }
-      if (top10Dirty) {
-        try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-      }
-    }
-
-    // Mindig csak a TOP 10 látszik + ha a helyi játékos nincs a TOP 10-ben, közvetlenül utána ő (pl. #16, #50, #163)
-    const displayRows = entries.slice(0, 10).map((entry, idx) => ({
-      entry,
-      rank: idx + 1,
-      pinnedAfterTop10: false
-    }));
-    if (playerIdx >= 10) {
-      displayRows.push({
-        entry: entries[playerIdx],
-        rank: playerIdx + 1,
-        pinnedAfterTop10: true
-      });
-    }
-
-    const now = Date.now();
-    const myLoggedUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-    let rowsHtml = displayRows.map(({ entry, rank, pinnedAfterTop10 }) => {
-      let medal = `#${rank}`;
-      let rankClass = '';
-      if (rank === 1) { medal = '🥇 1'; rankClass = 'rank-top1'; }
-      else if (rank === 2) { medal = '🥈 2'; rankClass = 'rank-top2'; }
-      else if (rank === 3) { medal = '🥉 3'; rankClass = 'rank-top3'; }
-
-      const meClass = entry.isPlayer ? 'player-row-me' : '';
-      const pinnedClass = pinnedAfterTop10 ? 'player-pinned-after-top10' : '';
-      const isGuestEntry = !entry.isCustom && !entry.uid && !(entry.isPlayer && myLoggedUid);
-      const guestWarnBadge = isGuestEntry
-        ? `<button type="button" class="guest-warn-badge" data-guest-name="${this.escapeHtml(entry.name)}" title="Nem regisztrált játékos — 3 nap után automatikusan törlődik az adatbázisból!" aria-label="Nem regisztrált fiók: 3 nap után automatikusan törlődik">!</button>`
-        : '';
-      const meBadge = entry.isPlayer ? '<span class="badge-me">TE</span>' : '';
-
-      // Online státusz: ha 45 mp-en belül jött élő jel (vagy élő Firestore/MQTT frissítés), különben utoljára online idő
-      const effTs = Math.max(Number(entry.ts) || 0, Number(entry.lastSeenLocalMs) || 0);
-      const isOnline = entry.isPlayer || entry.isOnline || (effTs > 0 && (now - effTs) < 45000);
-      const ageSec = isOnline ? 0 : (effTs > 0 ? Math.max(0, Math.floor((now - effTs) / 1000)) : null);
-      const lastSeenLabel = isOnline
-        ? 'Online'
-        : (ageSec !== null ? this.formatLastSeenAgo(ageSec) : 'Offline');
-      const dotTitle = isOnline
-        ? 'Élőben online'
-        : (ageSec !== null ? `Utoljára online: ${this.formatLastSeenAgo(ageSec)}` : 'Offline (mentett pontszám)');
-      const dotHtml = isOnline
-        ? `<span class="live-dot online" title="${dotTitle}">🟢</span>`
-        : `<span class="live-dot offline" title="${dotTitle}">⚪</span>`;
-
-      const dividerHtml = (pinnedAfterTop10 && rank > 11)
-        ? '<div class="leaderboard-gap-divider">• • •</div>'
-        : '';
-
-      return `${dividerHtml}
-        <div class="leaderboard-row ${rankClass} ${meClass} ${pinnedClass}">
-          <span class="col-rank">${medal}</span>
-          <span class="col-name" title="${dotTitle}">
-            <span class="lb-name-main">${dotHtml}<span class="lb-name-txt">${this.escapeHtml(entry.name)}</span>${guestWarnBadge}${meBadge}</span>
-            <span class="lb-last-seen ${isOnline ? 'is-online' : ''}">${lastSeenLabel}</span>
-          </span>
-          <span class="col-reb">${this.formatLeaderboardStat(entry.rebirths)}</span>
-          <span class="col-lvl">${this.formatLeaderboardStat(entry.level)}</span>
-        </div>
-      `;
-    }).join('');
-
-    if (selfFilterReason) {
-      rowsHtml = `
-        <div class="leaderboard-self-filtered-notice">
-          🪞 Saját sorod (<strong>TE</strong>) jelenleg szűrve / elrejtve van: <u>${this.escapeHtml(selfFilterReason)}</u>
-        </div>
-      ` + rowsHtml;
-    }
-
-    if (entries.length <= 1) {
-      const hasLiveNet = this.hasLiveServerTransport();
-      rowsHtml += hasLiveNet
-        ? `
-          <div class="leaderboard-empty-hint">
-            🌐 <strong>Valós idejű ranglista aktív!</strong><br>
-            Küldd el a játék linkjét barátaidnak: amint megnyitják, automatikusan megjelennek itt és élőben frissül a pontszámuk!
-          </div>
-        `
-        : `
-          <div class="leaderboard-empty-hint">
-            💾 <strong>Helyi / Offline mód aktív</strong><br>
-            Jelenleg nincs aktív felhő- vagy szerverkapcsolat; a haladásod helyben és JSON / mentési kóddal menthető.
-          </div>
-        `;
-    }
-
-    const pcList = document.getElementById('leaderboard-list-pc');
-    const mobileList = document.getElementById('leaderboard-list-mobile');
-    if (pcList) pcList.innerHTML = rowsHtml;
-    if (mobileList) mobileList.innerHTML = rowsHtml;
-
-    const devModal = document.getElementById('dev-leaderboard-modal');
-    if (devModal && devModal.classList.contains('open')) {
-      this.renderDevLeaderboardPanel();
-    }
-  }
-
-  // --- Fejlesztői Ranglista Kezelő Felület ---
-  isDevUnlocked() {
-    try {
-      return sessionStorage.getItem('idle_breakout_dev_unlocked') === '1';
-    } catch (e) {
-      return !!this._devSessionUnlocked;
-    }
-  }
-
-  async verifyDevCode(rawCode) {
-    const payload = DEV_AUTH_SALT + String(rawCode || '').trim();
-    try {
-      if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
-        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        return hex === DEV_AUTH_HASH;
-      }
-    } catch (e) {}
-    return sha256HexFallback(payload) === DEV_AUTH_HASH;
-  }
-
-  openDevPanel() {
-    const modal = document.getElementById('dev-leaderboard-modal');
-    if (!modal) return;
-    const pinErr = document.getElementById('dev-pin-error');
-    const pinIn = document.getElementById('dev-pin-input');
-    if (pinErr) { pinErr.textContent = ''; pinErr.style.display = 'none'; }
-    if (pinIn) pinIn.value = '';
-    this.updateDevLockView();
-    this.openModal('dev-leaderboard-modal');
-    if (!this.isDevUnlocked() && pinIn) {
-      setTimeout(() => pinIn.focus(), 60);
-    }
-    if (window.soundEngine) window.soundEngine.playClickHit();
-  }
-
-  isMaintenanceBlocked() {
-    return Boolean(this.lbAdminRules && this.lbAdminRules.maintenanceMode && !this.isDevUnlocked());
-  }
-
-  updateMaintenanceOverlay(announceResume = false) {
-    const active = Boolean(this.lbAdminRules && this.lbAdminRules.maintenanceMode);
-    const blocked = active && !this.isDevUnlocked();
-    const overlay = document.getElementById('maintenance-overlay');
-    const msgEl = document.getElementById('maintenance-message-text');
-    const defaultMsg = 'Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!';
-
-    if (msgEl) {
-      msgEl.textContent = (this.lbAdminRules && this.lbAdminRules.maintenanceMessage) || defaultMsg;
-    }
-    if (overlay) {
-      overlay.classList.toggle('active', blocked);
-    }
-
-    if (this._wasMaintenanceBlocked && !blocked) {
-      this.lastTime = performance.now();
-      this.lastTickMs = Date.now();
-      if (announceResume) {
-        this.showToast('✅ A technikai karbantartás véget ért! Jó játékot!', 4500);
-      }
-    }
-    this._wasMaintenanceBlocked = blocked;
-
-    const btn = document.getElementById('btn-dev-maintenance-toggle');
-    if (btn) {
-      btn.classList.toggle('is-active', active);
-      btn.textContent = active ? '✅ KARBANTARTÁS VÉGE' : '🛠️ KARBANTARTÁS';
-      btn.title = active
-        ? 'Kattints a pipára: minden játékos azonnal visszakerül a játékba!'
-        : 'Azonnali technikai karbantartás bekapcsolása minden más játékosnál';
-    }
-  }
-
-  async devToggleMaintenanceMode() {
-    if (!this.hasLiveServerTransport()) {
-      this.showToast('💾 Helyi/Offline módban nincs távoli kapcsolat — a globális karbantartás nem küldhető ki.', 3500);
-      return;
-    }
-    if (!this.lbAdminRules) this.lbAdminRules = this.getDefaultAdminRules();
-    const currentlyActive = !!this.lbAdminRules.maintenanceMode;
-    if (!currentlyActive) {
-      if (!confirm('Biztosan bekapcsolod a TECHNIKAI KARBANTARTÁS módot?\n\nMinden más játékosnál AZONNAL eltűnik a játék, és csak a karbantartás üzenet látszik. Ha kész vagy, nyomj a zöld ✅ pipára!')) {
-        return;
-      }
-      this.lbAdminRules.maintenanceMode = true;
-      this.lbAdminRules.maintenanceUpdatedAt = Date.now();
-      this.updateMaintenanceOverlay(false);
-      await this.syncAdminRulesGlobally(false);
-      this.showToast('🛠️ Technikai karbantartás AKTIVÁLVA minden más játékosnál! Ha végeztél, kattints a zöld ✅ pipára!', 4500);
-    } else {
-      this.lbAdminRules.maintenanceMode = false;
-      this.lbAdminRules.maintenanceUpdatedAt = Date.now();
-      this.updateMaintenanceOverlay(false);
-      await this.syncAdminRulesGlobally(false);
-      this.showToast('✅ Karbantartás leállítva — minden játékos azonnal visszakerült a játékba!', 4000);
-    }
-  }
-
-  updateDevLockView() {
-    const unlocked = this.isDevUnlocked();
-    const gate = document.getElementById('dev-auth-gate');
-    const body = document.getElementById('dev-panel-body');
-    const lockBtn = document.getElementById('btn-dev-lock');
-    if (gate) gate.style.display = unlocked ? 'none' : 'flex';
-    if (body) body.style.display = unlocked ? 'flex' : 'none';
-    if (lockBtn) lockBtn.style.display = unlocked ? 'inline-flex' : 'none';
-    this.updateMaintenanceOverlay(false);
-    this.updateDevCloudControlsState();
-    if (unlocked) {
-      this.requestLivePeersSync();
-      this.renderDevLeaderboardPanel();
-    }
-  }
-
-  initDevPanel() {
-    const modal = document.getElementById('dev-leaderboard-modal');
-    const closeBtn = document.getElementById('btn-close-dev');
-    const closeFooter = document.getElementById('btn-close-dev-footer');
-    const lockBtn = document.getElementById('btn-dev-lock');
-
-    for (const id of ['btn-open-dev-pc', 'btn-open-dev-mobile']) {
-      const btn = document.getElementById(id);
-      if (btn) btn.addEventListener('click', () => this.openDevPanel());
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
-        e.preventDefault();
-        this.openDevPanel();
-      }
-    });
-
-    const closeModal = () => this.closeModal('dev-leaderboard-modal');
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (closeFooter) closeFooter.addEventListener('click', closeModal);
-
-    if (lockBtn) {
-      lockBtn.addEventListener('click', () => {
-        this._devSessionUnlocked = false;
-        try { sessionStorage.removeItem('idle_breakout_dev_unlocked'); } catch (e) {}
-        this.updateDevLockView();
-      });
-    }
-
-    const pinForm = document.getElementById('dev-pin-form');
-    if (pinForm) {
-      pinForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const pinIn = document.getElementById('dev-pin-input');
-        const pinErr = document.getElementById('dev-pin-error');
-        const entered = (pinIn ? pinIn.value : '').trim();
-        const valid = await this.verifyDevCode(entered);
-        if (valid) {
-          this._devSessionUnlocked = true;
-          try { sessionStorage.setItem('idle_breakout_dev_unlocked', '1'); } catch (err) {}
-          if (pinErr) { pinErr.textContent = ''; pinErr.style.display = 'none'; }
-          this.updateDevLockView();
-          if (window.soundEngine) window.soundEngine.playLevelUp();
-        } else {
-          if (pinErr) {
-            pinErr.textContent = 'Hibás fejlesztői kód!';
-            pinErr.style.display = 'block';
-          }
-        }
-      });
-    }
-
-    // Tab switching
-    this.switchDevTab = (tab) => {
-      this.activeDevTab = tab;
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-      const pPane = document.getElementById('dev-tab-players');
-      const rPane = document.getElementById('dev-tab-rules');
-      const mPane = document.getElementById('dev-tab-mail');
-      const pBtn = document.getElementById('btn-dev-tab-players');
-      const rBtn = document.getElementById('btn-dev-tab-rules');
-      const mBtn = document.getElementById('btn-dev-tab-mail');
-      if (pPane) pPane.style.display = (tab === 'players') ? 'flex' : 'none';
-      if (rPane) rPane.style.display = (tab === 'rules') ? 'flex' : 'none';
-      if (mPane) mPane.style.display = (tab === 'mail') ? 'flex' : 'none';
-      if (pBtn) pBtn.classList.toggle('active', tab === 'players');
-      if (rBtn) rBtn.classList.toggle('active', tab === 'rules');
-      if (mBtn) mBtn.classList.toggle('active', tab === 'mail');
-      this.renderDevLeaderboardPanel();
-    };
-    const tabP = document.getElementById('btn-dev-tab-players');
-    const tabR = document.getElementById('btn-dev-tab-rules');
-    const tabM = document.getElementById('btn-dev-tab-mail');
-    if (tabP) tabP.addEventListener('click', () => this.switchDevTab('players'));
-    if (tabR) tabR.addEventListener('click', () => this.switchDevTab('rules'));
-    if (tabM) tabM.addEventListener('click', () => this.switchDevTab('mail'));
-
-    const devMailForm = document.getElementById('dev-mail-form');
-    if (devMailForm) {
-      devMailForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        this.devSendAdminMail();
-      });
-    }
-
-    // Quick toolbar actions
-    const pruneBtn = document.getElementById('btn-dev-prune-cache');
-    const syncBtn = document.getElementById('btn-dev-sync-now');
-    const forceReloadBtn = document.getElementById('btn-dev-force-reload');
-    if (pruneBtn) pruneBtn.addEventListener('click', () => this.devPruneStaleEntries());
-    if (syncBtn) {
-      syncBtn.addEventListener('click', () => {
-        if (!this.hasLiveServerTransport()) {
-          this.showToast('💾 Helyi/Offline módban nincs aktív szerverkapcsolat a szinkronhoz.', 3200);
-          return;
-        }
-        this.requestLivePeersSync();
-        this.syncAdminRulesGlobally(true);
-      });
-    }
-    if (forceReloadBtn) {
-      forceReloadBtn.addEventListener('click', async () => {
-        if (!this.hasLiveServerTransport()) {
-          this.showToast('💾 Helyi/Offline módban a távoli újratöltés nem küldhető ki.', 3200);
-          return;
-        }
-        this.lbAdminRules.minClientVersion = APP_VERSION;
-        this.lbAdminRules.forceReloadToken = Date.now();
-        await this.syncAdminRulesGlobally(false);
-        this.showToast(`🔄 <strong>Frissítési parancs kiküldve (v${APP_VERSION})!</strong> Minden online játékos pár másodpercen belül automatikusan újratölt.`, 4500);
-      });
-    }
-    const seasonWipeBtn = document.getElementById('btn-dev-season-wipe');
-    if (seasonWipeBtn) {
-      seasonWipeBtn.addEventListener('click', () => this.devExecuteGlobalSeasonWipe());
-    }
-    const maintToggleBtn = document.getElementById('btn-dev-maintenance-toggle');
-    if (maintToggleBtn) {
-      maintToggleBtn.addEventListener('click', () => this.devToggleMaintenanceMode());
-    }
-    const maintIconTrigger = document.getElementById('maintenance-icon-trigger');
-    if (maintIconTrigger) {
-      let tapCount = 0;
-      let tapTimer = null;
-      maintIconTrigger.addEventListener('click', () => {
-        tapCount++;
-        clearTimeout(tapTimer);
-        if (tapCount >= 5) {
-          tapCount = 0;
-          this.openDevPanel();
-        } else {
-          tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
-        }
-      });
-    }
-
-    // Add manual custom player
-    const addForm = document.getElementById('dev-add-player-form');
-    if (addForm) {
-      addForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        this.devAddCustomPlayer();
-      });
-    }
-
-    // Edit drawer save/cancel
-    const saveEditBtn = document.getElementById('btn-dev-save-edit');
-    const cancelEditBtn = document.getElementById('btn-dev-cancel-edit');
-    if (saveEditBtn) saveEditBtn.addEventListener('click', () => this.devSaveEditEntry());
-    if (cancelEditBtn) {
-      cancelEditBtn.addEventListener('click', () => {
-        this.devEditTarget = null;
-        const box = document.getElementById('dev-edit-box');
-        if (box) box.style.display = 'none';
-      });
-    }
-
-    // Rule checkboxes
-    const bindRuleToggle = (elId, prop) => {
-      const cb = document.getElementById(elId);
-      if (cb) {
-        cb.addEventListener('change', () => {
-          this.lbAdminRules[prop] = !!cb.checked;
-          if (prop === 'whitelistOnly' && cb.checked && this.lbAdminRules.whitelistNames.length === 0) {
-            const myClean = (this.playerName || '').trim().toLowerCase();
-            if (myClean && myClean !== 'játékos') {
-              this.lbAdminRules.whitelistNames.push(myClean);
-            }
-          }
-          this.syncAdminRulesGlobally(true);
-        });
-      }
-    };
-    bindRuleToggle('dev-rule-hide-default', 'hideDefaultName');
-    bindRuleToggle('dev-rule-hide-guests', 'hideGuests');
-    bindRuleToggle('dev-rule-hide-offline', 'hideOffline');
-    bindRuleToggle('dev-rule-whitelist-only', 'whitelistOnly');
-    bindRuleToggle('dev-rule-filter-self', 'filterLocalSelf');
-
-    // Whitelist & Banlist manual additions
-    const addWlBtn = document.getElementById('btn-dev-add-whitelist');
-    const wlInput = document.getElementById('dev-whitelist-input');
-    const doAddWl = () => {
-      const val = (wlInput ? wlInput.value : '').trim().toLowerCase();
-      if (!val) return;
-      if (!this.lbAdminRules.whitelistNames.includes(val)) {
-        this.lbAdminRules.whitelistNames.push(val);
-      }
-      if (wlInput) wlInput.value = '';
-      this.syncAdminRulesGlobally(true);
-    };
-    if (addWlBtn) addWlBtn.addEventListener('click', doAddWl);
-    if (wlInput) wlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddWl(); } });
-
-    const addBanBtn = document.getElementById('btn-dev-add-ban');
-    const banInput = document.getElementById('dev-ban-input');
-    const doAddBan = () => {
-      const val = (banInput ? banInput.value : '').trim();
-      if (!val) return;
-      const lower = val.toLowerCase();
-      if (!this.lbAdminRules.bannedNames.includes(lower)) {
-        this.lbAdminRules.bannedNames.push(lower);
-      }
-      if (!this.lbAdminRules.bannedIds.includes(val)) {
-        this.lbAdminRules.bannedIds.push(val);
-      }
-      if (banInput) banInput.value = '';
-      this.syncAdminRulesGlobally(true);
-    };
-    if (addBanBtn) addBanBtn.addEventListener('click', doAddBan);
-    if (banInput) banInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddBan(); } });
-
-    // Reset all rules
-    const resetRulesBtn = document.getElementById('btn-dev-reset-rules');
-    if (resetRulesBtn) {
-      resetRulesBtn.addEventListener('click', () => {
-        if (!confirm('Biztosan törlöd az összes tiltást, engedélyezőlistát és parancsot?')) return;
-        this.lbAdminRules = this.getDefaultAdminRules();
-        this.syncAdminRulesGlobally(true);
-      });
-    }
-  }
-
-  devAddCustomPlayer() {
-    const nameIn = document.getElementById('dev-add-name');
-    const rebIn = document.getElementById('dev-add-reb');
-    const lvlIn = document.getElementById('dev-add-lvl');
-    const rawName = (nameIn ? nameIn.value : '').trim();
-    if (!rawName) {
-      this.showToast('⚠️ Adj meg egy játékosnevet!', 2200);
-      return;
-    }
-    if (rawName.length > 12) {
-      this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
-      return;
-    }
-    const name = rawName.slice(0, 12);
-    const rebirths = Math.max(0, Math.min(999999, Math.floor(parseInt(rebIn ? rebIn.value : '0', 10) || 0)));
-    const level = Math.max(1, Math.min(999999, Math.floor(parseInt(lvlIn ? lvlIn.value : '1', 10) || 1)));
-    this.lbAdminRules.customPlayers.push({
-      id: 'custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-      name,
-      rebirths,
-      level,
-      bricks: level * 100,
-      isOnline: true
-    });
-    if (nameIn) nameIn.value = '';
-    this.syncAdminRulesGlobally(true);
-  }
-
-  devOpenEditDrawer(entry) {
-    this.devEditTarget = entry;
-    this.devEditInitial = {
-      name: entry.name || 'Játékos',
-      rebirths: Number(entry.rebirths) || 0,
-      level: Number(entry.level) || 1
-    };
-    const box = document.getElementById('dev-edit-box');
-    const lbl = document.getElementById('dev-edit-target-label');
-    const nIn = document.getElementById('dev-edit-name');
-    const rIn = document.getElementById('dev-edit-reb');
-    const lIn = document.getElementById('dev-edit-lvl');
-    const bbIn = document.getElementById('dev-edit-add-bb');
-    const btIn = document.getElementById('dev-edit-add-bt');
-    const moneyIn = document.getElementById('dev-edit-add-money');
-    const currRow = document.getElementById('dev-edit-currency-row');
-
-    if (lbl) lbl.textContent = `${entry.name} (${entry.isPlayer ? 'TE' : (entry.isCustom ? 'Kézi' : 'Távoli')})`;
-    if (nIn) nIn.value = entry.name || 'Játékos';
-    if (rIn) rIn.value = entry.rebirths ?? 0;
-    if (lIn) lIn.value = entry.level ?? 1;
-    if (bbIn) bbIn.value = '0';
-    if (btIn) btIn.value = '0';
-    if (moneyIn) moneyIn.value = '0';
-    if (currRow) currRow.style.display = entry.isCustom ? 'none' : 'flex';
-    if (box) box.style.display = 'flex';
-  }
-
-  async devSaveEditEntry() {
-    const entry = this.devEditTarget;
-    if (!entry) return;
-    const nIn = document.getElementById('dev-edit-name');
-    const rIn = document.getElementById('dev-edit-reb');
-    const lIn = document.getElementById('dev-edit-lvl');
-    const bbIn = document.getElementById('dev-edit-add-bb');
-    const btIn = document.getElementById('dev-edit-add-bt');
-    const moneyIn = document.getElementById('dev-edit-add-money');
-
-    const init = this.devEditInitial || {
-      name: entry.name || 'Játékos',
-      rebirths: Number(entry.rebirths) || 0,
-      level: Number(entry.level) || 1
-    };
-
-    const rawName = (nIn ? nIn.value : entry.name).trim();
-    if (rawName.length > 12) {
-      this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
-      return;
-    }
-    const newName = rawName.slice(0, 12) || String(init.name || entry.name || 'Játékos').slice(0, 12);
-    const parsedReb = rIn ? parseInt(rIn.value, 10) : NaN;
-    const parsedLvl = lIn ? parseInt(lIn.value, 10) : NaN;
-    const newReb = Number.isNaN(parsedReb) ? init.rebirths : Math.max(0, Math.min(999999, parsedReb));
-    const newLvl = Number.isNaN(parsedLvl) ? init.level : Math.max(1, Math.min(999999, parsedLvl));
-    const addBB = Math.trunc(Number(bbIn ? bbIn.value : 0) || 0);
-    const addBT = Math.trunc(Number(btIn ? btIn.value : 0) || 0);
-    const addMoney = Math.trunc(Number(moneyIn ? moneyIn.value : 0) || 0);
-
-    const nameChanged = newName !== init.name;
-    const rebChanged = newReb !== init.rebirths;
-    const lvlChanged = newLvl !== init.level;
-    const hasCurrencyGift = addBB !== 0 || addBT !== 0 || addMoney !== 0;
-
-    // Régi statikus felülírások törlése, hogy a játékos ne ragadjon be fix számra:
-    if (this.lbAdminRules && this.lbAdminRules.overrides) {
-      for (const k of [
-        entry.uid,
-        entry.id,
-        entry.docId,
-        ...(entry.rawKeys || []),
-        entry._origName ? `name:${entry._origName.trim().toLowerCase()}` : null,
-        `name:${newName.trim().toLowerCase()}`
-      ].filter(Boolean)) {
-        delete this.lbAdminRules.overrides[k];
-      }
-    }
-
-    if (entry.isPlayer) {
-      if (rebChanged || lvlChanged || nameChanged || hasCurrencyGift) {
-        this.lastAdminEditAt = Date.now();
-      }
-      if (rebChanged) {
-        this.rebirthCount = newReb;
-        this.rebirthMultiplier = this.getRebirthMultiplier();
-      }
-      if (lvlChanged) {
-        const levelDiffers = newLvl !== this.level;
-        this.level = newLvl;
-        if (levelDiffers) this.generateLevel(this.level);
-      }
-      if (nameChanged) {
-        this.setPlayerNameDirect(newName);
-      }
-      if (addBB !== 0) this.bb = Math.max(0, this.bb + addBB);
-      if (addBT !== 0) this.bossTokens = Math.max(0, this.bossTokens + addBT);
-      if (addMoney !== 0) this.money = Math.max(0, this.money + addMoney);
-      this.updateHUD();
-      this.refreshOpenModals();
-      this.save();
-      this.broadcastMyStatus();
-      if (this.cloud) {
-        await this.cloud.syncLeaderboardToCloud(true);
-        if (this.cloud.currentUser) {
-          await this.cloud.saveToCloud(true);
-        }
-      }
-      if (hasCurrencyGift) {
-        if (window.soundEngine) window.soundEngine.playCoin();
-        const giftParts = [];
-        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} ⭐ BB`);
-        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} 👑 BT`);
-        if (addMoney !== 0) giftParts.push(`${addMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(addMoney))}`);
-        this.showToast(`🎁 Saját jóváírás: ${giftParts.join(' • ')}!`, 3500);
-      }
-    } else if (entry.isCustom) {
-      const cp = this.lbAdminRules.customPlayers.find(c => c.id === entry.id);
-      if (cp) {
-        cp.name = newName;
-        cp.rebirths = newReb;
-        cp.level = newLvl;
-      }
-    } else if (nameChanged || rebChanged || lvlChanged || hasCurrencyGift) {
-      const now = Date.now();
-      const matchIds = this.getEntryMatchIds(entry);
-      const origLower = (entry._origName || entry.name || '').trim().toLowerCase();
-
-      if (nameChanged || rebChanged || lvlChanged) {
-        if (!this.lbAdminRules.playerCommands || typeof this.lbAdminRules.playerCommands !== 'object') {
-          this.lbAdminRules.playerCommands = {};
-        }
-        const cmdId = 'cmd_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-        this.lbAdminRules.playerCommands[cmdId] = {
-          cmdId,
-          targetIds: matchIds,
-          targetNameLower: origLower,
-          name: nameChanged ? newName : '',
-          rebirths: rebChanged ? newReb : null,
-          level: lvlChanged ? newLvl : null,
-          issuedAt: now
-        };
-
-        const cmdKeys = Object.keys(this.lbAdminRules.playerCommands);
-        if (cmdKeys.length > 80) {
-          cmdKeys
-            .sort((a, b) => (this.lbAdminRules.playerCommands[a].issuedAt || 0) - (this.lbAdminRules.playerCommands[b].issuedAt || 0))
-            .slice(0, cmdKeys.length - 80)
-            .forEach(k => delete this.lbAdminRules.playerCommands[k]);
-        }
-
-        if (this.remotePlayers) {
-          for (const pid of Object.keys(this.remotePlayers)) {
-            const rp = this.remotePlayers[pid];
-            if (rp && (matchIds.includes(pid) || matchIds.includes(rp.id) || (rp.uid && matchIds.includes(rp.uid)))) {
-              if (nameChanged) rp.name = newName;
-              if (rebChanged) rp.rebirths = newReb;
-              if (lvlChanged) rp.level = newLvl;
-              rp.adminUpdatedAt = now;
-            }
-          }
-          try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-        }
-
-        if (this.cloud && (entry.docId || entry.uid)) {
-          const docPatch = { adminUpdatedAt: now };
-          if (nameChanged) docPatch.name = newName;
-          if (rebChanged) docPatch.rebirths = newReb;
-          if (lvlChanged) docPatch.level = newLvl;
-          await this.cloud.adminUpdateLeaderboardDoc(entry.docId || entry.uid, docPatch);
-        }
-      }
-
-      if (hasCurrencyGift) {
-        if (!this.lbAdminRules.currencyGifts || typeof this.lbAdminRules.currencyGifts !== 'object') {
-          this.lbAdminRules.currencyGifts = {};
-        }
-        const giftId = 'gift_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-        this.lbAdminRules.currencyGifts[giftId] = {
-          cmdId: giftId,
-          targetIds: matchIds,
-          targetNameLower: origLower,
-          addBB,
-          addBT,
-          addMoney,
-          issuedAt: now
-        };
-
-        const giftKeys = Object.keys(this.lbAdminRules.currencyGifts);
-        if (giftKeys.length > 80) {
-          giftKeys
-            .sort((a, b) => (this.lbAdminRules.currencyGifts[a].issuedAt || 0) - (this.lbAdminRules.currencyGifts[b].issuedAt || 0))
-            .slice(0, giftKeys.length - 80)
-            .forEach(k => delete this.lbAdminRules.currencyGifts[k]);
-        }
-
-        const giftParts = [];
-        if (addBB !== 0) giftParts.push(`${addBB > 0 ? '+' : ''}${this.formatNumber(addBB)} ⭐ BB`);
-        if (addBT !== 0) giftParts.push(`${addBT > 0 ? '+' : ''}${this.formatNumber(addBT)} 👑 BT`);
-        if (addMoney !== 0) giftParts.push(`${addMoney > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(addMoney))}`);
-        this.showToast(`🎁 Kiküldve ${this.escapeHtml(entry.name)} számára: ${giftParts.join(' • ')}!`, 3800);
-      }
-    }
-
-    this.devEditTarget = null;
-    this.devEditInitial = null;
-    const box = document.getElementById('dev-edit-box');
-    if (box) box.style.display = 'none';
-    await this.syncAdminRulesGlobally(!hasCurrencyGift);
-  }
-
-  parseDevNumericInput(rawStr, allowRelative = true) {
-    let s = String(rawStr ?? '').trim().toLowerCase().replace(/[\s$~]/g, '');
-    if (!s) return null;
-    let sign = null;
-    if (allowRelative && (s[0] === '+' || s[0] === '-')) {
-      sign = s[0];
-      s = s.slice(1).trim();
-    }
-    if (!s) return null;
-
-    let mult = 1;
-    const lastCh = s[s.length - 1];
-    if (lastCh === 'k') { mult = 1e3; s = s.slice(0, -1); }
-    else if (lastCh === 'm') { mult = 1e6; s = s.slice(0, -1); }
-    else if (lastCh === 'b') { mult = 1e9; s = s.slice(0, -1); }
-    else if (lastCh === 't') { mult = 1e12; s = s.slice(0, -1); }
-
-    s = s.replace(/,/g, '.');
-    if (!/^\d+(\.\d+)?$/.test(s)) return null;
-    const num = Number(s) * mult;
-    if (!Number.isFinite(num)) return null;
-
-    if (sign === '+') return { mode: 'delta', value: Math.trunc(num) };
-    if (sign === '-') return { mode: 'delta', value: -Math.trunc(num) };
-    return { mode: 'set', value: Math.max(0, Math.floor(num)) };
-  }
-
-  devStartInlineEdit(targetEl, entry, field) {
-    if (!targetEl || !entry || !field) return;
-    if (targetEl.querySelector('.dev-inline-input')) {
-      const existingInput = targetEl.querySelector('.dev-inline-input');
-      if (existingInput) existingInput.focus();
-      return;
-    }
-    if (typeof this._cancelActiveInlineEdit === 'function') {
-      try { this._cancelActiveInlineEdit(); } catch (e) {}
-    }
-
-    const isName = (field === 'name');
-    const hostEl = isName ? targetEl : targetEl.querySelector('.dev-stat-val');
-    if (!hostEl) return;
-
-    const origHtml = hostEl.innerHTML;
-    const origStyle = hostEl.getAttribute('style') || '';
-
-    let initVal = '';
-    let placeholder = '';
-    let maxLenAttr = '';
-    if (field === 'name') {
-      initVal = entry.name || 'Játékos';
-      placeholder = 'Név (max 12)';
-      maxLenAttr = 'maxlength="12"';
-    } else if (field === 'bb') {
-      initVal = (entry.bb !== null && entry.bb !== undefined) ? String(Math.max(0, Math.floor(Number(entry.bb) || 0))) : '';
-      placeholder = 'pl. 50 / -10 / +10';
-    } else if (field === 'bt') {
-      initVal = (entry.bt !== null && entry.bt !== undefined) ? String(Math.max(0, Math.floor(Number(entry.bt) || 0))) : '';
-      placeholder = 'pl. 25 / -5 / +5';
-    } else if (field === 'money') {
-      initVal = (entry.money !== null && entry.money !== undefined) ? String(Math.max(0, Math.floor(Number(entry.money) || 0))) : '';
-      placeholder = 'pl. 500k / -100k';
-    } else if (field === 'rebirths') {
-      initVal = String(Math.max(0, Math.floor(Number(entry.rebirths) || 0)));
-      placeholder = 'pontos szám (pl. 4)';
-    } else if (field === 'level') {
-      initVal = String(Math.max(1, Math.floor(Number(entry.level) || 1)));
-      placeholder = 'pontos szám (pl. 50)';
-    }
-
-    let finished = false;
-    const restoreOnly = () => {
-      if (!isName) targetEl.classList.remove('is-editing');
-      hostEl.innerHTML = origHtml;
-      if (origStyle) hostEl.setAttribute('style', origStyle);
-      else hostEl.removeAttribute('style');
-    };
-
-    this._devInlineEditActive = true;
-    this._cancelActiveInlineEdit = () => {
-      if (finished) return;
-      finished = true;
-      restoreOnly();
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-    };
-
-    if (!isName) targetEl.classList.add('is-editing');
-    hostEl.removeAttribute('style');
-    hostEl.innerHTML = `
-      <span class="dev-inline-edit-wrap ${isName ? 'is-name-edit' : ''}">
-        <input type="text" class="dev-inline-input" ${maxLenAttr} placeholder="${this.escapeHtml(placeholder)}" />
-        <button type="button" class="dev-inline-btn ok" title="Mentés (Enter)">✓</button>
-        <button type="button" class="dev-inline-btn cancel" title="Mégse (Esc)">✕</button>
-      </span>
-    `;
-
-    const wrap = hostEl.querySelector('.dev-inline-edit-wrap');
-    const inp = hostEl.querySelector('.dev-inline-input');
-    const okBtn = hostEl.querySelector('.dev-inline-btn.ok');
-    const cancelBtn = hostEl.querySelector('.dev-inline-btn.cancel');
-    if (!inp) {
-      restoreOnly();
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-      return;
-    }
-    inp.value = initVal;
-
-    const commit = () => {
-      if (finished) return;
-      finished = true;
-      const val = inp.value;
-      restoreOnly();
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-      this.devCommitInlineField(entry, field, val);
-    };
-
-    const cancel = () => {
-      if (finished) return;
-      finished = true;
-      restoreOnly();
-      this._devInlineEditActive = false;
-      this._cancelActiveInlineEdit = null;
-    };
-
-    if (wrap) wrap.addEventListener('click', (e) => e.stopPropagation());
-    if (okBtn) {
-      okBtn.addEventListener('mousedown', (e) => e.preventDefault());
-      okBtn.addEventListener('click', (e) => { e.stopPropagation(); commit(); });
-    }
-    if (cancelBtn) {
-      cancelBtn.addEventListener('mousedown', (e) => e.preventDefault());
-      cancelBtn.addEventListener('click', (e) => { e.stopPropagation(); cancel(); });
-    }
-    inp.addEventListener('keydown', (e) => {
-      e.stopPropagation();
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commit();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        cancel();
-      }
-    });
-    inp.addEventListener('blur', () => {
-      setTimeout(() => {
-        if (!finished && document.activeElement !== okBtn && document.activeElement !== cancelBtn) {
-          cancel();
-        }
-      }, 150);
-    });
-
-    inp.focus();
-    inp.select();
-  }
-
-  async devCommitInlineField(entry, field, rawValue) {
-    this._devInlineEditActive = false;
-    this._cancelActiveInlineEdit = null;
-    if (!entry || !field) {
-      this.renderDevLeaderboardPanel();
-      return;
-    }
-
-    const curName = String(entry.name || 'Játékos').slice(0, 12);
-    const curReb = Math.max(0, Math.floor(Number(entry.rebirths) || 0));
-    const curLvl = Math.max(1, Math.floor(Number(entry.level) || 1));
-
-    let newName = curName;
-    let newReb = curReb;
-    let newLvl = curLvl;
-    let parsedNum = null;
-
-    if (field === 'name') {
-      const trimmed = String(rawValue ?? '').trim();
-      if (!trimmed) {
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-      if (trimmed.length > 12) {
-        this.showToast('⚠️ A név legfeljebb 12 karakter lehet!', 2400);
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-      newName = trimmed;
-      if (newName === curName) {
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-    } else if (field === 'rebirths') {
-      parsedNum = this.parseDevNumericInput(rawValue, true);
-      if (!parsedNum) {
-        this.showToast('⚠️ Érvénytelen szám! (pl. 10 vagy +2)', 2400);
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-      newReb = parsedNum.mode === 'delta'
-        ? Math.max(0, Math.min(999999, curReb + parsedNum.value))
-        : Math.max(0, Math.min(999999, parsedNum.value));
-      if (newReb === curReb) {
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-    } else if (field === 'level') {
-      parsedNum = this.parseDevNumericInput(rawValue, true);
-      if (!parsedNum) {
-        this.showToast('⚠️ Érvénytelen szám! (pl. 100 vagy +10)', 2400);
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-      newLvl = parsedNum.mode === 'delta'
-        ? Math.max(1, Math.min(999999, curLvl + parsedNum.value))
-        : Math.max(1, Math.min(999999, parsedNum.value));
-      if (newLvl === curLvl) {
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-    } else if (field === 'bb' || field === 'bt' || field === 'money') {
-      parsedNum = this.parseDevNumericInput(rawValue, true);
-      if (!parsedNum) {
-        this.showToast('⚠️ Érvénytelen összeg! (pl. 50, +10, 500k)', 2600);
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-      if (parsedNum.mode === 'delta' && parsedNum.value === 0) {
-        this.renderDevLeaderboardPanel();
-        return;
-      }
-    } else {
-      this.renderDevLeaderboardPanel();
-      return;
-    }
-
-    // Régi statikus felülírások törlése, hogy ne akadályozzák az új értéket:
-    if (this.lbAdminRules && this.lbAdminRules.overrides) {
-      for (const k of [
-        entry.uid,
-        entry.id,
-        entry.docId,
-        ...(entry.rawKeys || []),
-        entry._origName ? `name:${entry._origName.trim().toLowerCase()}` : null,
-        `name:${newName.trim().toLowerCase()}`
-      ].filter(Boolean)) {
-        delete this.lbAdminRules.overrides[k];
-      }
-    }
-
-    if (entry.isPlayer) {
-      let toastMsg = '';
-      if (field === 'name') {
-        this.setPlayerNameDirect(newName);
-        toastMsg = `✏️ Saját név módosítva: <strong>${this.escapeHtml(newName)}</strong>`;
-      } else if (field === 'rebirths') {
-        this.rebirthCount = newReb;
-        this.rebirthMultiplier = this.getRebirthMultiplier();
-        toastMsg = `🔄 Saját Rebirth: <strong>${newReb}</strong>`;
-      } else if (field === 'level') {
-        const differs = newLvl !== this.level;
-        this.level = newLvl;
-        if (differs) this.generateLevel(this.level);
-        toastMsg = `🚩 Saját Szint: <strong>${newLvl}</strong>`;
-      } else if (field === 'bb') {
-        this.bb = parsedNum.mode === 'delta' ? Math.max(0, this.bb + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `⭐ Saját BB = <strong>${this.bb.toLocaleString('hu-HU')}</strong>`;
-      } else if (field === 'bt') {
-        this.bossTokens = parsedNum.mode === 'delta' ? Math.max(0, this.bossTokens + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `👑 Saját BT = <strong>${this.bossTokens.toLocaleString('hu-HU')}</strong>`;
-      } else if (field === 'money') {
-        this.money = parsedNum.mode === 'delta' ? Math.max(0, this.money + parsedNum.value) : Math.max(0, parsedNum.value);
-        toastMsg = `💵 Saját Pénz = <strong>$${this.formatNumber(this.money)}</strong>`;
-      }
-
-      this.lastAdminEditAt = Date.now();
-      this.updateHUD();
-      this.refreshOpenModals();
-      this.save();
-      this.broadcastMyStatus();
-      if (this.cloud) {
-        await this.cloud.syncLeaderboardToCloud(true);
-        if (this.cloud.currentUser) {
-          await this.cloud.saveToCloud(true);
-        }
-      }
-      if (window.soundEngine) window.soundEngine.playCoin();
-      if (toastMsg) this.showToast(toastMsg, 3200);
-      this.renderDevLeaderboardPanel(true);
-      return;
-    }
-
-    if (entry.isCustom) {
-      const cp = this.lbAdminRules.customPlayers.find(c => c.id === entry.id);
-      if (cp) {
-        cp.name = newName;
-        cp.rebirths = newReb;
-        cp.level = newLvl;
-      }
-      await this.syncAdminRulesGlobally(true);
-      return;
-    }
-
-    // Távoli játékos szerkesztése
-    const now = Date.now();
-    const matchIds = this.getEntryMatchIds(entry);
-    const origLower = (entry._origName || entry.name || '').trim().toLowerCase();
-
-    if (field === 'name' || field === 'rebirths' || field === 'level') {
-      if (!this.lbAdminRules.playerCommands || typeof this.lbAdminRules.playerCommands !== 'object') {
-        this.lbAdminRules.playerCommands = {};
-      }
-      const cmdId = 'cmd_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-      this.lbAdminRules.playerCommands[cmdId] = {
-        cmdId,
-        targetIds: matchIds,
-        targetNameLower: origLower,
-        name: field === 'name' ? newName : '',
-        rebirths: field === 'rebirths' ? newReb : null,
-        level: field === 'level' ? newLvl : null,
-        issuedAt: now
-      };
-
-      const cmdKeys = Object.keys(this.lbAdminRules.playerCommands);
-      if (cmdKeys.length > 80) {
-        cmdKeys
-          .sort((a, b) => (this.lbAdminRules.playerCommands[a].issuedAt || 0) - (this.lbAdminRules.playerCommands[b].issuedAt || 0))
-          .slice(0, cmdKeys.length - 80)
-          .forEach(k => delete this.lbAdminRules.playerCommands[k]);
-      }
-
-      const editedVal = field === 'name' ? newName : (field === 'rebirths' ? newReb : newLvl);
-      if (this.remotePlayers) {
-        for (const pid of Object.keys(this.remotePlayers)) {
-          const rp = this.remotePlayers[pid];
-          if (rp && (matchIds.includes(pid) || matchIds.includes(rp.id) || (rp.uid && matchIds.includes(rp.uid)))) {
-            rp[field] = editedVal;
-            rp.adminUpdatedAt = now;
-          }
-        }
-        try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-      }
-
-      if (this.cloud && (entry.docId || entry.uid)) {
-        await this.cloud.adminUpdateLeaderboardDoc(entry.docId || entry.uid, {
-          [field]: editedVal,
-          adminUpdatedAt: now
-        });
-      }
-
-      this.showToast(`✅ ${this.escapeHtml(entry.name)} frissítve!`, 2800);
-      await this.syncAdminRulesGlobally(false);
-      this.renderDevLeaderboardPanel(true);
-      return;
-    }
-
-    // BB / BT / Pénz közvetlen beállítása vagy módosítása (külön currencyGifts ágban — nem nulláz semmilyen statot!)
-    if (!this.lbAdminRules.currencyGifts || typeof this.lbAdminRules.currencyGifts !== 'object') {
-      this.lbAdminRules.currencyGifts = {};
-    }
-    const giftId = 'gift_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-    const giftPayload = {
-      cmdId: giftId,
-      targetIds: matchIds,
-      targetNameLower: origLower,
-      addBB: 0,
-      addBT: 0,
-      addMoney: 0,
-      setBB: null,
-      setBT: null,
-      setMoney: null,
-      issuedAt: now
-    };
-
-    let resolvedVal = null;
-    let toastMsg = '';
-    if (field === 'bb') {
-      if (parsedNum.mode === 'set') {
-        giftPayload.setBB = parsedNum.value;
-        resolvedVal = parsedNum.value;
-        toastMsg = `⭐ ${this.escapeHtml(entry.name)} BB beállítva: ${resolvedVal.toLocaleString('hu-HU')}!`;
-      } else {
-        giftPayload.addBB = parsedNum.value;
-        if (entry.bb !== null && entry.bb !== undefined) {
-          resolvedVal = Math.max(0, Math.floor(Number(entry.bb) || 0) + parsedNum.value);
-        }
-        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} ⭐ BB!`;
-      }
-    } else if (field === 'bt') {
-      if (parsedNum.mode === 'set') {
-        giftPayload.setBT = parsedNum.value;
-        resolvedVal = parsedNum.value;
-        toastMsg = `👑 ${this.escapeHtml(entry.name)} BT beállítva: ${resolvedVal.toLocaleString('hu-HU')}!`;
-      } else {
-        giftPayload.addBT = parsedNum.value;
-        if (entry.bt !== null && entry.bt !== undefined) {
-          resolvedVal = Math.max(0, Math.floor(Number(entry.bt) || 0) + parsedNum.value);
-        }
-        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : ''}${parsedNum.value.toLocaleString('hu-HU')} 👑 BT!`;
-      }
-    } else if (field === 'money') {
-      if (parsedNum.mode === 'set') {
-        giftPayload.setMoney = parsedNum.value;
-        resolvedVal = parsedNum.value;
-        toastMsg = `💵 ${this.escapeHtml(entry.name)} pénze beállítva: $${this.formatNumber(resolvedVal)}!`;
-      } else {
-        giftPayload.addMoney = parsedNum.value;
-        if (entry.money !== null && entry.money !== undefined) {
-          resolvedVal = Math.max(0, Math.floor(Number(entry.money) || 0) + parsedNum.value);
-        }
-        toastMsg = `🎁 ${this.escapeHtml(entry.name)}: ${parsedNum.value > 0 ? '+' : '-'}$${this.formatNumber(Math.abs(parsedNum.value))}!`;
-      }
-    }
-
-    this.lbAdminRules.currencyGifts[giftId] = giftPayload;
-    const giftKeys = Object.keys(this.lbAdminRules.currencyGifts);
-    if (giftKeys.length > 80) {
-      giftKeys
-        .sort((a, b) => (this.lbAdminRules.currencyGifts[a].issuedAt || 0) - (this.lbAdminRules.currencyGifts[b].issuedAt || 0))
-        .slice(0, giftKeys.length - 80)
-        .forEach(k => delete this.lbAdminRules.currencyGifts[k]);
-    }
-
-    if (resolvedVal !== null && this.remotePlayers) {
-      for (const pid of Object.keys(this.remotePlayers)) {
-        const rp = this.remotePlayers[pid];
-        if (rp && (matchIds.includes(pid) || matchIds.includes(rp.id) || (rp.uid && matchIds.includes(rp.uid)))) {
-          rp[field] = resolvedVal;
-          rp.adminUpdatedAt = now;
-        }
-      }
-      try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-    }
-
-    if (resolvedVal !== null && this.cloud && (entry.docId || entry.uid)) {
-      await this.cloud.adminUpdateLeaderboardDoc(entry.docId || entry.uid, {
-        [field]: resolvedVal,
-        adminUpdatedAt: now
-      });
-    }
-
-    if (toastMsg) this.showToast(toastMsg, 3500);
-    await this.syncAdminRulesGlobally(false);
-    this.renderDevLeaderboardPanel(true);
-  }
-
-  async devBanOrUnbanEntry(entry) {
-    const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott név';
-    const matchIds = this.getEntryMatchIds(entry);
-    const cleanLower = (entry._origName || entry.name || '').trim().toLowerCase();
-
-    if (isBanned) {
-      this.lbAdminRules.bannedIds = this.lbAdminRules.bannedIds.filter(id => !matchIds.includes(id));
-      this.lbAdminRules.bannedNames = this.lbAdminRules.bannedNames.filter(n => n !== cleanLower);
-    } else {
-      for (const id of matchIds) {
-        if (!this.lbAdminRules.bannedIds.includes(id)) this.lbAdminRules.bannedIds.push(id);
-      }
-      if (cleanLower && cleanLower !== 'játékos' && !this.lbAdminRules.bannedNames.includes(cleanLower)) {
-        this.lbAdminRules.bannedNames.push(cleanLower);
-      }
-      if (!entry.isPlayer && !entry.isCustom) {
-        for (const k of matchIds) {
-          this.clearRetainedMqttPlayer(k);
-        }
-      }
-    }
-    await this.syncAdminRulesGlobally(true);
-  }
-
-  async devToggleWhitelistEntry(entry) {
-    const cleanLower = (entry._origName || entry.name || '').trim().toLowerCase();
-    const targetKey = (cleanLower && cleanLower !== 'játékos') ? cleanLower : String(entry.uid || entry.id || '').toLowerCase();
-    if (!targetKey) return;
-    const idx = this.lbAdminRules.whitelistNames.indexOf(targetKey);
-    if (idx >= 0) {
-      this.lbAdminRules.whitelistNames.splice(idx, 1);
-    } else {
-      this.lbAdminRules.whitelistNames.push(targetKey);
-    }
-    await this.syncAdminRulesGlobally(true);
-  }
-
-  async devDeleteEntry(entry) {
-    if (entry.isPlayer) {
-      this.showToast('ℹ️ A saját (TE) sorodat Tiltással vagy „Saját sorom szűrése” kapcsolóval tudod elrejteni.', 3200);
-      return;
-    }
-    if (entry.isCustom) {
-      this.lbAdminRules.customPlayers = this.lbAdminRules.customPlayers.filter(c => c.id !== entry.id);
-      await this.syncAdminRulesGlobally(true);
-      return;
-    }
-
-    const keys = this.getEntryMatchIds(entry);
-    for (const k of keys) {
-      this.clearRetainedMqttPlayer(k);
-      if (this.remotePlayers && this.remotePlayers[k]) {
-        delete this.remotePlayers[k];
-      }
-    }
-    if (this.remotePlayers) {
-      for (const pid of Object.keys(this.remotePlayers)) {
-        const rp = this.remotePlayers[pid];
-        if (rp && (keys.includes(pid) || keys.includes(rp.id) || (rp.uid && keys.includes(rp.uid)))) {
-          delete this.remotePlayers[pid];
-        }
-      }
-      try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-    }
-
-    let cloudNote = '';
-    if (this.cloud && this.cloud.db) {
-      const res = await this.cloud.adminDeleteLeaderboardDocs([entry.docId, entry.uid, entry.id].filter(Boolean));
-      if (res.deleted > 0) cloudNote = ' (+ Firestore törölve)';
-      else if (res.permissionDenied) {
-        // Ha a Firestore szabály tiltja más dokumentumának törlését, automatikusan ID-tiltással biztosítjuk, hogy ne jöjjön vissza!
-        for (const k of keys) {
-          if (!this.lbAdminRules.bannedIds.includes(k)) this.lbAdminRules.bannedIds.push(k);
-        }
-        cloudNote = ' (Firestore jogosultság hiányában globális elrejtés aktiválva!)';
-        await this.syncAdminRulesGlobally(false);
-      }
-    }
-
-    this.renderLeaderboard();
-    this.renderDevLeaderboardPanel();
-    this.showToast(`🗑️ „${this.escapeHtml(entry.name)}” eltávolítva${cloudNote}`, 3200);
-  }
-
-  async devPruneStaleEntries() {
-    const now = Date.now();
-    let pruned = 0;
-    const toDeleteFirestore = [];
-    const guestExpiryMs = this.GUEST_RETENTION_MS || (3 * 24 * 60 * 60 * 1000);
-    for (const k of Object.keys(this.remotePlayers)) {
-      const rp = this.remotePlayers[k];
-      if (!rp) {
-        delete this.remotePlayers[k];
-        pruned++;
-        continue;
-      }
-      const isUnnamed = (rp.name || '').trim().toLowerCase() === 'játékos';
-      const isExpiredGuest = this.isGuestRecordExpired(rp, now);
-      const isStaleUnnamedGhost = isUnnamed && !rp.uid && !rp.fromFirestore && (now - (rp.ts || 0) > 25000);
-      if (isExpiredGuest || isStaleUnnamedGhost) {
-        this.clearRetainedMqttPlayer(k);
-        if (rp.clientId) this.clearRetainedMqttPlayer(rp.clientId);
-        toDeleteFirestore.push(rp.docId || k);
-        delete this.remotePlayers[k];
-        pruned++;
-      }
-    }
-    try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-    if (this.cloud && toDeleteFirestore.length > 0) {
-      await this.cloud.adminDeleteLeaderboardDocs(toDeleteFirestore);
-    }
-    this.renderLeaderboard();
-    this.renderDevLeaderboardPanel();
-    this.showToast(`🧹 ${pruned} lejárt / névtelen cache bejegyzés megtisztítva!`, 3000);
-  }
-
-  // --- Admin Mail System (Játékos Postafiók + Fejlesztői Levélküldő) ---
   initMailSystem() {
     const openBtn = document.getElementById('btn-open-mail');
     const modal = document.getElementById('mail-modal');
@@ -11528,154 +9207,6 @@ class IdleBreakoutGame {
     try {
       localStorage.setItem('idle_breakout_read_mail_ids', JSON.stringify((this.readMailIds || []).slice(-120)));
     } catch (e) {}
-  }
-
-  getPlayerInboxMails() {
-    const rawMails = (this.lbAdminRules && Array.isArray(this.lbAdminRules.adminMails))
-      ? [...this.lbAdminRules.adminMails]
-      : [];
-    if (!rawMails.some(m => m && m.id === SEASON_RESET_MAIL.id)) {
-      rawMails.push({ ...SEASON_RESET_MAIL });
-    }
-    const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
-    const myIds = [myUid, this.myPlayerId].filter(Boolean).map(String);
-    const myNameLower = (this.playerName || '').trim().toLowerCase();
-
-    return rawMails.filter(m => {
-      if (!m) return false;
-      if (m.targetMode !== 'player') return true;
-      const idMatch = Array.isArray(m.targetIds) && m.targetIds.some(id => myIds.includes(String(id)));
-      const nameMatch = !!m.targetNameLower && m.targetNameLower !== 'játékos' && myNameLower === m.targetNameLower;
-      return idMatch || nameMatch;
-    }).sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0));
-  }
-
-  async devExecuteGlobalSeasonWipe() {
-    if (!confirm('Biztosan nullázod MINDENKI statját (Szint 1, Rebirth 0, +5 BT és +1 BB kárpótlás), és kiküldöd a globális Szezon 2 levelet? (A skinek megmaradnak!)')) {
-      return;
-    }
-    const now = Date.now();
-    const resetToken = `${SEASON_RESET_ID}_${now}`;
-
-    this.lbAdminRules.seasonResetAt = now;
-    this.lbAdminRules.seasonResetToken = resetToken;
-    this.lbAdminRules.overrides = {};
-    if (Array.isArray(this.lbAdminRules.customPlayers)) {
-      for (const cp of this.lbAdminRules.customPlayers) {
-        if (!cp) continue;
-        cp.rebirths = 0;
-        cp.level = 1;
-        cp.bricks = 0;
-      }
-    }
-    if (!this.lbAdminRules.adminMails || !Array.isArray(this.lbAdminRules.adminMails)) {
-      this.lbAdminRules.adminMails = [];
-    }
-    if (!this.lbAdminRules.adminMails.some(m => m && m.id === SEASON_RESET_MAIL.id)) {
-      this.lbAdminRules.adminMails.push({ ...SEASON_RESET_MAIL, sentAt: now });
-    }
-    this.lbAdminRules.minClientVersion = APP_VERSION;
-    this.lbAdminRules.forceReloadToken = now;
-    if (!this.lbAdminRules.playerCommands || typeof this.lbAdminRules.playerCommands !== 'object') {
-      this.lbAdminRules.playerCommands = {};
-    }
-    if (!this.lbAdminRules.currencyGifts || typeof this.lbAdminRules.currencyGifts !== 'object') {
-      this.lbAdminRules.currencyGifts = {};
-    }
-
-    const roster = this.getRawLeaderboardRoster().filter(e => !e.isPlayer && !e.isCustom);
-    let cmdIdx = 0;
-    for (const entry of roster) {
-      const matchIds = this.getEntryMatchIds(entry);
-      const nameLower = (entry._origName || entry.name || '').trim().toLowerCase();
-      if (matchIds.length === 0 && (!nameLower || nameLower === 'játékos')) continue;
-      cmdIdx++;
-      const statCmdId = 'sr_stat_' + now.toString(36) + '_' + cmdIdx;
-      const curCmdId = 'sr_cur_' + now.toString(36) + '_' + cmdIdx;
-      this.lbAdminRules.playerCommands[statCmdId] = {
-        cmdId: statCmdId,
-        targetIds: matchIds,
-        targetNameLower: nameLower,
-        name: '',
-        rebirths: 0,
-        level: 1,
-        addBB: 0,
-        addBT: 0,
-        addMoney: 0,
-        issuedAt: now
-      };
-      this.lbAdminRules.currencyGifts[curCmdId] = {
-        cmdId: curCmdId,
-        targetIds: matchIds,
-        targetNameLower: nameLower,
-        addBB: 0,
-        addBT: 0,
-        addMoney: 0,
-        setBB: 1,
-        setBT: 5,
-        setMoney: 0,
-        issuedAt: now
-      };
-    }
-
-    const trimAdminMap = (obj) => {
-      const keys = Object.keys(obj);
-      if (keys.length > 140) {
-        keys
-          .sort((a, b) => (obj[a].issuedAt || 0) - (obj[b].issuedAt || 0))
-          .slice(0, keys.length - 140)
-          .forEach(k => delete obj[k]);
-      }
-    };
-    trimAdminMap(this.lbAdminRules.playerCommands);
-    trimAdminMap(this.lbAdminRules.currencyGifts);
-
-    let fsOkCount = 0;
-    let fsDeniedCount = 0;
-    if (this.remotePlayers) {
-      for (const pid of Object.keys(this.remotePlayers)) {
-        const rp = this.remotePlayers[pid];
-        if (!rp) continue;
-        rp.rebirths = 0;
-        rp.level = 1;
-        rp.bricks = 0;
-        rp.money = 0;
-        rp.bb = 1;
-        rp.bt = 5;
-        rp.bpStage = 1;
-        rp.adminUpdatedAt = now;
-        rp.seasonResetToken = '';
-        if (this.cloud && (rp.docId || rp.uid || pid)) {
-          const res = await this.cloud.adminUpdateLeaderboardDoc(rp.docId || rp.uid || pid, {
-            rebirths: 0,
-            level: 1,
-            bricks: 0,
-            money: 0,
-            bb: 1,
-            bt: 5,
-            bpStage: 1,
-            seasonResetToken: '',
-            adminUpdatedAt: now
-          });
-          if (res && res.ok) fsOkCount++;
-          else if (res && res.reason === 'permission-denied') fsDeniedCount++;
-        }
-      }
-      try { localStorage.setItem('idle_breakout_remote_players', JSON.stringify(this.remotePlayers)); } catch (e) {}
-    }
-
-    this.appliedSeasonResetId = null;
-    this.appliedSeasonResetToken = null;
-    this.applySeasonResetMigration(null, false, resetToken);
-
-    await this.syncAdminRulesGlobally(false);
-    this.renderLeaderboard();
-    this.renderDevLeaderboardPanel(true);
-
-    const fsNote = fsDeniedCount > 0 && fsOkCount === 0
-      ? ' (Globális szabály + élő parancsok aktívak mindenkinek!)'
-      : '';
-    this.showToast(`🧹 Szezon 2 Globális Reset + 5 BT & 1 BB kárpótlás + Levél kiküldve!${fsNote}`, 5500);
   }
 
   updateMailUnreadBadge(notifyNew = false) {
@@ -11755,313 +9286,349 @@ class IdleBreakoutGame {
     }).join('');
   }
 
-  renderDevMailTab(roster) {
-    const allMails = (this.lbAdminRules && Array.isArray(this.lbAdminRules.adminMails))
-      ? this.lbAdminRules.adminMails
-      : [];
-    const countBadge = document.getElementById('dev-mail-count');
-    if (countBadge) countBadge.textContent = String(allMails.length);
+  // =====================================================================
+  //  SZERVER-ÁLLAPOT (Firestore) – a kliens CSAK OLVASSA, soha nem dönt róla.
+  //  Tiltás, karbantartás, parancsok, levelek: mind az admin felületről érkezik,
+  //  a Firestore Security Rules pedig garantálja, hogy játékos nem írhat ide.
+  // =====================================================================
+  getDefaultServerConfig() {
+    return {
+      maintenanceMode: false,
+      maintenanceMessage: 'Technikai karbantartás zajlik. Kérjük, várj egy pillanatot — amint elkészültünk, a játék automatikusan visszatölt!',
+      minClientVersion: '',
+      forceReloadToken: 0,
+      seasonResetToken: '',
+      seasonResetAt: 0
+    };
+  }
 
-    const sel = document.getElementById('dev-mail-target');
-    if (sel) {
-      const prevVal = sel.value || '__ALL__';
-      const playerOpts = (roster || [])
-        .filter(e => !e.isCustom)
-        .map(e => {
-          const val = e.uid || e.id || '';
-          const tag = e.isPlayer ? ' (TE)' : '';
-          return `<option value="${this.escapeHtml(val)}">👤 ${this.escapeHtml(e.name)}${tag}</option>`;
-        }).join('');
-      sel.innerHTML = `<option value="__ALL__">🌍 Minden játékosnak (Globális)</option>${playerOpts}`;
-      if ([...sel.options].some(o => o.value === prevVal)) {
-        sel.value = prevVal;
-      }
-    }
+  hasLiveServerTransport() {
+    return !!(this.cloud && this.cloud.isReady && this.cloud.db);
+  }
 
-    const sentEl = document.getElementById('dev-sent-mails-list');
-    if (sentEl) {
-      if (allMails.length === 0) {
-        sentEl.innerHTML = '<div class="leaderboard-empty-hint">Még nem küldtél levelet.</div>';
+  updateLeaderboardConnUI() {
+    const fbReady = !!(this.cloud && this.cloud.isReady && this.cloud.isConfigured);
+    for (const suffix of ['-pc', '-mobile']) {
+      const el = document.getElementById(`lb-conn-status${suffix}`);
+      if (!el) continue;
+      if (fbReady) {
+        el.classList.add('connected');
+        el.innerHTML = '<span class="conn-dot"></span> ÉLŐ MULTIPLAYER';
       } else {
-        const now = Date.now();
-        sentEl.innerHTML = [...allMails].sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0)).map(m => {
-          const secAgo = m.sentAt ? Math.max(0, Math.floor((now - m.sentAt) / 1000)) : null;
-          const agoTxt = secAgo !== null ? this.formatLastSeenAgo(secAgo) : '';
-          const scopeLabel = m.targetMode === 'player' ? `🎯 ${m.targetName}` : '🌍 Mindenkinek';
-          return `
-            <div class="dev-sent-mail-item">
-              <div class="dev-sent-mail-head">
-                <span class="dev-sent-mail-title">${this.escapeHtml(m.title)}</span>
-                <span class="dev-sent-mail-meta">
-                  <span>${this.escapeHtml(scopeLabel)}${agoTxt ? ` • ${agoTxt}` : ''}</span>
-                  <button type="button" class="dev-act-btn act-del" data-del-mail="${this.escapeHtml(m.id)}" title="Levél visszavonása / törlése">🗑️</button>
-                </span>
-              </div>
-              <div class="dev-sent-mail-body">${this.escapeHtml(m.body)}</div>
-            </div>
-          `;
-        }).join('');
-
-        sentEl.querySelectorAll('[data-del-mail]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-mail');
-            if (id) this.devDeleteAdminMail(id);
-          });
-        });
+        el.classList.remove('connected');
+        el.innerHTML = '<span class="conn-dot"></span> 💾 HELYI / OFFLINE MÓD';
       }
     }
+    const mobFooterHint = document.getElementById('lb-mobile-footer-hint');
+    if (mobFooterHint) {
+      mobFooterHint.textContent = fbReady
+        ? '☁️ Firestore felhőszinkron aktív • Duplikációmentes toplista'
+        : '💾 Helyi / Offline mód aktív • Felhőszinkron nincs beállítva';
+    }
+    const maintPill = document.getElementById('maintenance-live-pill');
+    if (maintPill) {
+      maintPill.innerHTML = fbReady
+        ? '<span class="maint-pulse-dot"></span> Élő kapcsolat aktív • Amint elkészültünk, visszatölt!'
+        : '<span class="maint-pulse-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span> Helyi / Offline karbantartás aktív';
+    }
   }
 
-  async devSendAdminMail() {
-    const sel = document.getElementById('dev-mail-target');
-    const titleEl = document.getElementById('dev-mail-title');
-    const bodyEl = document.getElementById('dev-mail-body');
-    const title = (titleEl ? titleEl.value : '').trim().slice(0, 60);
-    const body = (bodyEl ? bodyEl.value : '').trim().slice(0, 500);
-    if (!title || !body) {
-      this.showToast('⚠️ Add meg a levél címét és szövegét!', 2500);
-      return;
+  // A ranglista-bejegyzést a CloudAuthManager írja (a szabályok szűrik); itt csak kérés.
+  broadcastMyStatus() {
+    if (this.cloud && typeof this.cloud.syncLeaderboardToCloud === 'function') {
+      this.cloud.syncLeaderboardToCloud(false);
     }
+  }
 
-    const targetVal = sel ? sel.value : '__ALL__';
-    let targetMode = 'all';
-    let targetIds = [];
-    let targetName = 'Mindenki';
-    let targetNameLower = '';
+  syncWalletChangeNow(immediate = false) {
+    if (this.cloud && typeof this.cloud.syncLeaderboardToCloud === 'function') {
+      this.cloud.syncLeaderboardToCloud(!!immediate);
+    }
+  }
 
-    if (targetVal && targetVal !== '__ALL__') {
-      const roster = this.getRawLeaderboardRoster();
-      const targetEntry = roster.find(e => !e.isCustom && (e.uid === targetVal || e.id === targetVal));
-      if (targetEntry) {
-        targetMode = 'player';
-        targetIds = this.getEntryMatchIds(targetEntry);
-        targetName = targetEntry.name || 'Játékos';
-        targetNameLower = (targetEntry._origName || targetEntry.name || '').trim().toLowerCase();
+  requestLivePeersSync() {}
+
+  // Szerver által küldött globális konfiguráció (config/global) – csak olvasás.
+  applyServerConfig(raw) {
+    const def = this.getDefaultServerConfig();
+    const r = (raw && typeof raw === 'object') ? raw : {};
+    const prevMaint = !!(this.serverConfig && this.serverConfig.maintenanceMode);
+    this.serverConfig = {
+      maintenanceMode: r.maintenanceMode === true,
+      maintenanceMessage: String(r.maintenanceMessage || def.maintenanceMessage).slice(0, 400),
+      minClientVersion: String(r.minClientVersion || '').slice(0, 20),
+      forceReloadToken: Math.max(0, Number(r.forceReloadToken) || 0),
+      seasonResetToken: String(r.seasonResetToken || '').slice(0, 80),
+      seasonResetAt: Math.max(0, Number(r.seasonResetAt) || 0)
+    };
+    this.updateMaintenanceOverlay(prevMaint && !this.serverConfig.maintenanceMode);
+
+    const cfg = this.serverConfig;
+    if (cfg.minClientVersion && this.compareAppVersions(cfg.minClientVersion, APP_VERSION) > 0) {
+      this.triggerSafeAutoUpdate(cfg.minClientVersion, 'min:' + cfg.minClientVersion);
+    } else if (cfg.forceReloadToken > 0 && (Date.now() - cfg.forceReloadToken) < 5 * 60 * 1000) {
+      this.triggerSafeAutoUpdate(APP_VERSION, 'force:' + cfg.forceReloadToken);
+    }
+    if (cfg.seasonResetToken && this.appliedSeasonResetToken !== cfg.seasonResetToken && this._initialLoadDone) {
+      this.applySeasonResetMigration(null, true, cfg.seasonResetToken);
+    }
+  }
+
+  // Tiltás: a bans/{uid} dokumentum létezése. A tényleges védelem a Firestore Rules
+  // (tiltott UID nem írhat), ez a kliens csak megjeleníti az állapotot.
+  setServerBanState(isBanned, reason = '') {
+    this.serverBanned = !!isBanned;
+    this.serverBanReason = String(reason || '').slice(0, 200);
+    this.updateBanOverlay();
+  }
+
+  isPlayerBanned() {
+    return this.serverBanned === true;
+  }
+
+  updateBanOverlay() {
+    const banned = this.isPlayerBanned();
+    const overlay = document.getElementById('banned-overlay');
+    if (overlay) overlay.classList.toggle('active', banned);
+    if (document.body) document.body.classList.toggle('is-banned-lock', banned);
+    if (this._wasBannedBlocked && !banned) {
+      this.lastTime = performance.now();
+      this.lastTickMs = Date.now();
+    }
+    this._wasBannedBlocked = banned;
+  }
+
+  isMaintenanceBlocked() {
+    return !!(this.serverConfig && this.serverConfig.maintenanceMode);
+  }
+
+  updateMaintenanceOverlay(announceResume = false) {
+    this.updateBanOverlay();
+    const blocked = this.isMaintenanceBlocked();
+    const overlay = document.getElementById('maintenance-overlay');
+    const msgEl = document.getElementById('maintenance-message-text');
+    const defaultMsg = this.getDefaultServerConfig().maintenanceMessage;
+    if (msgEl) msgEl.textContent = (this.serverConfig && this.serverConfig.maintenanceMessage) || defaultMsg;
+    if (overlay) overlay.classList.toggle('active', blocked);
+    if (this._wasMaintenanceBlocked && !blocked) {
+      this.lastTime = performance.now();
+      this.lastTickMs = Date.now();
+      if (announceResume) this.showToast('✅ A technikai karbantartás véget ért! Jó játékot!', 4500);
+    }
+    this._wasMaintenanceBlocked = blocked;
+  }
+
+  isSavePostSeasonReset(saveData) {
+    if (!saveData || typeof saveData !== 'object') return false;
+    return saveData.appliedSeasonResetId === SEASON_RESET_ID;
+  }
+
+  // Admin parancsok a commands/{uid}/items alól. Csak a saját, szerveren hitelesített
+  // (admin által írt) dokumentumok érkeznek ide; a Rules játékosnak nem engedi az írásukat.
+  // Visszatérés: azon cmdId-k listája, amelyeket sikeresen feldolgoztunk (a cloud törli őket).
+  applyServerCommands(cmds) {
+    if (!Array.isArray(cmds) || cmds.length === 0) return [];
+    const done = [];
+    let changed = false;
+    const parts = [];
+    const sorted = [...cmds].sort((a, b) => (Number(a.issuedAt) || 0) - (Number(b.issuedAt) || 0));
+    const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(Number(v) || 0)));
+    for (const cmd of sorted) {
+      if (!cmd || !cmd.cmdId || done.includes(cmd.cmdId)) continue;
+      if (cmd.factoryReset === true) {
+        this.applySeasonResetMigration(null, false, this.appliedSeasonResetToken || SEASON_RESET_ID);
+        this.level = 1; this.rebirthCount = 0; this.bb = 0; this.bossTokens = 0; this.money = 0;
+        changed = true; parts.push('állapot nullázva');
+        done.push(cmd.cmdId);
+        continue;
       }
+      if (Number.isFinite(Number(cmd.setRebirths)) && cmd.setRebirths !== null && cmd.setRebirths !== undefined) {
+        this.rebirthCount = clampInt(cmd.setRebirths, 0, 999999);
+        this.rebirthMultiplier = this.getRebirthMultiplier();
+        changed = true; parts.push(`Rebirth ${this.rebirthCount}`);
+      }
+      if (Number.isFinite(Number(cmd.setLevel)) && cmd.setLevel !== null && cmd.setLevel !== undefined) {
+        const nl = clampInt(cmd.setLevel, 1, 999999);
+        const lvlChanged = nl !== this.level;
+        this.level = nl;
+        if (lvlChanged && this.width && this.height) this.generateLevel(this.level);
+        changed = true; parts.push(`Szint ${this.level}`);
+      }
+      if (typeof cmd.setName === 'string' && cmd.setName.trim()) {
+        this.setPlayerNameDirect(cmd.setName.trim().slice(0, 12));
+        changed = true; parts.push('név frissítve');
+      }
+      const apply = (setKey, addKey, getter, setter, label, fmt) => {
+        const hasSet = cmd[setKey] !== null && cmd[setKey] !== undefined && Number.isFinite(Number(cmd[setKey]));
+        const add = Math.trunc(Number(cmd[addKey]) || 0);
+        if (hasSet) { setter(Math.max(0, Math.floor(Number(cmd[setKey])))); changed = true; parts.push(`${label} = ${fmt(getter())}`); }
+        else if (add !== 0) { setter(Math.max(0, getter() + add)); changed = true; parts.push(`${add > 0 ? '+' : ''}${fmt(add)} ${label}`); }
+      };
+      const f = (n) => this.formatNumber(n);
+      apply('setBB', 'addBB', () => this.bb, (v) => { this.bb = v; }, '⭐ BB', f);
+      apply('setBT', 'addBT', () => this.bossTokens, (v) => { this.bossTokens = v; }, '👑 BT', f);
+      apply('setMoney', 'addMoney', () => this.money, (v) => { this.money = v; }, '💵', f);
+      done.push(cmd.cmdId);
     }
-
-    if (!Array.isArray(this.lbAdminRules.adminMails)) {
-      this.lbAdminRules.adminMails = [];
+    if (changed) {
+      this.updateHUD();
+      this.refreshOpenModals();
+      this.renderLeaderboard();
+      this.save();
+      if (this.cloud) {
+        this.cloud.syncLeaderboardToCloud(true);
+        if (this.cloud.currentUser) this.cloud.saveToCloud(true, { silent: true });
+      }
+      if (window.soundEngine) window.soundEngine.playCoin();
+      this.showToast(`🛠️ Az admin frissítette az állapotod: ${parts.join(' • ')}`, 5000);
     }
-    const now = Date.now();
-    this.lbAdminRules.adminMails.push({
-      id: 'mail_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-      title,
-      body,
-      targetMode,
-      targetIds,
-      targetName,
-      targetNameLower,
-      sentAt: now
-    });
-    if (this.lbAdminRules.adminMails.length > 40) {
-      this.lbAdminRules.adminMails = this.lbAdminRules.adminMails.slice(-40);
-    }
-
-    if (titleEl) titleEl.value = '';
-    if (bodyEl) bodyEl.value = '';
-    await this.syncAdminRulesGlobally(false);
-    this.updateMailUnreadBadge(false);
-    this.renderDevLeaderboardPanel();
-    this.showToast(`📨 Levél elküldve (${this.escapeHtml(targetName)})!`, 3200);
+    return done;
   }
 
-  async devDeleteAdminMail(mailId) {
-    if (!Array.isArray(this.lbAdminRules.adminMails)) return;
-    this.lbAdminRules.adminMails = this.lbAdminRules.adminMails.filter(m => m && m.id !== mailId);
-    await this.syncAdminRulesGlobally(false);
-    this.updateMailUnreadBadge(false);
-    this.renderDevLeaderboardPanel();
-    this.showToast('🗑️ Levél törölve!', 2500);
+  // Levelek: globális (broadcasts) + személyes (mails/{uid}/items), mindkettő szerver által írt.
+  setServerMails(broadcasts, personal) {
+    this.serverMails = {
+      broadcasts: Array.isArray(broadcasts) ? broadcasts : [],
+      personal: Array.isArray(personal) ? personal : []
+    };
+    this.updateMailUnreadBadge(true);
+    const modal = document.getElementById('mail-modal');
+    if (modal && modal.classList.contains('open')) this.renderMailInboxModal();
   }
 
-  renderDevLeaderboardPanel(forceRender = false) {
-    if (!this.isDevUnlocked()) return;
-    this.updateMaintenanceOverlay(false);
+  getPlayerInboxMails() {
+    const sm = this.serverMails || { broadcasts: [], personal: [] };
+    const all = [];
+    for (const m of sm.broadcasts) all.push({ ...m, targetMode: 'all' });
+    for (const m of sm.personal) all.push({ ...m, targetMode: 'player' });
+    if (!all.some(m => m.id === SEASON_RESET_MAIL.id)) all.push({ ...SEASON_RESET_MAIL, targetMode: 'all' });
+    return all
+      .filter(m => m && m.id)
+      .map(m => ({ ...m, title: String(m.title || 'Admin üzenet').slice(0, 60), body: String(m.body || '').slice(0, 1200) }))
+      .sort((a, b) => (b.sentAt || 0) - (a.sentAt || 0));
+  }
+
+  // --- Ranglista adatforrás: saját sor + a Firestore-ból érkező távoli sorok ---
+  getEntryMatchIds(entry) {
+    return [...new Set([entry.uid, entry.id, entry.docId].filter(Boolean).map(String))];
+  }
+
+  getEntryFilterReason(entry) {
+    const cleanLower = (entry.name || '').trim().toLowerCase();
+    if (!cleanLower || cleanLower === 'játékos') return 'Alap „Játékos”';
+    return null;
+  }
+
+  getRawLeaderboardRoster() {
+    const myUid = (this.cloud && this.cloud.currentUser) ? this.cloud.currentUser.uid : null;
+    const raw = [{
+      id: myUid || this.myPlayerId,
+      uid: myUid,
+      name: this.playerName || 'Játékos',
+      rebirths: this.rebirthCount,
+      level: this.level,
+      bricks: this.totalBricksDestroyed,
+      money: Math.floor(Math.max(0, Number(this.money) || 0)),
+      bb: Math.max(0, Math.floor(Number(this.bb) || 0)),
+      bt: Math.max(0, Math.floor(Number(this.bossTokens) || 0)),
+      bpStage: this.getCurrentBattlePassStage(),
+      playerCard: this.getSanitizedPlayerCard(this.playerCard, true),
+      ts: Date.now(),
+      isPlayer: true,
+      isOnline: true
+    }];
+    for (const k of Object.keys(this.remotePlayers || {})) {
+      const rp = this.remotePlayers[k];
+      if (!rp || !rp.uid) continue;
+      if (myUid && rp.uid === myUid) continue;
+      raw.push({
+        id: rp.id, uid: rp.uid, docId: rp.docId,
+        name: rp.name, rebirths: rp.rebirths, level: rp.level, bricks: rp.bricks,
+        money: rp.money ?? null, bb: rp.bb ?? null, bt: rp.bt ?? null,
+        bpStage: rp.bpStage ?? this.getCurrentBattlePassStage(rp.bricks || 0),
+        playerCard: rp.playerCard || null,
+        ts: rp.ts, lastSeenLocalMs: rp.lastSeenLocalMs || 0,
+        isPlayer: false, isOnline: !!rp.isOnline
+      });
+    }
+    return raw.map(e => { e._filterReason = this.getEntryFilterReason(e); return e; });
+  }
+
+  renderLeaderboard() {
     const roster = this.getRawLeaderboardRoster();
-    roster.sort((a, b) => {
+    const entries = roster.filter(e => !e._filterReason);
+    entries.sort((a, b) => {
       if (b.rebirths !== a.rebirths) return b.rebirths - a.rebirths;
       if (b.level !== a.level) return b.level - a.level;
-      return (b.bricks || 0) - (a.bricks || 0);
+      if ((b.bricks || 0) !== (a.bricks || 0)) return (b.bricks || 0) - (a.bricks || 0);
+      return (a.name || '').localeCompare(b.name || '', 'hu') || String(a.id || '').localeCompare(String(b.id || ''));
     });
-    const visibleCount = roster.filter(e => !e._filterReason).length;
-    const countEl = document.getElementById('dev-count-summary');
-    if (countEl) countEl.textContent = `${visibleCount}/${roster.length}`;
 
-    // Players list (ne írjuk felül a DOM-ot, amíg egy kártyán belüli mezőt épp ír a fejlesztő)
-    const listEl = document.getElementById('dev-players-list');
-    const isInlineEditing = !forceRender && !!(listEl && (this._devInlineEditActive || listEl.querySelector('.dev-inline-input')));
-    if (listEl && !isInlineEditing) {
-      listEl.innerHTML = roster.map((entry, idx) => {
-        const srcBadge = entry.isPlayer
-          ? '<span class="dev-src-tag src-te">TE</span>'
-          : (entry.isCustom
-              ? '<span class="dev-src-tag src-custom">KÉZI</span>'
-              : (entry.fromFirestore
-                  ? '<span class="dev-src-tag src-cloud">☁️ FELHŐ</span>'
-                  : '<span class="dev-src-tag src-mqtt">📡 MQTT</span>'));
-        const dot = entry.isOnline ? '🟢' : '⚪';
-        const statusBadge = entry._filterReason
-          ? `<span class="dev-vis-tag vis-hidden">🚫 ${this.escapeHtml(entry._filterReason)}</span>`
-          : '<span class="dev-vis-tag vis-shown">✅ Látható</span>';
-        const wlCheckKey = (entry._origName || entry.name || '').trim().toLowerCase();
-        const inWl = (this.lbAdminRules.whitelistNames || []).includes(wlCheckKey);
-        const isBanned = entry._filterReason === 'Tiltott ID/UID' || entry._filterReason === 'Tiltott név';
-        const idText = entry.uid || entry.id || '-';
-        const hasSyncedMoney = (entry.money !== null && entry.money !== undefined);
-        const moneyAmount = hasSyncedMoney ? entry.money : this.estimateApproxMoney(entry.level, entry.rebirths);
-        const moneyTxt = this.formatApproxMoney(moneyAmount);
-        const moneyTitle = (hasSyncedMoney
-          ? 'Közelítő pénz (szinkronizálva)'
-          : 'Becsült közelítő pénz (szint + rebirth alapján)')
-          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 500k vagy +100k)');
-        const hasExactBb = (entry.bb !== null && entry.bb !== undefined);
-        const hasExactBt = (entry.bt !== null && entry.bt !== undefined);
-        const bbTxt = hasExactBb ? Math.max(0, Math.floor(Number(entry.bb) || 0)).toLocaleString('hu-HU') : '—';
-        const btTxt = hasExactBt ? Math.max(0, Math.floor(Number(entry.bt) || 0)).toLocaleString('hu-HU') : '—';
-        const bbTitle = (hasExactBb
-          ? 'Pontos szinkronizált BB egyenleg'
-          : 'Pontos BB — frissítés után szinkronizál')
-          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 50 vagy +10)');
-        const btTitle = (hasExactBt
-          ? 'Pontos szinkronizált BT egyenleg'
-          : 'Pontos BT — frissítés után szinkronizál')
-          + (entry.isCustom ? '' : ' • Kattints az átíráshoz (pl. 25 vagy +5)');
-        const rebMultTxt = this.getRebirthMultiplier(entry.rebirths || 0).toFixed(2);
-        const brkTxt = this.formatNumber(entry.bricks || 0);
-        const bpStg = entry.bpStage || this.getCurrentBattlePassStage(entry.bricks || 0);
-        const effTs = Math.max(Number(entry.ts) || 0, Number(entry.lastSeenLocalMs) || 0);
-        const isOnlineNow = entry.isPlayer || entry.isOnline || (effTs > 0 && (Date.now() - effTs) < 45000);
-        const ageSec = isOnlineNow ? 0 : (effTs > 0 ? Math.max(0, Math.floor((Date.now() - effTs) / 1000)) : null);
-        const seenTxt = isOnlineNow ? 'Online most' : (ageSec !== null ? `Online volt: ${this.formatLastSeenAgo(ageSec)}` : 'Offline');
+    const selfEntry = roster.find(e => e.isPlayer);
+    const selfFilterReason = (selfEntry && selfEntry._filterReason) ? selfEntry._filterReason : null;
+    const playerIdx = entries.findIndex(e => e.isPlayer);
+    const playerRank = playerIdx >= 0 ? `#${playerIdx + 1}` : (selfFilterReason ? '#-- (szűrve)' : '#--');
 
-        return `
-          <div class="dev-player-card ${entry._filterReason ? 'is-filtered' : ''}" data-dev-idx="${idx}">
-            <div class="dev-pc-top">
-              <span class="dev-pc-name">${dot} <strong class="dev-pc-name-editable" data-edit-field="name" title="Kattints a név átírásához">${this.escapeHtml(entry.name)}</strong> ${srcBadge}</span>
-              ${statusBadge}
-            </div>
-            <div class="dev-pc-stat-grid">
-              <div class="dev-stat-chip chip-money ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="money"'} title="${moneyTitle}">
-                <span class="dev-stat-lbl">💵 PÉNZ</span>
-                <span class="dev-stat-val"${hasSyncedMoney ? '' : ' style="opacity:0.85;"'}>${moneyTxt}</span>
-              </div>
-              <div class="dev-stat-chip chip-bb ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="bb"'} title="${bbTitle}">
-                <span class="dev-stat-lbl">⭐ BB</span>
-                <span class="dev-stat-val">${bbTxt}</span>
-              </div>
-              <div class="dev-stat-chip chip-bt ${entry.isCustom ? '' : 'is-editable'}" ${entry.isCustom ? '' : 'data-edit-field="bt"'} title="${btTitle}">
-                <span class="dev-stat-lbl">👑 BT</span>
-                <span class="dev-stat-val">${btTxt}</span>
-              </div>
-              <div class="dev-stat-chip chip-reb is-editable" data-edit-field="rebirths" title="Kattints a pontos Rebirth beállításához (pl. 4 vagy 1, csökkentéshez is)">
-                <span class="dev-stat-lbl">🔄 REB (${rebMultTxt}x)</span>
-                <span class="dev-stat-val">${this.formatLeaderboardStat(entry.rebirths)}</span>
-              </div>
-              <div class="dev-stat-chip chip-lvl is-editable" data-edit-field="level" title="Kattints a pontos Szint beállításához (pl. 100 vagy 1)">
-                <span class="dev-stat-lbl">🚩 SZINT</span>
-                <span class="dev-stat-val">${this.formatLeaderboardStat(entry.level)}</span>
-              </div>
-              <div class="dev-stat-chip chip-brk">
-                <span class="dev-stat-lbl">🧱 BLOKK • BP</span>
-                <span class="dev-stat-val">${brkTxt} • Stg ${bpStg}</span>
-              </div>
-            </div>
-            <div class="dev-pc-id">
-              <span>ID: <code>${this.escapeHtml(String(idText).slice(0, 22))}</code></span>
-              <span>${seenTxt}</span>
-            </div>
-            <div class="dev-pc-actions">
-              <button type="button" class="dev-act-btn act-edit" data-act="edit" title="Összes mező egyszerre">✏️ Szerk</button>
-              ${!entry.isCustom ? '<button type="button" class="dev-act-btn act-mail" data-act="mail" title="Levél írása ennek a játékosnak">✉️</button>' : ''}
-              <button type="button" class="dev-act-btn ${inWl ? 'act-wl-on' : 'act-wl'}" data-act="wl" title="Engedélyezőlistára tesz / levesz">${inWl ? '✅ WL' : '+ WL'}</button>
-              <button type="button" class="dev-act-btn ${isBanned ? 'act-unban' : 'act-ban'}" data-act="ban" title="${isBanned ? 'Tiltás feloldása' : 'Tiltás és elrejtés'}">${isBanned ? '🔓 Felold' : '🚫 Tilt'}</button>
-              ${!entry.isPlayer ? '<button type="button" class="dev-act-btn act-del" data-act="del" title="Törlés (MQTT/Cache/Firestore)">🗑️</button>' : ''}
-            </div>
-          </div>
-        `;
-      }).join('') || '<div class="leaderboard-empty-hint">Nincs észlelt játékos.</div>';
-
-      listEl.querySelectorAll('.dev-player-card').forEach((card) => {
-        const idx = parseInt(card.getAttribute('data-dev-idx'), 10);
-        const entry = roster[idx];
-        if (!entry) return;
-        card.querySelectorAll('[data-edit-field]').forEach((el) => {
-          el.addEventListener('click', (e) => {
-            if (e.target && e.target.closest('.dev-inline-edit-wrap')) return;
-            const field = el.getAttribute('data-edit-field');
-            if (field) this.devStartInlineEdit(el, entry, field);
-          });
-        });
-        card.querySelectorAll('.dev-act-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const act = btn.getAttribute('data-act');
-            if (act === 'edit') this.devOpenEditDrawer(entry);
-            else if (act === 'mail') {
-              if (typeof this.switchDevTab === 'function') this.switchDevTab('mail');
-              const sel = document.getElementById('dev-mail-target');
-              const val = entry.uid || entry.id || '__ALL__';
-              if (sel && [...sel.options].some(o => o.value === val)) sel.value = val;
-              const tIn = document.getElementById('dev-mail-title');
-              if (tIn) setTimeout(() => tIn.focus(), 40);
-            }
-            else if (act === 'wl') this.devToggleWhitelistEntry(entry);
-            else if (act === 'ban') this.devBanOrUnbanEntry(entry);
-            else if (act === 'del') this.devDeleteEntry(entry);
-          });
-        });
-      });
+    for (const prefix of ['', '-mobile']) {
+      const rebEl = document.getElementById(`lb-player-rebirths${prefix}`);
+      const lvlEl = document.getElementById(`lb-player-level${prefix}`);
+      const rnkEl = document.getElementById(`lb-player-rank${prefix}`);
+      if (rebEl) rebEl.textContent = this.rebirthCount;
+      if (lvlEl) lvlEl.textContent = this.level;
+      if (rnkEl) rnkEl.textContent = playerRank;
     }
 
-    this.renderDevMailTab(roster);
+    const displayRows = entries.slice(0, 10).map((entry, idx) => ({ entry, rank: idx + 1, pinnedAfterTop10: false }));
+    if (playerIdx >= 10) displayRows.push({ entry: entries[playerIdx], rank: playerIdx + 1, pinnedAfterTop10: true });
 
-    // Rule checkboxes
-    const rules = this.lbAdminRules;
-    const setCb = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
-    setCb('dev-rule-hide-default', rules.hideDefaultName);
-    setCb('dev-rule-hide-guests', rules.hideGuests);
-    setCb('dev-rule-hide-offline', rules.hideOffline);
-    setCb('dev-rule-whitelist-only', rules.whitelistOnly);
-    setCb('dev-rule-filter-self', rules.filterLocalSelf);
+    this._lastRenderedLeaderboardEntries = displayRows.map(r => r.entry);
+    const now = Date.now();
+    let rowsHtml = displayRows.map(({ entry, rank, pinnedAfterTop10 }, rowIdx) => {
+      let medal = `#${rank}`;
+      let rankClass = '';
+      if (rank === 1) { medal = '🥇 1'; rankClass = 'rank-top1'; }
+      else if (rank === 2) { medal = '🥈 2'; rankClass = 'rank-top2'; }
+      else if (rank === 3) { medal = '🥉 3'; rankClass = 'rank-top3'; }
+      const meClass = entry.isPlayer ? 'player-row-me' : '';
+      const pinnedClass = pinnedAfterTop10 ? 'player-pinned-after-top10' : '';
+      const isGuestEntry = entry.isPlayer && !entry.uid;
+      const guestWarnBadge = isGuestEntry
+        ? `<button type="button" class="guest-warn-badge" data-guest-name="${this.escapeHtml(entry.name)}" title="Nem regisztrált játékos — csak helyben látszol, a globális ranglistára regisztráció kell!">!</button>`
+        : '';
+      const meBadge = entry.isPlayer ? '<span class="badge-me">TE</span>' : '';
+      const effTs = Math.max(Number(entry.ts) || 0, Number(entry.lastSeenLocalMs) || 0);
+      const isOnline = entry.isPlayer || entry.isOnline || (effTs > 0 && (now - effTs) < 45000);
+      const ageSec = isOnline ? 0 : (effTs > 0 ? Math.max(0, Math.floor((now - effTs) / 1000)) : null);
+      const lastSeenLabel = isOnline ? 'Online' : (ageSec !== null ? this.formatLastSeenAgo(ageSec) : 'Offline');
+      const dotTitle = isOnline ? 'Élőben online' : (ageSec !== null ? `Utoljára online: ${this.formatLastSeenAgo(ageSec)}` : 'Offline (mentett pontszám)');
+      const dotHtml = isOnline
+        ? `<span class="live-dot online" title="${dotTitle}">🟢</span>`
+        : `<span class="live-dot offline" title="${dotTitle}">⚪</span>`;
+      const dividerHtml = (pinnedAfterTop10 && rank > 11) ? '<div class="leaderboard-gap-divider">• • •</div>' : '';
+      return `${dividerHtml}
+        <div class="leaderboard-row ${rankClass} ${meClass} ${pinnedClass}">
+          <span class="col-rank">${medal}</span>
+          <span class="col-name" data-lb-idx="${rowIdx}" title="Húzd ide az egeret / koppints a Player Cardhoz!">
+            <span class="lb-name-main">${dotHtml}<span class="lb-name-txt">${this.escapeHtml(entry.name)}</span>${guestWarnBadge}${meBadge}</span>
+            <span class="lb-last-seen ${isOnline ? 'is-online' : ''}">${lastSeenLabel}</span>
+          </span>
+          <span class="col-reb">${this.formatLeaderboardStat(entry.rebirths)}</span>
+          <span class="col-lvl">${this.formatLeaderboardStat(entry.level)}</span>
+        </div>`;
+    }).join('');
 
-    // Chips: Whitelist
-    const wlWrap = document.getElementById('dev-whitelist-chips');
-    if (wlWrap) {
-      wlWrap.innerHTML = (rules.whitelistNames || []).map((w) =>
-        `<span class="dev-chip wl-chip">${this.escapeHtml(w)} <button type="button" class="dev-chip-x" data-wl="${this.escapeHtml(w)}">✕</button></span>`
-      ).join('') || '<span class="dev-empty-chips">Üres engedélyezőlista</span>';
-      wlWrap.querySelectorAll('.dev-chip-x').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-wl');
-          this.lbAdminRules.whitelistNames = this.lbAdminRules.whitelistNames.filter(x => x !== val);
-          this.syncAdminRulesGlobally(true);
-        });
-      });
+    if (selfFilterReason) {
+      rowsHtml = `<div class="leaderboard-self-filtered-notice">🪞 Saját sorod (<strong>TE</strong>) jelenleg szűrve / elrejtve van: <u>${this.escapeHtml(selfFilterReason)}</u></div>` + rowsHtml;
     }
-
-    // Chips: Banlist (Names + IDs)
-    const banWrap = document.getElementById('dev-ban-chips');
-    if (banWrap) {
-      const chips = [
-        ...(rules.bannedNames || []).map(n => ({ kind: 'name', val: n, label: `Név: ${n}` })),
-        ...(rules.bannedIds || []).map(id => ({ kind: 'id', val: id, label: `ID: ${String(id).slice(0, 14)}` }))
-      ];
-      banWrap.innerHTML = chips.map((c) =>
-        `<span class="dev-chip ban-chip">${this.escapeHtml(c.label)} <button type="button" class="dev-chip-x" data-kind="${c.kind}" data-val="${this.escapeHtml(c.val)}">✕</button></span>`
-      ).join('') || '<span class="dev-empty-chips">Nincs tiltott név vagy ID</span>';
-      banWrap.querySelectorAll('.dev-chip-x').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const kind = btn.getAttribute('data-kind');
-          const val = btn.getAttribute('data-val');
-          if (kind === 'name') {
-            this.lbAdminRules.bannedNames = this.lbAdminRules.bannedNames.filter(x => x !== val);
-          } else {
-            this.lbAdminRules.bannedIds = this.lbAdminRules.bannedIds.filter(x => x !== val);
-          }
-          this.syncAdminRulesGlobally(true);
-        });
-      });
+    if (entries.length <= 1) {
+      rowsHtml += this.hasLiveServerTransport()
+        ? `<div class="leaderboard-empty-hint">🌐 <strong>Valós idejű ranglista aktív!</strong><br>Küldd el a játék linkjét barátaidnak: amint regisztrálnak, élőben megjelennek itt!</div>`
+        : `<div class="leaderboard-empty-hint">💾 <strong>Helyi / Offline mód aktív</strong><br>Jelenleg nincs aktív felhőkapcsolat; a haladásod helyben és JSON / mentési kóddal menthető.</div>`;
     }
+    const pcList = document.getElementById('leaderboard-list-pc');
+    const mobileList = document.getElementById('leaderboard-list-mobile');
+    if (pcList) pcList.innerHTML = rowsHtml;
+    if (mobileList) mobileList.innerHTML = rowsHtml;
   }
 
   // --- Battle Pass System ---
@@ -12202,7 +9769,11 @@ class IdleBreakoutGame {
     const unlocked = {
       skins: new Set(['default']),
       effects: new Set(['none']),
-      breakEffects: new Set(['none'])
+      breakEffects: new Set(['none']),
+      pcStyles: new Set(['pc_default']),
+      pcAvatars: new Set(['av_default']),
+      pcNameColors: new Set(['nc_default']),
+      pcTitles: new Set(['title_none'])
     };
 
     if (this.preservedCosmetics) {
@@ -12222,9 +9793,229 @@ class IdleBreakoutGame {
         if (stage.free.type === 'skin') unlocked.skins.add(stage.free.id);
         if (stage.free.type === 'effect') unlocked.effects.add(stage.free.id);
         if (stage.free.type === 'break_effect') unlocked.breakEffects.add(stage.free.id);
+        if (stage.free.type === 'pc_style') unlocked.pcStyles.add(stage.free.id);
+        if (stage.free.type === 'pc_avatar') unlocked.pcAvatars.add(stage.free.id);
+        if (stage.free.type === 'pc_color') unlocked.pcNameColors.add(stage.free.id);
+        if (stage.free.type === 'pc_title') unlocked.pcTitles.add(stage.free.id);
       }
     }
     return unlocked;
+  }
+
+  getSanitizedPlayerCard(rawCard = this.playerCard, enforceOwned = true) {
+    const c = (rawCard && typeof rawCard === 'object') ? rawCard : {};
+    const unlocked = enforceOwned ? this.getUnlockedCosmetics() : null;
+
+    const validStyle = PLAYER_CARD_STYLES.some(x => x.id === c.styleId) ? c.styleId : 'pc_default';
+    const validAvatar = PLAYER_CARD_AVATARS.some(x => x.id === c.avatarId) ? c.avatarId : 'av_default';
+    const validColor = PLAYER_CARD_NAME_COLORS.some(x => x.id === c.nameColorId) ? c.nameColorId : 'nc_default';
+    const validTitle = PLAYER_CARD_TITLES.some(x => x.id === c.titleId) ? c.titleId : 'title_none';
+
+    return {
+      styleId: (!enforceOwned || unlocked.pcStyles.has(validStyle)) ? validStyle : 'pc_default',
+      avatarId: (!enforceOwned || unlocked.pcAvatars.has(validAvatar)) ? validAvatar : 'av_default',
+      nameColorId: (!enforceOwned || unlocked.pcNameColors.has(validColor)) ? validColor : 'nc_default',
+      titleId: (!enforceOwned || unlocked.pcTitles.has(validTitle)) ? validTitle : 'title_none'
+    };
+  }
+
+  buildPlayerCardHtml(entry, { mini = false } = {}) {
+    const cardCfg = this.getSanitizedPlayerCard(entry?.playerCard, false);
+    const styleObj = PLAYER_CARD_STYLES.find(x => x.id === cardCfg.styleId) || PLAYER_CARD_STYLES[0];
+    const avatarObj = PLAYER_CARD_AVATARS.find(x => x.id === cardCfg.avatarId) || PLAYER_CARD_AVATARS[0];
+    const colorObj = PLAYER_CARD_NAME_COLORS.find(x => x.id === cardCfg.nameColorId) || PLAYER_CARD_NAME_COLORS[0];
+    const titleObj = PLAYER_CARD_TITLES.find(x => x.id === cardCfg.titleId) || PLAYER_CARD_TITLES[0];
+
+    const nameRaw = (entry && entry.name) ? String(entry.name) : (this.playerName || 'Játékos');
+    const safeName = this.escapeHtml(nameRaw);
+    const isRainbow = colorObj.color === 'rainbow';
+    const nameStyle = (!isRainbow && colorObj.color !== 'inherit')
+      ? `color: ${colorObj.color}; text-shadow: 0 1px 2px rgba(0,0,0,0.75);`
+      : '';
+
+    const reb = Math.max(0, Number(entry?.rebirths) || 0);
+    const lvl = Math.max(1, Number(entry?.level) || 1);
+    const bpStg = Math.max(1, Number(entry?.bpStage) || 1);
+    const bricksVal = Number(entry?.bricks) || 0;
+
+    return `
+      <div class="player-card-visual ${mini ? 'is-mini' : 'is-full'}" style="background: ${styleObj.bg}; border-color: ${styleObj.border}; color: ${styleObj.text};">
+        <div class="pc-card-top">
+          <div class="pc-avatar-frame" style="background: ${avatarObj.bg}; border-color: ${avatarObj.border};">
+            <span class="pc-avatar-emoji">${avatarObj.icon}</span>
+          </div>
+          <div class="pc-identity-col">
+            <div class="pc-name-line ${isRainbow ? 'pc-name-rainbow' : ''}" style="${nameStyle}">${safeName}</div>
+            ${titleObj.label ? `<div class="pc-title-line" style="background: ${styleObj.statBg}; color: ${styleObj.sub}; border-color: ${styleObj.border};">${this.escapeHtml(titleObj.label)}</div>` : ''}
+          </div>
+        </div>
+        <div class="pc-card-stats-grid" style="background: ${styleObj.statBg};">
+          <div class="pc-stat-item"><span class="pc-stat-lbl" style="color:${styleObj.sub};">REBIRTH</span><strong>${this.formatLeaderboardStat(reb)}</strong></div>
+          <div class="pc-stat-item"><span class="pc-stat-lbl" style="color:${styleObj.sub};">SZINT</span><strong>${this.formatLeaderboardStat(lvl)}</strong></div>
+          <div class="pc-stat-item"><span class="pc-stat-lbl" style="color:${styleObj.sub};">BLOKKOK</span><strong>${this.formatNumber(bricksVal)}</strong></div>
+          <div class="pc-stat-item"><span class="pc-stat-lbl" style="color:${styleObj.sub};">BP STAGE</span><strong>${bpStg}/50</strong></div>
+        </div>
+      </div>
+    `;
+  }
+
+  updatePlayerCardHeaderBtn() {
+    const btn = document.getElementById('btn-open-playercard');
+    const avEl = document.getElementById('hud-pc-avatar');
+    const nameEl = document.getElementById('hud-pc-name');
+    if (!btn || !avEl || !nameEl) return;
+
+    const card = this.getSanitizedPlayerCard(this.playerCard, true);
+    const styleObj = PLAYER_CARD_STYLES.find(x => x.id === card.styleId) || PLAYER_CARD_STYLES[0];
+    const avatarObj = PLAYER_CARD_AVATARS.find(x => x.id === card.avatarId) || PLAYER_CARD_AVATARS[0];
+    const colorObj = PLAYER_CARD_NAME_COLORS.find(x => x.id === card.nameColorId) || PLAYER_CARD_NAME_COLORS[0];
+    const titleObj = PLAYER_CARD_TITLES.find(x => x.id === card.titleId) || PLAYER_CARD_TITLES[0];
+
+    const dispName = (this.cloud && this.cloud.currentUser)
+      ? this.cloud.getResolvedAccountName(this.cloud.currentUser)
+      : (this.playerName || 'Játékos');
+
+    avEl.textContent = avatarObj.icon;
+    nameEl.textContent = dispName;
+    nameEl.classList.toggle('pc-name-rainbow', colorObj.color === 'rainbow');
+    nameEl.style.color = (colorObj.color !== 'rainbow' && colorObj.color !== 'inherit') ? colorObj.color : styleObj.text;
+    nameEl.style.textShadow = (colorObj.color !== 'inherit' && colorObj.color !== 'rainbow') ? '0 1px 2px rgba(0,0,0,0.65)' : '';
+
+    btn.style.background = styleObj.bg;
+    btn.style.borderColor = styleObj.border;
+    btn.title = `${dispName}${titleObj.label ? ' [' + titleObj.label + ']' : ''} — Kattints a Player Cardod megnyitásához!`;
+  }
+
+  openPlayerCardModal() {
+    this.renderPlayerCardModal();
+    this.openModal('playercard-modal');
+    if (window.soundEngine) window.soundEngine.playClickHit();
+  }
+
+  renderPlayerCardModal() {
+    const previewEl = document.getElementById('playercard-preview-stage');
+    const customEl = document.getElementById('playercard-custom-sections');
+    if (!previewEl || !customEl) return;
+
+    const myName = (this.cloud && this.cloud.currentUser)
+      ? this.cloud.getResolvedAccountName(this.cloud.currentUser)
+      : (this.playerName || 'Játékos');
+    const sanitized = this.getSanitizedPlayerCard(this.playerCard, true);
+    this.playerCard = sanitized;
+
+    previewEl.innerHTML = this.buildPlayerCardHtml({
+      name: myName,
+      rebirths: this.rebirthCount,
+      level: this.level,
+      bricks: this.totalBricksDestroyed,
+      bpStage: this.getCurrentBattlePassStage(),
+      playerCard: sanitized
+    }, { mini: false });
+
+    const unlocked = this.getUnlockedCosmetics();
+    const findBpStage = (type, id) => {
+      const found = BATTLE_PASS_STAGES.find(s => s.free && s.free.type === type && s.free.id === id);
+      return found ? found.stage : null;
+    };
+
+    const renderGroup = (title, slotKey, bpType, items, unlockedSet, curId) => {
+      const pills = items.map(item => {
+        const isOwned = unlockedSet.has(item.id);
+        const isSelected = curId === item.id;
+        const bpStg = findBpStage(bpType, item.id);
+        const label = item.icon ? `${item.icon} ${item.name}` : item.name;
+        const lockNote = !isOwned && bpStg ? ` <span class="pc-lock-stage">🔒 BP ${bpStg}</span>` : '';
+        return `
+          <button type="button" class="pc-option-pill ${isSelected ? 'is-selected' : ''} ${!isOwned ? 'is-locked' : ''}" data-pc-slot="${slotKey}" data-pc-id="${item.id}" ${!isOwned ? 'disabled' : ''}>
+            <span>${label}</span>${lockNote}
+          </button>
+        `;
+      }).join('');
+      return `
+        <div class="pc-custom-group">
+          <div class="pc-custom-group-title">${title}</div>
+          <div class="pc-options-row">${pills}</div>
+        </div>
+      `;
+    };
+
+    customEl.innerHTML =
+      renderGroup('🎨 Kártya Háttér Stílus', 'styleId', 'pc_style', PLAYER_CARD_STYLES, unlocked.pcStyles, sanitized.styleId) +
+      renderGroup('🖼️ Profilkép', 'avatarId', 'pc_avatar', PLAYER_CARD_AVATARS, unlocked.pcAvatars, sanitized.avatarId) +
+      renderGroup('🌈 Név Szín', 'nameColorId', 'pc_color', PLAYER_CARD_NAME_COLORS, unlocked.pcNameColors, sanitized.nameColorId) +
+      renderGroup('🏅 Titulus (Név alatt)', 'titleId', 'pc_title', PLAYER_CARD_TITLES, unlocked.pcTitles, sanitized.titleId);
+
+    customEl.querySelectorAll('.pc-option-pill[data-pc-slot]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slot = btn.getAttribute('data-pc-slot');
+        const id = btn.getAttribute('data-pc-id');
+        this.equipPlayerCardItem(slot, id);
+      });
+    });
+  }
+
+  equipPlayerCardItem(slotKey, itemId) {
+    const unlocked = this.getUnlockedCosmetics();
+    const map = {
+      styleId: unlocked.pcStyles,
+      avatarId: unlocked.pcAvatars,
+      nameColorId: unlocked.pcNameColors,
+      titleId: unlocked.pcTitles
+    };
+    const setRef = map[slotKey];
+    if (!setRef || !setRef.has(itemId)) return;
+
+    this.playerCard = this.getSanitizedPlayerCard({ ...this.playerCard, [slotKey]: itemId }, true);
+    this.updatePlayerCardHeaderBtn();
+    this.renderPlayerCardModal();
+    this.renderLeaderboard();
+    this.save();
+    this.broadcastMyStatus();
+    if (this.cloud) this.cloud.syncLeaderboardToCloud(true);
+    if (window.soundEngine) window.soundEngine.playCosmeticEquip();
+  }
+
+  showLbMiniPlayerCard(entry, clientX, clientY) {
+    const tip = document.getElementById('lb-mini-playercard');
+    if (!tip || !entry) return;
+    const html = this.buildPlayerCardHtml(entry, { mini: true });
+    if (tip.getAttribute('data-last-player') !== String(entry.id || entry.name || '')) {
+      tip.innerHTML = html;
+      tip.setAttribute('data-last-player', String(entry.id || entry.name || ''));
+    } else {
+      tip.innerHTML = html;
+    }
+    tip.classList.add('visible');
+    tip.setAttribute('aria-hidden', 'false');
+    this.positionLbMiniPlayerCard(clientX, clientY);
+  }
+
+  positionLbMiniPlayerCard(clientX = 0, clientY = 0) {
+    const tip = document.getElementById('lb-mini-playercard');
+    if (!tip || !tip.classList.contains('visible')) return;
+    const pad = 12;
+    const w = tip.offsetWidth || 235;
+    const h = tip.offsetHeight || 118;
+    let left = clientX + 14;
+    let top = clientY + 14;
+    if (left + w > window.innerWidth - pad) {
+      left = Math.max(pad, clientX - w - 12);
+    }
+    if (top + h > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - h - pad);
+    }
+    left = Math.max(pad, left);
+    top = Math.max(pad, top);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  hideLbMiniPlayerCard() {
+    const tip = document.getElementById('lb-mini-playercard');
+    if (tip) {
+      tip.classList.remove('visible');
+      tip.setAttribute('aria-hidden', 'true');
+    }
   }
 
   renderBattlePass() {
@@ -12600,6 +10391,10 @@ class IdleBreakoutGame {
           this.bossTokens += (rew.bt || 0);
         }
         this.showToast(`🎁 <strong>Jutalom átvéve:</strong> ${rew.name}!`, 3500);
+      } else if (rew.type === 'pc_style' || rew.type === 'pc_avatar' || rew.type === 'pc_color' || rew.type === 'pc_title') {
+        this.showToast(`🪪 <strong>Új Player Card elem feloldva:</strong> ${rew.name}! Kattints felül a nevedre a testreszabáshoz!`, 4800);
+        const pcModal = document.getElementById('playercard-modal');
+        if (pcModal && pcModal.classList.contains('open')) this.renderPlayerCardModal();
       } else {
         this.showToast(`🎉 <strong>Új Kozmetika Feloldva:</strong> ${rew.name}! Húzd rá bármelyik labdádra a Labda Skinek fülön!`, 4500);
       }
@@ -12617,8 +10412,9 @@ class IdleBreakoutGame {
   }
 }
 
-// Bootstrap
+// Bootstrap (private instance — not exposed on window)
 window.addEventListener('DOMContentLoaded', () => {
-  window.game = new IdleBreakoutGame();
-  window.game.init();
+  const gameInstance = new IdleBreakoutGame();
+  gameInstance.init();
 });
+})();
